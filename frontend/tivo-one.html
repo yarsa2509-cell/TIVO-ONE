@@ -2338,6 +2338,11 @@ let pendingAIImage = null, pendingAIVideo = null, pendingAIFile = null;
 
 // Messenger, Calls, Stories, Share
 let activePeerId = null, pendingReplyText = '';
+let tivoServerConversationByPeer = Object.create(null);
+let tivoMessengerPollTimer = null;
+let tivoMessengerLoadBusy = false;
+let tivoUserSearchTimer = null;
+let tivoUserSearchSeq = 0;
 let mediaRec = null, recChunks = [], isRecording = false, recTarget = '';
 let pendingStoryMedia = null, storyTimer = null, viewingStoryId = null;
 let pendingSharePayload = null;
@@ -3163,6 +3168,65 @@ function startAIVoice() {
 function avInner(u) { return (u && u.avatar) ? `<img src="${u.avatar}" alt="${esc(u.name)}">` : esc(((u && u.name) || 'T')[0]); }
 function copyMyUserId() { const me = getMe(); if (me) copyTextRaw(me.id); }
 
+
+async function searchTivoServerUsers(term) {
+  const query = String(term || '').trim();
+  const seq = ++tivoUserSearchSeq;
+  if (query.length < 2) return;
+  const box = document.getElementById('threadsList');
+  if (!box) return;
+  if (!box.innerHTML.trim()) box.innerHTML = '<div class="muted" style="padding:14px;">Server ပေါ်ရှိ User များကို ရှာဖွေနေသည်...</div>';
+  try {
+    const data = await tivoMessengerRequest('/api/users/search?q=' + encodeURIComponent(query));
+    if (seq !== tivoUserSearchSeq) return;
+    const me = getMe();
+    const results = (data.users || []).filter(x => x && x.id && x.id !== (me && me.id));
+    const localIds = new Set((st.users || []).map(x => x.id));
+    const remote = results.filter(x => !localIds.has(x.id));
+    remote.forEach(x => {
+      const u = ensureUserFields({
+        id: String(x.id),
+        name: String(x.display_name || x.id),
+        handle: '',
+        email: '',
+        avatar: '',
+        status: 'ACTIVE',
+        friends: [], friendRequestsIn: [], friendRequestsOut: [], blocked: []
+      });
+      st.users.push(u);
+    });
+    if (remote.length) saveState(st);
+    const localMatches = (st.users || []).filter(u =>
+      u.id !== (me && me.id) &&
+      (u.name.toLowerCase().includes(query.toLowerCase()) || u.id.toLowerCase().includes(query.toLowerCase()))
+    );
+    const combined = [...localMatches];
+    results.forEach(x => {
+      const u = st.users.find(y => y.id === x.id);
+      if (u && !combined.some(y => y.id === u.id)) combined.push(u);
+    });
+    const unique = combined.filter((u, i, arr) => arr.findIndex(v => v.id === u.id) === i);
+    if (seq !== tivoUserSearchSeq) return;
+    const localMarkup = unique.map(u => {
+      const isBl = (me.blocked || []).includes(u.id);
+      return `<div class="thread-row" onclick="openDMChat('${esc(u.id)}')"><div class="thread-avatar">${avInner(u)}</div><div class="thread-info"><div class="thread-name"><span>${esc(u.name)}</span><span class="muted mono" style="font-size:10px;">${esc(u.id)}</span></div><div class="thread-last">${isBl ? 'Blocked' : 'TIVO ONE User • Tap to message'}</div></div></div>`;
+    }).join('');
+    box.innerHTML = localMarkup || '<div class="muted" style="padding:14px;">ကိုက်ညီသော User မတွေ့ပါ။ TIVO ID သို့မဟုတ် အမည်ကို ပြန်စစ်ပါ။</div>';
+  } catch (e) {
+    if (seq !== tivoUserSearchSeq) return;
+    const existing = box.innerHTML.trim();
+    if (!existing) box.innerHTML = `<div class="muted" style="padding:14px;">Server User Search မရနိုင်ပါ: ${esc(e.message)}</div>`;
+    else toast('Server User Search မအောင်မြင်ပါ: ' + e.message);
+  }
+}
+
+function scheduleTivoServerUserSearch(term) {
+  clearTimeout(tivoUserSearchTimer);
+  const query = String(term || '').trim();
+  if (query.length < 2) { tivoUserSearchSeq++; return; }
+  tivoUserSearchTimer = setTimeout(() => searchTivoServerUsers(query), 350);
+}
+
 function renderChatInbox() {
   const me = getMe(); if (!me) return;
   purgeExpiredStories(st);
@@ -3200,7 +3264,10 @@ function renderChatInbox() {
   const others = st.users.filter(u => u.id !== me.id && (!q || u.name.toLowerCase().includes(q) || u.id.toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)));
 
   if (!others.length) {
-    document.getElementById('threadsList').innerHTML = `<div style="padding:28px 18px;text-align:center;"><div style="font-size:14px;font-weight:800;margin-bottom:5px;">စကားပြောခန်း မရှိသေးပါ</div><div class="mono muted" style="margin-bottom:12px;">${me.id}</div><button class="btn btn-black btn-sm" onclick="copyMyUserId()">Copy My User ID</button></div>`;
+    document.getElementById('threadsList').innerHTML = q.length >= 2
+      ? '<div class="muted" style="padding:14px;">Server ပေါ်ရှိ User များကို ရှာဖွေနေသည်...</div>'
+      : `<div style="padding:28px 18px;text-align:center;"><div style="font-size:14px;font-weight:800;margin-bottom:5px;">စကားပြောခန်း မရှိသေးပါ</div><div class="mono muted" style="margin-bottom:12px;">${me.id}</div><button class="btn btn-black btn-sm" onclick="copyMyUserId()">Copy My User ID</button></div>`;
+    scheduleTivoServerUserSearch(q);
     return;
   }
 
@@ -3217,6 +3284,7 @@ function renderChatInbox() {
     else if (hasOut) frBtn = `<span class="badge b-ind">SENT</span>`;
     return `<div class="thread-row" onclick="openDMChat('${u.id}')"><div class="thread-avatar">${avInner(u)}</div><div class="thread-info"><div class="thread-name"><span>${esc(u.name)} ${isBl?'<span class="badge b-err">BLOCKED</span>':(isFr?'<span class="badge b-ok">FRIEND</span>':'')}</span><span class="muted mono" style="font-size:10px;">${last?fmtShortTime(last.time):u.id}</span></div><div class="thread-last">${esc(prev)}</div></div>${frBtn}</div>`;
   }).join('');
+  scheduleTivoServerUserSearch(q);
 }
 
 // POST STORY MODAL + HIDE FROM SPECIFIC FRIENDS CHECKLIST
@@ -3460,8 +3528,23 @@ function renderFriendsModal() {
   document.getElementById('friendsModalBody').innerHTML = html;
 }
 
-function openDMChat(peerId) { activePeerId = peerId; document.getElementById('chatRoom').classList.add('open'); renderDMRoom(); }
-function closeChatRoom() { activePeerId = null; clearReply(); document.getElementById('chatRoom').classList.remove('open'); renderChatInbox(); }
+function openDMChat(peerId) {
+  activePeerId = peerId;
+  document.getElementById('chatRoom').classList.add('open');
+  renderDMRoom();
+  loadTivoServerMessages(peerId).catch(e=>toast('Chat sync မအောင်မြင်ပါ: '+e.message));
+  if (tivoMessengerPollTimer) clearInterval(tivoMessengerPollTimer);
+  tivoMessengerPollTimer = setInterval(()=>{
+    if (activePeerId===peerId) loadTivoServerMessages(peerId,{quiet:true}).catch(()=>{});
+  },5000);
+}
+function closeChatRoom() {
+  activePeerId = null;
+  if (tivoMessengerPollTimer) { clearInterval(tivoMessengerPollTimer); tivoMessengerPollTimer=null; }
+  clearReply();
+  document.getElementById('chatRoom').classList.remove('open');
+  renderChatInbox();
+}
 function renderDMRoom() {
   const me = getMe(); if (!me || !activePeerId) return;
   const peer = ensureUserFields(st.users.find(u => u.id === activePeerId)); if (!peer) return closeChatRoom();
@@ -3518,12 +3601,70 @@ function restoreDeletedChat(cid) { const i=st.deletedChats.findIndex(c=>c.id===c
 function purgeDeletedChat(cid) { st.deletedChats=st.deletedChats.filter(c=>c.id!==cid); saveState(st); renderTrashModal(); }
 function restoreDeletedMsg(mid) { const m=st.dmMessages.find(x=>x.id===mid); if(m){m.deleted=false;saveState(st);renderTrashModal();renderAllScreens();toast('Restored!');} }
 function purgeDeletedMsg(mid) { st.dmMessages=st.dmMessages.filter(x=>x.id!==mid); saveState(st); renderTrashModal(); }
-function sendDMMessage(mediaType='', mediaData='', locObj=null) {
-  const me=getMe(); if(!me||!activePeerId)return; const peer=st.users.find(u=>u.id===activePeerId);
+async function tivoMessengerRequest(path, options={}) {
+  const fb = await getTivoFirebaseAuth();
+  const current = fb.auth.currentUser;
+  if (!current) throw new Error('Messenger အသုံးပြုရန် အကောင့်ဝင်ပါ။');
+  const token = await current.getIdToken();
+  const base = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+  if (!base) throw new Error('TIVO API URL is not configured.');
+  const response = await fetch(base + path, {
+    ...options,
+    headers: { 'Content-Type':'application/json', Authorization:`Bearer ${token}`, ...(options.headers||{}) }
+  });
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.error || `Messenger API error (${response.status})`);
+  return data;
+}
+async function ensureTivoServerConversation(peerId) {
+  if (tivoServerConversationByPeer[peerId]) return tivoServerConversationByPeer[peerId];
+  const data = await tivoMessengerRequest('/api/messenger/conversations', {
+    method:'POST', body:JSON.stringify({userId:peerId})
+  });
+  if (!data.id) throw new Error('Server conversation ID မရရှိပါ။');
+  tivoServerConversationByPeer[peerId] = data.id;
+  return data.id;
+}
+async function loadTivoServerMessages(peerId, options={}) {
+  if (!peerId || tivoMessengerLoadBusy) return;
+  tivoMessengerLoadBusy = true;
+  try {
+    const conversationId = await ensureTivoServerConversation(peerId);
+    const data = await tivoMessengerRequest('/api/messenger/conversations/'+encodeURIComponent(conversationId)+'/messages');
+    const me = getMe();
+    const serverMessages = (data.messages||[]).map(m=>({
+      id:m.id, fromId:m.sender_id, toId:m.sender_id===me.id?peerId:me.id,
+      text:m.body, mediaType:'', mediaData:'', location:null, replyToText:'',
+      deleted:false, time:new Date(m.created_at).getTime(), serverMessage:true
+    }));
+    st.dmMessages = (st.dmMessages||[]).filter(m=>!(m.serverMessage && ((m.fromId===me.id&&m.toId===peerId)||(m.fromId===peerId&&m.toId===me.id))));
+    st.dmMessages.push(...serverMessages);
+    st.dmMessages.sort((a,b)=>a.time-b.time);
+    saveState(st);
+    if (activePeerId===peerId) renderDMRoom();
+  } finally {
+    tivoMessengerLoadBusy = false;
+  }
+}
+async function sendDMMessage(mediaType='', mediaData='', locObj=null) {
+  const me=getMe(); if(!me||!activePeerId)return;
+  const peer=st.users.find(u=>u.id===activePeerId);
   if(peer&&(peer.blocked||[]).includes(me.id)) return toast('Cannot message');
-  const inp=document.getElementById('roomInput'), txt=inp.value.trim(); if(!txt&&!mediaData&&!locObj)return; inp.value='';
-  st.dmMessages.push({ id:'DM-'+Date.now(), fromId:me.id, toId:activePeerId, text:txt, mediaType, mediaData, location:locObj, replyToText:pendingReplyText, deleted:false, time:Date.now() });
-  clearReply(); saveState(st); renderDMRoom();
+  if (mediaType || mediaData || locObj) return toast('ယခုအဆင့်တွင် Server-synced text message ကိုသာ ဖွင့်ထားပါသည်။ Media upload ကို Cloud Storage ချိတ်ပြီးမှ ဖွင့်ပါမည်။');
+  const inp=document.getElementById('roomInput'), txt=inp.value.trim();
+  if(!txt)return;
+  try {
+    const conversationId=await ensureTivoServerConversation(activePeerId);
+    const body=pendingReplyText ? `Reply: ${pendingReplyText}\\n${txt}` : txt;
+    await tivoMessengerRequest('/api/messenger/conversations/'+encodeURIComponent(conversationId)+'/messages', {
+      method:'POST', body:JSON.stringify({body})
+    });
+    inp.value='';
+    clearReply();
+    await loadTivoServerMessages(activePeerId);
+  } catch(e) {
+    toast('Message ပို့မရပါ: '+e.message);
+  }
 }
 function onChatVideoPicked(input) { const f=input.files&&input.files[0]; if(!f)return; if(f.size>4.5*1024*1024){toast('Video under 4.5MB');input.value='';return;} const rd=new FileReader(); rd.onload=()=>sendDMMessage('video',rd.result); rd.readAsDataURL(f); input.value=''; }
 function sendChatLocation() { sendDMMessage('','',{ lat:curLoc.lat, lon:curLoc.lon, name:curLoc.name }); toast('Live location sent'); }
