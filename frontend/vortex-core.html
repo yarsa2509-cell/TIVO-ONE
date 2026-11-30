@@ -169,7 +169,7 @@
         <div class="field"><label class="label">Notification Title</label><input class="input" id="pushTitle" placeholder="TIVO ONE အရေးကြီးအသိပေးချက်"></div>
       </div>
       <div class="field"><label class="label">Notification Message</label><input class="input" id="pushBody" placeholder="User ဖုန်းစခရင်ထိပ်ဘားပေါ်ကျလာမည့် စာသားရေးပါ..."></div>
-      <button class="btn btn-ind btn-full" onclick="sendPushBroadcast()">Queue Local In-App Notice</button>
+      <button class="btn btn-ind btn-full" onclick="sendPushBroadcast()">Send Push Notification</button>
     </div>
 
     <div class="panel">
@@ -1210,6 +1210,7 @@ async function unlockCore() {
   } catch(e) { status.textContent = e.message; toast(e.message); }
 }
 async function loadLiveAdminData() {
+  await loadAdminAITraining();
   const ids=['liveAdminStats','liveAdminUsers','liveAdminOrders','liveAdminSupport'];
   ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='Loading…';});
   try {
@@ -1232,19 +1233,21 @@ function goTab(t) {
   renderCoreAll();
 }
 
-function sendPushBroadcast() {
-  const target = document.getElementById('pushTarget').value.trim() || 'ALL';
-  const title = document.getElementById('pushTitle').value.trim();
-  const body = document.getElementById('pushBody').value.trim();
-  if (!title || !body) return toast('Notification Title နှင့် Message ဖြည့်ပါ');
-  st.pushNotifs.unshift({ id: 'LOCAL-' + Date.now(), targetUid: target.toUpperCase()==='ALL'?'ALL':target, title, body, urgent: false, time: Date.now(), delivery: 'LOCAL_ONLY' });
-  if (st.pushNotifs.length > 50) st.pushNotifs.length = 50;
-  pushLog(st, 'LOCAL-PREVIEW', 'LOCAL_NOTICE_QUEUED', `Local in-app notice "${title}" -> ${target}`);
-  saveState(st);
-  document.getElementById('pushTitle').value = '';
-  document.getElementById('pushBody').value = '';
-  renderCoreAll();
-  toast('Local in-app notice queued. Remote phone push is not connected.');
+async function sendPushBroadcast() {
+  const target=document.getElementById('pushTarget').value.trim()||'ALL';
+  const title=document.getElementById('pushTitle').value.trim();
+  const body=document.getElementById('pushBody').value.trim();
+  if(!title||!body)return toast('Notification Title နှင့် Message ဖြည့်ပါ');
+  if(!tivoAdminToken)return toast('Admin login လုပ်ပါ။');
+  try {
+    const result=await adminApi('/api/admin/push',{method:'POST',body:JSON.stringify({title,body,userId:target.toUpperCase()==='ALL'?null:target})});
+    st.pushNotifs=st.pushNotifs||[];
+    st.pushNotifs.unshift({id:'SERVER-'+Date.now(),targetUid:target.toUpperCase()==='ALL'?'ALL':target,title,body,time:Date.now(),delivery:'FIREBASE_PUSH',sent:result.sent,failed:result.failed});
+    saveState(st);
+    document.getElementById('pushTitle').value='';document.getElementById('pushBody').value='';
+    renderCoreAll();
+    toast(`Push sent: ${result.sent}; failed: ${result.failed}`);
+  }catch(e){toast('Push မပို့နိုင်ပါ: '+e.message);}
 }
 
 function renderCoreAll() {
@@ -1685,43 +1688,84 @@ function renderAITrainingPanel() {
     </div>`).join('') || `<div class="muted">No taught rules yet. Add rules above for TIVO ONE AI to obey.</div>`;
 }
 
-function saveMasterDirectives() {
-  if (!st.aiTraining) st.aiTraining = getDefaultState().aiTraining;
-  st.aiTraining.masterDirectives = document.getElementById('trMasterDir').value.trim();
-  pushLog(st, 'CORE-01', 'AI_TRAIN', 'Updated Owner Master Directives.');
-  saveState(st); renderCoreAll(); toast('Owner Master Commands synced live to AI!');
+async function loadAdminAITraining() {
+  if (!tivoAdminToken) return;
+  try {
+    const [knowledge, directives] = await Promise.all([
+      adminApi('/api/admin/ai/knowledge'),
+      adminApi('/api/admin/ai/directives')
+    ]);
+    if (!st.aiTraining) st.aiTraining = getDefaultState().aiTraining;
+    st.aiTraining.knowledgeItems = (knowledge.items || []).map(k=>({id:k.id,topic:k.topic,rule:k.rule,active:k.active}));
+    st.aiTraining.masterDirectives = directives.directives || '';
+    saveState(st);
+    renderAITrainingPanel();
+  } catch(e) { toast('AI Training load failed: '+e.message); }
 }
 
-function addKnowledgeItem() {
-  const topic = document.getElementById('trTopicIn').value.trim();
-  const rule = document.getElementById('trRuleIn').value.trim();
-  if (!topic || !rule) return toast('Topic နှင့် AI မှတ်သားရမည့်အချက် ထည့်ပါ');
-  if (!st.aiTraining) st.aiTraining = getDefaultState().aiTraining;
-  st.aiTraining.knowledgeItems.unshift({ id: 'KN-' + Date.now(), active: true, topic, rule });
-  document.getElementById('trTopicIn').value = ''; document.getElementById('trRuleIn').value = '';
-  pushLog(st, 'CORE-01', 'AI_TRAIN', `Taught AI rule: ${topic}`);
-  saveState(st); renderCoreAll(); toast('AI Brain updated live!');
+async function saveMasterDirectives() {
+  if (!tivoAdminToken) return toast('Admin login လုပ်ပါ။');
+  const directives = document.getElementById('trMasterDir').value.trim();
+  try {
+    await adminApi('/api/admin/ai/directives',{method:'PUT',body:JSON.stringify({directives})});
+    if (!st.aiTraining) st.aiTraining = getDefaultState().aiTraining;
+    st.aiTraining.masterDirectives = directives;
+    pushLog(st,'CORE-01','AI_TRAIN','Saved Owner Master Directives to production database.');
+    saveState(st); renderCoreAll(); toast('Owner Directives ကို Server Database သို့ သိမ်းပြီးပါပြီ။');
+  } catch(e) { toast('Save မအောင်မြင်ပါ: '+e.message); }
 }
 
-function toggleKnowledgeItem(id) {
-  const it = (st.aiTraining.knowledgeItems || []).find(x => x.id === id);
-  if (it) { it.active = (it.active === false); saveState(st); renderCoreAll(); }
+async function addKnowledgeItem() {
+  const topic=document.getElementById('trTopicIn').value.trim();
+  const rule=document.getElementById('trRuleIn').value.trim();
+  if(!topic||!rule)return toast('Topic နှင့် AI မှတ်သားရမည့်အချက် ထည့်ပါ');
+  if(!tivoAdminToken)return toast('Admin login လုပ်ပါ။');
+  try {
+    const r=await adminApi('/api/admin/ai/knowledge',{method:'POST',body:JSON.stringify({topic,rule})});
+    if(!st.aiTraining)st.aiTraining=getDefaultState().aiTraining;
+    st.aiTraining.knowledgeItems.unshift({...r.item});
+    document.getElementById('trTopicIn').value='';document.getElementById('trRuleIn').value='';
+    pushLog(st,'CORE-01','AI_TRAIN',`Saved production AI knowledge: ${topic}`);
+    saveState(st);renderCoreAll();toast('AI Knowledge ကို Database ထဲသိမ်းပြီးပါပြီ။');
+  }catch(e){toast('Knowledge save မအောင်မြင်ပါ: '+e.message);}
 }
-function delKnowledgeItem(id) {
-  st.aiTraining.knowledgeItems = (st.aiTraining.knowledgeItems || []).filter(x => x.id !== id);
-  saveState(st); renderCoreAll(); toast('Rule removed');
+
+async function toggleKnowledgeItem(id) {
+  const it=(st.aiTraining?.knowledgeItems||[]).find(x=>x.id===id);
+  if(!it||!tivoAdminToken)return;
+  try {
+    const active=it.active===false;
+    const r=await adminApi('/api/admin/ai/knowledge/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({active})});
+    it.active=r.item.active;saveState(st);renderCoreAll();
+  }catch(e){toast('Knowledge update မအောင်မြင်ပါ: '+e.message);}
+}
+async function delKnowledgeItem(id) {
+  if(!tivoAdminToken)return;
+  if(!confirm('ဤ Knowledge ကို Server Database မှ ဖျက်မလား?'))return;
+  try {
+    await adminApi('/api/admin/ai/knowledge/'+encodeURIComponent(id),{method:'DELETE'});
+    st.aiTraining.knowledgeItems=(st.aiTraining.knowledgeItems||[]).filter(x=>x.id!==id);
+    saveState(st);renderCoreAll();toast('Server Knowledge ကိုဖျက်ပြီးပါပြီ။');
+  }catch(e){toast('Delete မအောင်မြင်ပါ: '+e.message);}
 }
 
 async function runTrainTest() {
-  const q = document.getElementById('trTestIn').value.trim(); if (!q) return toast('စမ်းမေးမည့်စာ ရေးပါ');
-  const out = document.getElementById('trTestOut'); out.style.display = 'block'; out.textContent = 'Testing TIVO ONE AI with your Owner Commands...';
+  const prompt = document.getElementById('trTestIn').value.trim();
+  if (!prompt) return toast('စမ်းမေးမည့်စာ ရေးပါ');
+  if (!tivoAdminToken) return toast('Admin login လုပ်ပါ။');
+  const out = document.getElementById('trTestOut');
+  out.style.display = 'block';
+  out.textContent = 'Testing with production AI settings, Master Directives and active Knowledge...';
   try {
-    const sys = buildTrainedSystemPrompt(st, 'This is a live Owner verification test. Strictly follow all Owner Master Commands and Taught Knowledge.');
-    const r = await callTivoAI(st, [{ role: 'user', content: q }], sys);
-    out.textContent = `[MODEL: ${r.modelUsed}]\n\n${r.text}`;
-  } catch(e) { out.textContent = 'Error: ' + e.message; }
+    const result = await adminApi('/api/admin/ai/test', {
+      method: 'POST',
+      body: JSON.stringify({ prompt })
+    });
+    out.textContent = `[MODEL: ${result.model}]\n\n${result.output || '(No response returned)'}`;
+  } catch (e) {
+    out.textContent = 'Error: ' + e.message;
+  }
 }
-
 const _origRenderCoreV9 = renderCoreAll;
 renderCoreAll = function() {
   _origRenderCoreV9();

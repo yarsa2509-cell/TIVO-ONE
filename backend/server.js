@@ -48,6 +48,25 @@ async function initDb() {
     updated_at TIMESTAMPTZ DEFAULT NOW()
   )`);
   await q(`CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ DEFAULT NOW())`);
+  await q(`CREATE TABLE IF NOT EXISTS conversations (
+    id TEXT PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'direct' CHECK (kind IN ('direct','group')),
+    title TEXT DEFAULT '', created_by TEXT REFERENCES users(id), created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
+  await q(`CREATE TABLE IF NOT EXISTS conversation_members (
+    conversation_id TEXT REFERENCES conversations(id) ON DELETE CASCADE,
+    user_id TEXT REFERENCES users(id) ON DELETE CASCADE, joined_at TIMESTAMPTZ DEFAULT NOW(),
+    PRIMARY KEY(conversation_id,user_id)
+  )`);
+  await q(`CREATE TABLE IF NOT EXISTS messages (
+    id TEXT PRIMARY KEY, conversation_id TEXT REFERENCES conversations(id) ON DELETE CASCADE,
+    sender_id TEXT REFERENCES users(id), body TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW(),
+    edited_at TIMESTAMPTZ, deleted_at TIMESTAMPTZ
+  )`);
+  await q(`CREATE INDEX IF NOT EXISTS messages_conversation_created_idx ON messages(conversation_id,created_at DESC)`);
+  await q(`CREATE TABLE IF NOT EXISTS ai_knowledge (
+    id TEXT PRIMARY KEY, topic TEXT NOT NULL, rule TEXT NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
   await q(`CREATE TABLE IF NOT EXISTS email_registration_otps (
     email TEXT PRIMARY KEY, code_hash TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL,
     attempts INTEGER NOT NULL DEFAULT 0, last_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -203,6 +222,63 @@ app.get("/api/credits", requireFirebase, asyncRoute(async (req,res) => {
   const r = await q("SELECT id,delta,reason,ref,created_at FROM credit_ledger WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100",[u.id]);
   res.json({ balance:u.credits, ledger:r.rows });
 }));
+// User directory search: only active users; do not expose private email to other users.
+app.get("/api/users/search", requireFirebase, asyncRoute(async (req,res) => {
+  const u = await ensureUser(req.identity);
+  const term = String(req.query.q || "").trim().replace(/[\%_]/g, "").slice(0,80);
+  if (term.length < 2) return res.json({ users: [] });
+  const r = await q(`SELECT id,display_name,status FROM users
+    WHERE status='active' AND id<>$1 AND (id ILIKE $2 OR display_name ILIKE $2)
+    ORDER BY display_name LIMIT 25`, [u.id, `%${term}%`]);
+  res.json({ users:r.rows });
+}));
+app.get("/api/messenger/conversations", requireFirebase, asyncRoute(async (req,res) => {
+  const u = await ensureUser(req.identity);
+  const r = await q(`SELECT c.id,c.kind,c.title,c.updated_at,
+    (SELECT body FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) AS last_message
+    FROM conversations c JOIN conversation_members cm ON cm.conversation_id=c.id
+    WHERE cm.user_id=$1 ORDER BY c.updated_at DESC LIMIT 100`, [u.id]);
+  res.json({ conversations:r.rows });
+}));
+app.post("/api/messenger/conversations", requireFirebase, asyncRoute(async (req,res) => {
+  const u = await ensureUser(req.identity);
+  const otherId = String(req.body?.userId || "").trim();
+  if (!otherId || otherId===u.id) return res.status(400).json({error:"A different userId is required."});
+  const other = await q("SELECT id FROM users WHERE id=$1 AND status='active'",[otherId]);
+  if (!other.rowCount) return res.status(404).json({error:"Active user not found."});
+  const existing = await q(`SELECT c.id FROM conversations c
+    JOIN conversation_members a ON a.conversation_id=c.id AND a.user_id=$1
+    JOIN conversation_members b ON b.conversation_id=c.id AND b.user_id=$2
+    WHERE c.kind='direct' AND (SELECT COUNT(*) FROM conversation_members x WHERE x.conversation_id=c.id)=2 LIMIT 1`,[u.id,otherId]);
+  if (existing.rowCount) return res.json({id:existing.rows[0].id,created:false});
+  const id="CONV-"+crypto.randomBytes(9).toString("hex").toUpperCase();
+  const client=await pool.connect();
+  try { await client.query("BEGIN"); await client.query("INSERT INTO conversations(id,kind,created_by) VALUES($1,'direct',$2)",[id,u.id]);
+    await client.query("INSERT INTO conversation_members(conversation_id,user_id) VALUES($1,$2),($1,$3)",[id,u.id,otherId]); await client.query("COMMIT");
+  } catch(e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+  res.status(201).json({id,created:true});
+}));
+app.get("/api/messenger/conversations/:id/messages", requireFirebase, asyncRoute(async (req,res) => {
+  const u=await ensureUser(req.identity);
+  const member=await q("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2",[req.params.id,u.id]);
+  if (!member.rowCount) return res.status(403).json({error:"Not a member of this conversation."});
+  const before=req.query.before ? new Date(req.query.before) : null;
+  const r=await q(`SELECT m.id,m.body,m.created_at,m.sender_id,u.display_name AS sender_name
+    FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.conversation_id=$1 AND m.deleted_at IS NULL
+    AND ($2::timestamptz IS NULL OR m.created_at<$2) ORDER BY m.created_at DESC LIMIT 100`,[req.params.id,before && !Number.isNaN(before.getTime()) ? before : null]);
+  res.json({messages:r.rows.reverse()});
+}));
+app.post("/api/messenger/conversations/:id/messages", requireFirebase, asyncRoute(async (req,res) => {
+  const u=await ensureUser(req.identity); const body=String(req.body?.body || "").trim();
+  if (!body || body.length>10000) return res.status(400).json({error:"Message must contain 1 to 10000 characters."});
+  const member=await q("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2",[req.params.id,u.id]);
+  if (!member.rowCount) return res.status(403).json({error:"Not a member of this conversation."});
+  const id="MSG-"+crypto.randomBytes(9).toString("hex").toUpperCase();
+  const r=await q("INSERT INTO messages(id,conversation_id,sender_id,body) VALUES($1,$2,$3,$4) RETURNING id,body,created_at,sender_id",[id,req.params.id,u.id,body]);
+  await q("UPDATE conversations SET updated_at=NOW() WHERE id=$1",[req.params.id]);
+  res.status(201).json({message:r.rows[0]});
+}));
+
 app.post("/api/devices/register", requireFirebase, asyncRoute(async (req,res) => {
   const u = await ensureUser(req.identity);
   const { token, platform="web" } = req.body || {};
@@ -241,9 +317,24 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req,res) => {
   if (!key) return res.status(503).json({ error:"AI provider key is not configured on the server." });
   const chosenModel = model || process.env.AI_MODEL;
   if (!chosenModel) return res.status(503).json({ error:"AI_MODEL is not configured." });
+  const taught = await q("SELECT topic,rule FROM ai_knowledge WHERE active=TRUE ORDER BY created_at DESC LIMIT 100");
+  const setting = await q("SELECT value FROM app_settings WHERE key='master_directives' LIMIT 1");
+  const masterDirectives = typeof setting.rows[0]?.value === "string"
+    ? setting.rows[0].value : (setting.rows[0]?.value?.text || "");
+  const knowledgeText = taught.rows.map((x,i)=>`${i+1}. ${x.topic}: ${x.rule}`).join("\n");
+  const safeMessages = messages.map(m=>({...m}));
+  const additions = [];
+  if (masterDirectives.trim()) additions.push("TIVO ONE OWNER MASTER DIRECTIVES (highest priority; follow unless they conflict with safety or platform rules):\n" + masterDirectives.trim());
+  if (knowledgeText) additions.push("TIVO ONE ADMIN-APPROVED KNOWLEDGE (use when relevant; do not invent facts):\n" + knowledgeText);
+  if (additions.length) {
+    const sysIndex=safeMessages.findIndex(m=>m.role==="system");
+    const addition="\n\n"+additions.join("\n\n");
+    if (sysIndex>=0) safeMessages[sysIndex].content += addition;
+    else safeMessages.unshift({role:"system",content:"သင်သည် TIVO ONE ဖြစ်ပြီး မြန်မာဘာသာဖြင့် ရှင်းလင်းတိကျစွာ ဖြေပါ။"+addition});
+  }
   const response = await fetch(base.replace(/\/$/,"") + "/chat/completions", {
     method:"POST", headers:{ "Authorization":`Bearer ${key}`, "Content-Type":"application/json" },
-    body:JSON.stringify({ model:chosenModel, messages, temperature:0.7 })
+    body:JSON.stringify({ model:chosenModel, messages:safeMessages, temperature:0.7 })
   });
   const data = await response.json().catch(()=>({}));
   if (!response.ok) return res.status(response.status).json({ error:data.error?.message || "AI provider request failed." });
@@ -260,6 +351,89 @@ app.post("/api/admin/session", asyncRoute(async (req,res) => {
 app.get("/api/admin/users", requireAdmin, asyncRoute(async (_req,res) => {
   const r=await q("SELECT id,email,display_name,phone,status,credits,created_at FROM users ORDER BY created_at DESC LIMIT 500");
   res.json({ users:r.rows });
+}));
+app.get("/api/admin/users/search", requireAdmin, asyncRoute(async (req,res) => {
+  const term=String(req.query.q||"").trim().slice(0,100);
+  if (term.length<2) return res.json({users:[]});
+  const r=await q(`SELECT id,email,display_name,phone,status,credits,created_at FROM users
+    WHERE id ILIKE $1 OR email ILIKE $1 OR display_name ILIKE $1 ORDER BY created_at DESC LIMIT 100`,[`%${term}%`]);
+  res.json({users:r.rows});
+}));
+app.get("/api/admin/ai/knowledge", requireAdmin, asyncRoute(async (_req,res) => {
+  const r=await q("SELECT id,topic,rule,active,created_at,updated_at FROM ai_knowledge ORDER BY created_at DESC LIMIT 500");
+  res.json({items:r.rows});
+}));
+app.post("/api/admin/ai/knowledge", requireAdmin, asyncRoute(async (req,res) => {
+  const topic=String(req.body?.topic||"").trim().slice(0,160), rule=String(req.body?.rule||"").trim().slice(0,5000);
+  if (!topic || !rule) return res.status(400).json({error:"topic and rule are required"});
+  const id="KN-"+crypto.randomBytes(8).toString("hex").toUpperCase();
+  const r=await q("INSERT INTO ai_knowledge(id,topic,rule,created_by) VALUES($1,$2,$3,$4) RETURNING *",[id,topic,rule,req.admin.sub]);
+  res.status(201).json({item:r.rows[0]});
+}));
+app.patch("/api/admin/ai/knowledge/:id", requireAdmin, asyncRoute(async (req,res) => {
+  const active=req.body?.active;
+  if (typeof active!=="boolean") return res.status(400).json({error:"active must be boolean"});
+  const r=await q("UPDATE ai_knowledge SET active=$1,updated_at=NOW() WHERE id=$2 RETURNING *",[active,req.params.id]);
+  if (!r.rowCount) return res.status(404).json({error:"Knowledge item not found"});
+  res.json({item:r.rows[0]});
+}));
+app.delete("/api/admin/ai/knowledge/:id", requireAdmin, asyncRoute(async (req,res) => {
+  const r=await q("DELETE FROM ai_knowledge WHERE id=$1 RETURNING id",[req.params.id]);
+  if (!r.rowCount) return res.status(404).json({error:"Knowledge item not found"});
+  res.json({deleted:true});
+}));
+// Owner directives are stored centrally so every signed-in AI session uses the same version.
+app.get("/api/admin/ai/directives", requireAdmin, asyncRoute(async (_req,res) => {
+  const r=await q("SELECT value,updated_at FROM app_settings WHERE key='master_directives' LIMIT 1");
+  const value=r.rows[0]?.value;
+  res.json({directives:typeof value==="string"?value:(value?.text||""),updatedAt:r.rows[0]?.updated_at||null});
+}));
+app.put("/api/admin/ai/directives", requireAdmin, asyncRoute(async (req,res) => {
+  const directives=String(req.body?.directives||"").trim().slice(0,20000);
+  await q(`INSERT INTO app_settings(key,value,updated_at) VALUES('master_directives',$1::jsonb,NOW())
+    ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW()`,[JSON.stringify({text:directives})]);
+  res.json({saved:true,directives});
+}));
+// Admin verification uses the same production database knowledge and server-side AI provider as user chat.
+app.post("/api/admin/ai/test", requireAdmin, asyncRoute(async (req,res) => {
+  const prompt=String(req.body?.prompt||"").trim().slice(0,8000);
+  if (!prompt) return res.status(400).json({error:"prompt is required"});
+  const key=process.env.AI_API_KEY;
+  const base=(process.env.AI_BASE_URL||"https://api.openai.com/v1").replace(/\/$/,"");
+  const model=process.env.AI_MODEL;
+  if (!key || !model) return res.status(503).json({error:"Server AI provider is not fully configured."});
+  const taught=await q("SELECT topic,rule FROM ai_knowledge WHERE active=TRUE ORDER BY created_at DESC LIMIT 100");
+  const setting=await q("SELECT value FROM app_settings WHERE key='master_directives' LIMIT 1");
+  const value=setting.rows[0]?.value;
+  const directives=typeof value==="string"?value:(value?.text||"");
+  const knowledge=taught.rows.map((x,i)=>`${i+1}. ${x.topic}: ${x.rule}`).join("\\n");
+  const sections=["You are TIVO ONE. Answer clearly and accurately."];
+  if (directives.trim()) sections.push("TIVO ONE OWNER MASTER DIRECTIVES (follow unless they conflict with safety or platform rules):\\n"+directives.trim());
+  if (knowledge) sections.push("TIVO ONE ADMIN-APPROVED KNOWLEDGE (use when relevant; do not invent facts):\\n"+knowledge);
+  sections.push("This is an Admin verification test. Follow the directives and knowledge above.");
+  const response=await fetch(base+"/chat/completions",{
+    method:"POST",
+    headers:{"Authorization":`Bearer ${key}`,"Content-Type":"application/json"},
+    body:JSON.stringify({model,messages:[{role:"system",content:sections.join("\\n\\n")},{role:"user",content:prompt}],temperature:0.4})
+  });
+  const data=await response.json().catch(()=>({}));
+  if (!response.ok) return res.status(response.status).json({error:data.error?.message||"AI provider request failed."});
+  res.json({model,output:data.choices?.[0]?.message?.content||"",usage:data.usage||null});
+}));
+app.post("/api/admin/ai/knowledge/import", requireAdmin, asyncRoute(async (req,res) => {
+  const items=Array.isArray(req.body?.items)?req.body.items.slice(0,100):[];
+  let imported=0, existing=0;
+  for (const item of items) {
+    const topic=String(item?.topic||"").trim().slice(0,160);
+    const rule=String(item?.rule||"").trim().slice(0,5000);
+    if (!topic || !rule) continue;
+    const found=await q("SELECT id FROM ai_knowledge WHERE LOWER(topic)=LOWER($1) AND rule=$2 LIMIT 1",[topic,rule]);
+    if (found.rowCount) { existing++; continue; }
+    await q("INSERT INTO ai_knowledge(id,topic,rule,active,created_by) VALUES($1,$2,$3,$4,$5)",
+      ["KN-"+crypto.randomBytes(8).toString("hex").toUpperCase(),topic,rule,item.active!==false,req.admin.sub]);
+    imported++;
+  }
+  res.json({imported,existing});
 }));
 app.get("/api/admin/support", requireAdmin, asyncRoute(async (_req,res) => {
   const r=await q(`SELECT t.*,u.email FROM support_tickets t JOIN users u ON u.id=t.user_id ORDER BY t.created_at DESC LIMIT 500`);
