@@ -2236,9 +2236,26 @@ async function callTivoAI(st, historyMessages, systemPrompt, imageDataUrl=null, 
   const v = st.vault, provKey = v.activeProvider || 'groq', pCfg = (v.providers && v.providers[provKey]) || v.providers.groq;
   let key = (pCfg.key || '').trim();
   if (provKey === 'groq' && key.startsWith('Gsk_')) key = 'g' + key.slice(1);
-  if (!key) throw new Error('AI engine key is not set.');
   const needVision = !!imageDataUrl;
   const t0 = performance.now();
+  // Production text chat always goes through the authenticated backend; provider secrets stay server-side.
+  if (!needVision) {
+    const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+    if (!apiBase) throw new Error('TIVO API URL is not configured.');
+    const fb = await getTivoFirebaseAuth();
+    const current = fb.auth.currentUser;
+    if (!current) throw new Error('Please sign in before using TIVO AI.');
+    const idToken = await current.getIdToken();
+    const response = await fetch(apiBase + '/api/ai/chat', { method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${idToken}`}, body:JSON.stringify({messages:[{role:'system',content:systemPrompt},...historyMessages.map(m=>({role:m.role,content:String(m.content||'')}))]}) });
+    const data = await response.json().catch(()=>({}));
+    const ms = Math.round(performance.now() - t0);
+    if (!response.ok) { recordTelemetry(st,'ai',ms,true); throw new Error(data.error || `AI server error (${response.status})`); }
+    const full = data.output || '';
+    if (onToken) onToken(full);
+    recordTelemetry(st,'ai',ms,false);
+    return {text:full,modelUsed:data.model || 'server-configured'};
+  }
+  throw new Error('Image understanding is not enabled on the secure AI backend yet. Text chat is available.');
 
   if (provKey === 'gemini') {
     const mName = (pCfg.model && pCfg.model !== 'auto') ? pCfg.model : 'gemini-2.5-flash';
@@ -2531,7 +2548,7 @@ async function doGoogleOneStep() {
 // Set the public Firebase Web App config here after copying it from Firebase Console > Project settings.
 // This config is public; never put service-account JSON or private keys in this HTML file.
 // Set this to the deployed API origin after the Render service is created.
-window.TIVO_API_BASE = window.TIVO_API_BASE || 'https://YOUR-RENDER-SERVICE.onrender.com';
+window.TIVO_API_BASE = window.TIVO_API_BASE || 'https://tivo-one.onrender.com';
 window.TIVO_FIREBASE_CONFIG = window.TIVO_FIREBASE_CONFIG || {
   apiKey: "AIzaSyA1UP_9sDZm_ThhIIOJZjeEK-J7qBxSv94",
   authDomain: "tivo-one.firebaseapp.com",

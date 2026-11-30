@@ -14,7 +14,8 @@ const { Pool } = pg;
 const app = express();
 app.disable("x-powered-by");
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use(cors({ origin: (process.env.CORS_ORIGINS || "").split(",").filter(Boolean), credentials: true }));
+const allowedOrigins = (process.env.CORS_ORIGINS || "https://tivo-one.web.app,https://tivo-one.firebaseapp.com").split(",").map(x => x.trim()).filter(Boolean);
+app.use(cors({ origin(origin, cb) { if (!origin || allowedOrigins.includes(origin)) return cb(null, true); return cb(new Error("Origin is not allowed by CORS.")); }, credentials: true }));
 app.use(express.json({ limit: "2mb" }));
 app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: true, legacyHeaders: false }));
 
@@ -81,7 +82,10 @@ async function ensureUser(identity) {
   const email = (identity.email || "").toLowerCase();
   if (!email) throw Object.assign(new Error("Google/email account must provide an email."), { status: 400 });
   const existing = await q("SELECT * FROM users WHERE firebase_uid=$1", [identity.uid]);
-  if (existing.rowCount) return existing.rows[0];
+  if (existing.rowCount) {
+    if (existing.rows[0].status !== "active") throw Object.assign(new Error("This account is suspended. Contact TIVO ONE support."), {status:403});
+    return existing.rows[0];
+  }
   const id = "TIVO-" + crypto.randomBytes(5).toString("hex").toUpperCase();
   const r = await q(`INSERT INTO users(id,firebase_uid,email,display_name) VALUES($1,$2,$3,$4)
     ON CONFLICT(firebase_uid) DO UPDATE SET email=EXCLUDED.email RETURNING *`,
@@ -229,7 +233,8 @@ app.post("/api/billing/orders", requireFirebase, asyncRoute(async (req,res) => {
 app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req,res) => {
   const u = await ensureUser(req.identity);
   const { messages, model } = req.body || {};
-  if (!Array.isArray(messages) || !messages.length) return res.status(400).json({ error:"messages[] required" });
+  if (!Array.isArray(messages) || !messages.length || messages.length > 40) return res.status(400).json({ error:"messages[] required (maximum 40)" });
+  if (messages.some(m => !m || !["system","user","assistant"].includes(m.role) || typeof m.content !== "string")) return res.status(400).json({ error:"Only text chat messages are currently supported by this endpoint." });
   const provider = process.env.AI_PROVIDER || "openai";
   const key = process.env.AI_API_KEY;
   const base = process.env.AI_BASE_URL || "https://api.openai.com/v1";
@@ -284,6 +289,39 @@ app.post("/api/admin/orders/:id/review", requireAdmin, asyncRoute(async (req,res
     await client.query("COMMIT");
     res.json({ ok:true,status:decision==="approve"?"approved":"rejected" });
   } catch(e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+}));
+app.patch("/api/admin/users/:id/status", requireAdmin, asyncRoute(async (req,res) => {
+  const status = req.body?.status;
+  if (!["active","suspended"].includes(status)) return res.status(400).json({error:"status must be active or suspended"});
+  const r = await q("UPDATE users SET status=$1 WHERE id=$2 RETURNING id,status", [status, req.params.id]);
+  if (!r.rowCount) return res.status(404).json({error:"User not found"});
+  res.json({user:r.rows[0]});
+}));
+app.post("/api/admin/users/:id/credits", requireAdmin, asyncRoute(async (req,res) => {
+  const delta = Number(req.body?.delta), reason = String(req.body?.reason || "Admin adjustment").trim().slice(0,120);
+  if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 1000000) return res.status(400).json({error:"delta must be a non-zero integer within +/- 1,000,000"});
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const u = await client.query("UPDATE users SET credits=credits+$1 WHERE id=$2 AND credits+$1>=0 RETURNING id,credits", [delta, req.params.id]);
+    if (!u.rowCount) throw Object.assign(new Error("User not found or insufficient credits"), {status:400});
+    await client.query("INSERT INTO credit_ledger(id,user_id,delta,reason) VALUES($1,$2,$3,$4)", ["LED-"+crypto.randomBytes(6).toString("hex"), req.params.id, delta, reason]);
+    await client.query("COMMIT"); res.json({user:u.rows[0]});
+  } catch(e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+}));
+app.patch("/api/admin/support/:id", requireAdmin, asyncRoute(async (req,res) => {
+  const status = req.body?.status;
+  if (!["open","in_progress","resolved"].includes(status)) return res.status(400).json({error:"Invalid support status"});
+  const r = await q("UPDATE support_tickets SET status=$1 WHERE id=$2 RETURNING id,status", [status, req.params.id]);
+  if (!r.rowCount) return res.status(404).json({error:"Ticket not found"});
+  res.json({ticket:r.rows[0]});
+}));
+app.get("/api/admin/summary", requireAdmin, asyncRoute(async (_req,res) => {
+  const [u,o,t,c] = await Promise.all([
+    q("SELECT COUNT(*)::int AS count FROM users"), q("SELECT COUNT(*) FILTER (WHERE status='pending')::int AS pending, COUNT(*)::int AS total FROM payment_orders"),
+    q("SELECT COUNT(*) FILTER (WHERE status <> 'resolved')::int AS open FROM support_tickets"), q("SELECT COALESCE(SUM(credits),0)::bigint AS credits FROM users")
+  ]);
+  res.json({users:u.rows[0].count,orders:o.rows[0],support:t.rows[0].open,credits:c.rows[0].credits});
 }));
 app.post("/api/admin/push", requireAdmin, asyncRoute(async (req,res) => {
   initFirebase();
