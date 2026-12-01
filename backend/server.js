@@ -16,11 +16,11 @@ app.disable("x-powered-by");
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 const allowedOrigins = (process.env.CORS_ORIGINS || "https://tivo-one.web.app,https://tivo-one.firebaseapp.com").split(",").map(x => x.trim()).filter(Boolean);
 app.use(cors({ origin(origin, cb) { if (!origin || allowedOrigins.includes(origin)) return cb(null, true); return cb(new Error("Origin is not allowed by CORS.")); }, credentials: true }));
-app.use(express.json({ limit: "2mb" }));
-app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: true, legacyHeaders: false }));
+app.use(express.json({ limit: "25mb" }));
+app.use(rateLimit({ windowMs: 60_000, limit: 240, standardHeaders: true, legacyHeaders: false }));
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined });
-const q = (sql, args=[]) => pool.query(sql, args);
+const q = (sql, args = []) => pool.query(sql, args);
 const now = () => new Date().toISOString();
 
 async function initDb() {
@@ -29,6 +29,14 @@ async function initDb() {
     display_name TEXT DEFAULT '', phone TEXT DEFAULT '', created_at TIMESTAMPTZ DEFAULT NOW(),
     status TEXT DEFAULT 'active', credits INTEGER DEFAULT 0
   )`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS birthday TEXT DEFAULT ''`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS address TEXT DEFAULT ''`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT DEFAULT ''`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS note TEXT DEFAULT ''`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS note_privacy TEXT DEFAULT 'public'`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS prefs JSONB DEFAULT '{}'::jsonb`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ DEFAULT NOW()`);
+
   await q(`CREATE TABLE IF NOT EXISTS credit_ledger (
     id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), delta INTEGER NOT NULL,
     reason TEXT NOT NULL, ref TEXT, created_at TIMESTAMPTZ DEFAULT NOW()
@@ -38,6 +46,14 @@ async function initDb() {
     amount NUMERIC NOT NULL, currency TEXT NOT NULL, status TEXT DEFAULT 'pending',
     proof_url TEXT, created_at TIMESTAMPTZ DEFAULT NOW(), reviewed_at TIMESTAMPTZ
   )`);
+  await q(`ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS months INTEGER DEFAULT 1`);
+  await q(`ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS method TEXT DEFAULT ''`);
+  await q(`ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS tx_ref TEXT DEFAULT ''`);
+  await q(`ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS activated_at TIMESTAMPTZ`);
+  await q(`ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS active_plan TEXT DEFAULT 'FREE'`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_started_at TIMESTAMPTZ`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at TIMESTAMPTZ`);
   await q(`CREATE TABLE IF NOT EXISTS support_tickets (
     id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), subject TEXT NOT NULL,
     message TEXT NOT NULL, status TEXT DEFAULT 'open', created_at TIMESTAMPTZ DEFAULT NOW()
@@ -59,10 +75,30 @@ async function initDb() {
   )`);
   await q(`CREATE TABLE IF NOT EXISTS messages (
     id TEXT PRIMARY KEY, conversation_id TEXT REFERENCES conversations(id) ON DELETE CASCADE,
-    sender_id TEXT REFERENCES users(id), body TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW(),
+    sender_id TEXT REFERENCES users(id), body TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ DEFAULT NOW(),
     edited_at TIMESTAMPTZ, deleted_at TIMESTAMPTZ
   )`);
+  await q(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS media_type TEXT DEFAULT ''`);
+  await q(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS media_data TEXT DEFAULT ''`);
+  await q(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS file_name TEXT DEFAULT ''`);
+  await q(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS location_json JSONB`);
+  await q(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_text TEXT DEFAULT ''`);
+  await q(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS read_at TIMESTAMPTZ`);
   await q(`CREATE INDEX IF NOT EXISTS messages_conversation_created_idx ON messages(conversation_id,created_at DESC)`);
+
+  await q(`CREATE TABLE IF NOT EXISTS call_signals (
+    id TEXT PRIMARY KEY,
+    call_id TEXT NOT NULL,
+    from_user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+    to_user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+    call_type TEXT NOT NULL DEFAULT 'voice' CHECK (call_type IN ('voice','video')),
+    signal_type TEXT NOT NULL CHECK (signal_type IN ('offer','answer','ice','ringing','accept','reject','end')),
+    payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    consumed BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
+  await q(`CREATE INDEX IF NOT EXISTS call_signals_to_idx ON call_signals(to_user_id, consumed, created_at)`);
+
   await q(`CREATE TABLE IF NOT EXISTS ai_knowledge (
     id TEXT PRIMARY KEY, topic TEXT NOT NULL, rule TEXT NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE,
     created_by TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -73,14 +109,17 @@ async function initDb() {
     verified_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
 }
+
 function initFirebase() {
   if (admin.apps.length) return;
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!raw) return;
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(raw)) });
 }
-function asyncRoute(fn) { return (req,res,next) => Promise.resolve(fn(req,res,next)).catch(next); }
-const requireFirebase = asyncRoute(async (req,res,next) => {
+
+function asyncRoute(fn) { return (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next); }
+
+const requireFirebase = asyncRoute(async (req, res, next) => {
   initFirebase();
   if (!admin.apps.length) return res.status(503).json({ error: "Firebase Auth is not configured on the server." });
   const h = req.headers.authorization || "";
@@ -88,32 +127,36 @@ const requireFirebase = asyncRoute(async (req,res,next) => {
   req.identity = await admin.auth().verifyIdToken(h.slice(7), true);
   next();
 });
-function requireAdmin(req,res,next) {
+
+function requireAdmin(req, res, next) {
   const h = req.headers.authorization || "";
   if (!h.startsWith("Bearer ")) return res.status(401).json({ error: "Admin token required." });
   try {
     const p = jwt.verify(h.slice(7), process.env.ADMIN_JWT_SECRET);
     if (p.role !== "admin") throw new Error("role");
-    req.admin = p; next();
+    req.admin = p;
+    next();
   } catch { res.status(401).json({ error: "Invalid admin session." }); }
 }
+
 async function ensureUser(identity) {
   const email = (identity.email || "").toLowerCase();
   if (!email) throw Object.assign(new Error("Google/email account must provide an email."), { status: 400 });
   const existing = await q("SELECT * FROM users WHERE firebase_uid=$1", [identity.uid]);
   if (existing.rowCount) {
-    if (existing.rows[0].status !== "active") throw Object.assign(new Error("This account is suspended. Contact TIVO ONE support."), {status:403});
+    if (existing.rows[0].status !== "active") throw Object.assign(new Error("This account is suspended. Contact TIVO ONE support."), { status: 403 });
+    q("UPDATE users SET last_seen_at=NOW() WHERE id=$1", [existing.rows[0].id]).catch(() => {});
     return existing.rows[0];
   }
   const id = "TIVO-" + crypto.randomBytes(5).toString("hex").toUpperCase();
-  const r = await q(`INSERT INTO users(id,firebase_uid,email,display_name) VALUES($1,$2,$3,$4)
-    ON CONFLICT(firebase_uid) DO UPDATE SET email=EXCLUDED.email RETURNING *`,
-    [id, identity.uid, email, identity.name || ""]);
+  const r = await q(
+    `INSERT INTO users(id,firebase_uid,email,display_name) VALUES($1,$2,$3,$4)
+     ON CONFLICT(firebase_uid) DO UPDATE SET email=EXCLUDED.email RETURNING *`,
+    [id, identity.uid, email, identity.name || ""]
+  );
   return r.rows[0];
 }
-// Registration-only Gmail OTP. OTPs are stored as keyed hashes, expire in five minutes,
-// have a strict attempt limit, and are never returned to the browser.
-const OTP_TTL_MS = 5 * 60 * 1000;
+
 const OTP_RESEND_MS = 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
 function otpDigest(email, code) {
@@ -143,6 +186,7 @@ async function sendRegistrationEmail(email, code) {
     throw Object.assign(new Error("Could not send the verification email. Check the email provider configuration."), { status: 502 });
   }
 }
+
 app.post("/api/auth/register/send-otp", asyncRoute(async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   if (!/^[^\s@]+@gmail\.com$/i.test(email)) return res.status(400).json({ error: "Please enter a valid Gmail address." });
@@ -157,12 +201,16 @@ app.post("/api/auth/register/send-otp", asyncRoute(async (req, res) => {
     return res.status(429).json({ error: "Please wait 60 seconds before requesting another code." });
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
   await sendRegistrationEmail(email, code);
-  await q(`INSERT INTO email_registration_otps(email,code_hash,expires_at,attempts,last_sent_at,verified_at)
-    VALUES($1,$2,NOW()+INTERVAL '5 minutes',0,NOW(),NULL)
-    ON CONFLICT(email) DO UPDATE SET code_hash=EXCLUDED.code_hash,expires_at=EXCLUDED.expires_at,
-      attempts=0,last_sent_at=NOW(),verified_at=NULL`, [email, otpDigest(email, code)]);
+  await q(
+    `INSERT INTO email_registration_otps(email,code_hash,expires_at,attempts,last_sent_at,verified_at)
+     VALUES($1,$2,NOW()+INTERVAL '5 minutes',0,NOW(),NULL)
+     ON CONFLICT(email) DO UPDATE SET code_hash=EXCLUDED.code_hash,expires_at=EXCLUDED.expires_at,
+       attempts=0,last_sent_at=NOW(),verified_at=NULL`,
+    [email, otpDigest(email, code)]
+  );
   res.status(202).json({ sent: true, expiresInSeconds: 300, resendAfterSeconds: 60 });
 }));
+
 app.post("/api/auth/register/verify-otp", asyncRoute(async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const code = String(req.body?.code || "").trim();
@@ -185,6 +233,7 @@ app.post("/api/auth/register/verify-otp", asyncRoute(async (req, res) => {
   const registrationTicket = jwt.sign({ purpose: "email-registration", email }, process.env.OTP_SECRET, { expiresIn: "10m" });
   res.json({ verified: true, registrationTicket, expiresInSeconds: 600 });
 }));
+
 app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
   initFirebase();
   if (!admin.apps.length) return res.status(503).json({ error: "Firebase Admin is not configured." });
@@ -209,312 +258,841 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
   }
 }));
 
-app.get("/api/health", asyncRoute(async (_req,res) => {
+app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok:true, service:"TIVO ONE API", database:"connected", time:now() });
-}));
-app.get("/api/auth/me", requireFirebase, asyncRoute(async (req,res) => {
-  const u = await ensureUser(req.identity);
-  res.json({ user:{ id:u.id, email:u.email, displayName:u.display_name, credits:u.credits, status:u.status } });
-}));
-app.get("/api/credits", requireFirebase, asyncRoute(async (req,res) => {
-  const u = await ensureUser(req.identity);
-  const r = await q("SELECT id,delta,reason,ref,created_at FROM credit_ledger WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100",[u.id]);
-  res.json({ balance:u.credits, ledger:r.rows });
-}));
-// User directory search: only active users; do not expose private email to other users.
-app.get("/api/users/search", requireFirebase, asyncRoute(async (req,res) => {
-  const u = await ensureUser(req.identity);
-  const term = String(req.query.q || "").trim().replace(/[\%_]/g, "").slice(0,80);
-  if (term.length < 2) return res.json({ users: [] });
-  const r = await q(`SELECT id,display_name,status FROM users
-    WHERE status='active' AND id<>$1 AND (id ILIKE $2 OR display_name ILIKE $2)
-    ORDER BY display_name LIMIT 25`, [u.id, `%${term}%`]);
-  res.json({ users:r.rows });
-}));
-app.get("/api/messenger/conversations", requireFirebase, asyncRoute(async (req,res) => {
-  const u = await ensureUser(req.identity);
-  const r = await q(`SELECT c.id,c.kind,c.title,c.updated_at,
-    (SELECT body FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) AS last_message
-    FROM conversations c JOIN conversation_members cm ON cm.conversation_id=c.id
-    WHERE cm.user_id=$1 ORDER BY c.updated_at DESC LIMIT 100`, [u.id]);
-  res.json({ conversations:r.rows });
-}));
-app.post("/api/messenger/conversations", requireFirebase, asyncRoute(async (req,res) => {
-  const u = await ensureUser(req.identity);
-  const otherId = String(req.body?.userId || "").trim();
-  if (!otherId || otherId===u.id) return res.status(400).json({error:"A different userId is required."});
-  const other = await q("SELECT id FROM users WHERE id=$1 AND status='active'",[otherId]);
-  if (!other.rowCount) return res.status(404).json({error:"Active user not found."});
-  const existing = await q(`SELECT c.id FROM conversations c
-    JOIN conversation_members a ON a.conversation_id=c.id AND a.user_id=$1
-    JOIN conversation_members b ON b.conversation_id=c.id AND b.user_id=$2
-    WHERE c.kind='direct' AND (SELECT COUNT(*) FROM conversation_members x WHERE x.conversation_id=c.id)=2 LIMIT 1`,[u.id,otherId]);
-  if (existing.rowCount) return res.json({id:existing.rows[0].id,created:false});
-  const id="CONV-"+crypto.randomBytes(9).toString("hex").toUpperCase();
-  const client=await pool.connect();
-  try { await client.query("BEGIN"); await client.query("INSERT INTO conversations(id,kind,created_by) VALUES($1,'direct',$2)",[id,u.id]);
-    await client.query("INSERT INTO conversation_members(conversation_id,user_id) VALUES($1,$2),($1,$3)",[id,u.id,otherId]); await client.query("COMMIT");
-  } catch(e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
-  res.status(201).json({id,created:true});
-}));
-app.get("/api/messenger/conversations/:id/messages", requireFirebase, asyncRoute(async (req,res) => {
-  const u=await ensureUser(req.identity);
-  const member=await q("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2",[req.params.id,u.id]);
-  if (!member.rowCount) return res.status(403).json({error:"Not a member of this conversation."});
-  const before=req.query.before ? new Date(req.query.before) : null;
-  const r=await q(`SELECT m.id,m.body,m.created_at,m.sender_id,u.display_name AS sender_name
-    FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.conversation_id=$1 AND m.deleted_at IS NULL
-    AND ($2::timestamptz IS NULL OR m.created_at<$2) ORDER BY m.created_at DESC LIMIT 100`,[req.params.id,before && !Number.isNaN(before.getTime()) ? before : null]);
-  res.json({messages:r.rows.reverse()});
-}));
-app.post("/api/messenger/conversations/:id/messages", requireFirebase, asyncRoute(async (req,res) => {
-  const u=await ensureUser(req.identity); const body=String(req.body?.body || "").trim();
-  if (!body || body.length>10000) return res.status(400).json({error:"Message must contain 1 to 10000 characters."});
-  const member=await q("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2",[req.params.id,u.id]);
-  if (!member.rowCount) return res.status(403).json({error:"Not a member of this conversation."});
-  const id="MSG-"+crypto.randomBytes(9).toString("hex").toUpperCase();
-  const r=await q("INSERT INTO messages(id,conversation_id,sender_id,body) VALUES($1,$2,$3,$4) RETURNING id,body,created_at,sender_id",[id,req.params.id,u.id,body]);
-  await q("UPDATE conversations SET updated_at=NOW() WHERE id=$1",[req.params.id]);
-  res.status(201).json({message:r.rows[0]});
+  res.json({ ok: true, service: "TIVO ONE API", version: "14.0 PRO", database: "connected", time: now() });
 }));
 
-app.post("/api/devices/register", requireFirebase, asyncRoute(async (req,res) => {
+app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
   const u = await ensureUser(req.identity);
-  const { token, platform="web" } = req.body || {};
-  if (typeof token !== "string" || token.length < 20) return res.status(400).json({ error:"Valid FCM token required." });
-  await q(`INSERT INTO user_devices(id,user_id,push_token,platform) VALUES($1,$2,$3,$4)
-    ON CONFLICT(push_token) DO UPDATE SET user_id=EXCLUDED.user_id,platform=EXCLUDED.platform,updated_at=NOW()`,
-    ["DEV-"+crypto.randomBytes(6).toString("hex"),u.id,token,platform]);
-  res.status(201).json({ registered:true });
+  res.json({
+    user: {
+      id: u.id, email: u.email, displayName: u.display_name, phone: u.phone || "",
+      birthday: u.birthday || "", address: u.address || "", avatarUrl: u.avatar_url || "",
+      note: u.note || "", notePrivacy: u.note_privacy || "public",
+      prefs: u.prefs || {}, credits: u.credits, status: u.status
+    }
+  });
 }));
-app.post("/api/support/tickets", requireFirebase, asyncRoute(async (req,res) => {
+
+app.patch("/api/auth/profile", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const b = req.body || {};
+  const displayName = typeof b.displayName === "string" ? b.displayName.trim().slice(0, 120) : u.display_name;
+  const phone = typeof b.phone === "string" ? b.phone.trim().slice(0, 40) : (u.phone || "");
+  const birthday = typeof b.birthday === "string" ? b.birthday.trim().slice(0, 24) : (u.birthday || "");
+  const address = typeof b.address === "string" ? b.address.trim().slice(0, 240) : (u.address || "");
+  const avatarUrl = typeof b.avatarUrl === "string" ? b.avatarUrl.slice(0, 2_000_000) : (u.avatar_url || "");
+  const note = typeof b.note === "string" ? b.note.trim().slice(0, 300) : (u.note || "");
+  const notePrivacy = ["public", "friends", "onlyme"].includes(b.notePrivacy) ? b.notePrivacy : (u.note_privacy || "public");
+  const prefs = (b.prefs && typeof b.prefs === "object") ? b.prefs : (u.prefs || {});
+  const r = await q(
+    `UPDATE users SET display_name=$1, phone=$2, birthday=$3, address=$4, avatar_url=$5, note=$6, note_privacy=$7, prefs=$8::jsonb, last_seen_at=NOW()
+     WHERE id=$9 RETURNING id,email,display_name,phone,birthday,address,avatar_url,note,note_privacy,prefs,credits,status`,
+    [displayName, phone, birthday, address, avatarUrl, note, notePrivacy, JSON.stringify(prefs), u.id]
+  );
+  res.json({ user: r.rows[0] });
+}));
+
+app.get("/api/credits", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const r = await q("SELECT id,delta,reason,ref,created_at FROM credit_ledger WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100", [u.id]);
+  res.json({ balance: u.credits, ledger: r.rows });
+}));
+
+app.get("/api/users/search", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const term = String(req.query.q || "").trim().replace(/[\%_]/g, "").slice(0, 80);
+  if (term.length < 2) return res.json({ users: [] });
+  const r = await q(
+    `SELECT id,display_name,status,avatar_url,note,last_seen_at FROM users
+     WHERE status='active' AND id<>$1 AND (id ILIKE $2 OR display_name ILIKE $2)
+     ORDER BY display_name LIMIT 25`,
+    [u.id, `%${term}%`]
+  );
+  res.json({ users: r.rows });
+}));
+
+// ==================== MESSENGER (TEXT + MEDIA + VOICE + FILES + LOCATION + EDIT/DELETE/RESTORE) ====================
+app.get("/api/messenger/conversations", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const r = await q(
+    `SELECT c.id,c.kind,c.title,c.updated_at,
+       (SELECT CASE WHEN m.body<>'' THEN m.body WHEN m.media_type<>'' THEN '['||UPPER(m.media_type)||']' ELSE '[Location]' END
+        FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) AS last_message
+     FROM conversations c JOIN conversation_members cm ON cm.conversation_id=c.id
+     WHERE cm.user_id=$1 ORDER BY c.updated_at DESC LIMIT 100`,
+    [u.id]
+  );
+  res.json({ conversations: r.rows });
+}));
+
+app.post("/api/messenger/conversations", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const otherId = String(req.body?.userId || "").trim();
+  if (!otherId || otherId === u.id) return res.status(400).json({ error: "A different userId is required." });
+  const other = await q("SELECT id FROM users WHERE id=$1 AND status='active'", [otherId]);
+  if (!other.rowCount) return res.status(404).json({ error: "Active user not found." });
+  const existing = await q(
+    `SELECT c.id FROM conversations c
+     JOIN conversation_members a ON a.conversation_id=c.id AND a.user_id=$1
+     JOIN conversation_members b ON b.conversation_id=c.id AND b.user_id=$2
+     WHERE c.kind='direct' AND (SELECT COUNT(*) FROM conversation_members x WHERE x.conversation_id=c.id)=2 LIMIT 1`,
+    [u.id, otherId]
+  );
+  if (existing.rowCount) return res.json({ id: existing.rows[0].id, created: false });
+  const id = "CONV-" + crypto.randomBytes(9).toString("hex").toUpperCase();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("INSERT INTO conversations(id,kind,created_by) VALUES($1,'direct',$2)", [id, u.id]);
+    await client.query("INSERT INTO conversation_members(conversation_id,user_id) VALUES($1,$2),($1,$3)", [id, u.id, otherId]);
+    await client.query("COMMIT");
+  } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+  res.status(201).json({ id, created: true });
+}));
+
+app.get("/api/messenger/conversations/:id/messages", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const member = await q("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2", [req.params.id, u.id]);
+  if (!member.rowCount) return res.status(403).json({ error: "Not a member of this conversation." });
+  await q("UPDATE messages SET read_at=NOW() WHERE conversation_id=$1 AND sender_id<>$2 AND read_at IS NULL AND deleted_at IS NULL", [req.params.id, u.id]);
+  const before = req.query.before ? new Date(req.query.before) : null;
+  const r = await q(
+    `SELECT m.id,m.body,m.media_type,m.media_data,m.file_name,m.location_json,m.reply_to_text,
+            m.created_at,m.edited_at,m.read_at,m.sender_id,u.display_name AS sender_name
+     FROM messages m JOIN users u ON u.id=m.sender_id
+     WHERE m.conversation_id=$1 AND m.deleted_at IS NULL
+       AND ($2::timestamptz IS NULL OR m.created_at<$2)
+     ORDER BY m.created_at DESC LIMIT 100`,
+    [req.params.id, before && !Number.isNaN(before.getTime()) ? before : null]
+  );
+  res.json({ messages: r.rows.reverse() });
+}));
+
+app.post("/api/messenger/conversations/:id/messages", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const body = String(req.body?.body || "").trim();
+  const mediaType = ["image", "video", "audio", "file", "call", ""].includes(req.body?.mediaType || "") ? (req.body?.mediaType || "") : "";
+  const mediaData = typeof req.body?.mediaData === "string" ? req.body.mediaData : "";
+  const fileName = String(req.body?.fileName || "").trim().slice(0, 240);
+  const location = (req.body?.location && typeof req.body.location === "object") ? req.body.location : null;
+  const replyToText = String(req.body?.replyToText || "").trim().slice(0, 400);
+
+  if (!body && !mediaData && !location) return res.status(400).json({ error: "Message text, media, or location is required." });
+  if (body.length > 10000) return res.status(400).json({ error: "Message exceeds 10000 characters." });
+  if (mediaData.length > 16_000_000) return res.status(413).json({ error: "Attachment exceeds size limit." });
+
+  const member = await q("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2", [req.params.id, u.id]);
+  if (!member.rowCount) return res.status(403).json({ error: "Not a member of this conversation." });
+
+  const id = "MSG-" + crypto.randomBytes(9).toString("hex").toUpperCase();
+  const r = await q(
+    `INSERT INTO messages(id,conversation_id,sender_id,body,media_type,media_data,file_name,location_json,reply_to_text)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)
+     RETURNING id,body,media_type,media_data,file_name,location_json,reply_to_text,created_at,edited_at,read_at,sender_id`,
+    [id, req.params.id, u.id, body, mediaType, mediaData, fileName, location ? JSON.stringify(location) : null, replyToText]
+  );
+  await q("UPDATE conversations SET updated_at=NOW() WHERE id=$1", [req.params.id]);
+  res.status(201).json({ message: r.rows[0] });
+}));
+
+app.patch("/api/messenger/messages/:id", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const body = String(req.body?.body || "").trim();
+  if (!body || body.length > 10000) return res.status(400).json({ error: "Valid message text required." });
+  const r = await q(
+    "UPDATE messages SET body=$1, edited_at=NOW() WHERE id=$2 AND sender_id=$3 AND deleted_at IS NULL RETURNING id,body,edited_at",
+    [body, req.params.id, u.id]
+  );
+  if (!r.rowCount) return res.status(404).json({ error: "Message not found or unauthorized." });
+  res.json({ message: r.rows[0] });
+}));
+
+app.delete("/api/messenger/messages/:id", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const r = await q(
+    "UPDATE messages SET deleted_at=NOW() WHERE id=$1 AND sender_id=$2 AND deleted_at IS NULL RETURNING id",
+    [req.params.id, u.id]
+  );
+  if (!r.rowCount) return res.status(404).json({ error: "Message not found or unauthorized." });
+  res.json({ deleted: true, id: r.rows[0].id });
+}));
+
+app.post("/api/messenger/messages/:id/restore", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const r = await q(
+    "UPDATE messages SET deleted_at=NULL WHERE id=$1 AND sender_id=$2 RETURNING id",
+    [req.params.id, u.id]
+  );
+  if (!r.rowCount) return res.status(404).json({ error: "Message not found." });
+  res.json({ restored: true, id: r.rows[0].id });
+}));
+
+// ==================== REAL-TIME VOICE & VIDEO CALL SIGNALING (WebRTC) ====================
+app.post("/api/calls/signal", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const { callId, toUserId, callType = "voice", signalType, payload = {} } = req.body || {};
+  const allowedTypes = ["offer", "answer", "ice", "ringing", "accept", "reject", "end"];
+  if (!callId || !toUserId || !allowedTypes.includes(signalType)) {
+    return res.status(400).json({ error: "callId, toUserId, and valid signalType are required." });
+  }
+  const id = "SIG-" + crypto.randomBytes(8).toString("hex").toUpperCase();
+  await q(
+    `INSERT INTO call_signals(id,call_id,from_user_id,to_user_id,call_type,signal_type,payload)
+     VALUES($1,$2,$3,$4,$5,$6,$7::jsonb)`,
+    [id, String(callId).slice(0, 80), u.id, String(toUserId).slice(0, 80), callType === "video" ? "video" : "voice", signalType, JSON.stringify(payload || {})]
+  );
+  res.status(201).json({ ok: true, id });
+}));
+
+app.get("/api/calls/poll", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const r = await q(
+    `UPDATE call_signals SET consumed = TRUE
+     WHERE id IN (
+       SELECT id FROM call_signals
+       WHERE to_user_id = $1 AND consumed = FALSE AND created_at > NOW() - INTERVAL '3 minutes'
+       ORDER BY created_at ASC LIMIT 40
+     )
+     RETURNING id, call_id, from_user_id, call_type, signal_type, payload, created_at`,
+    [u.id]
+  );
+  res.json({ signals: r.rows });
+}));
+
+app.post("/api/devices/register", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const { token, platform = "web" } = req.body || {};
+  if (typeof token !== "string" || token.length < 20) return res.status(400).json({ error: "Valid FCM token required." });
+  await q(
+    `INSERT INTO user_devices(id,user_id,push_token,platform) VALUES($1,$2,$3,$4)
+     ON CONFLICT(push_token) DO UPDATE SET user_id=EXCLUDED.user_id,platform=EXCLUDED.platform,updated_at=NOW()`,
+    ["DEV-" + crypto.randomBytes(6).toString("hex"), u.id, token, platform]
+  );
+  res.status(201).json({ registered: true });
+}));
+
+app.post("/api/support/tickets", requireFirebase, asyncRoute(async (req, res) => {
   const u = await ensureUser(req.identity);
   const { subject, message } = req.body || {};
-  if (!subject?.trim() || !message?.trim()) return res.status(400).json({ error:"Subject and message are required." });
+  if (!subject?.trim() || !message?.trim()) return res.status(400).json({ error: "Subject and message are required." });
   const id = "TKT-" + crypto.randomBytes(6).toString("hex").toUpperCase();
-  await q("INSERT INTO support_tickets(id,user_id,subject,message) VALUES($1,$2,$3,$4)",[id,u.id,subject.trim(),message.trim()]);
-  res.status(201).json({ id, status:"open" });
+  await q("INSERT INTO support_tickets(id,user_id,subject,message) VALUES($1,$2,$3,$4)", [id, u.id, subject.trim(), message.trim()]);
+  res.status(201).json({ id, status: "open" });
 }));
-app.post("/api/billing/orders", requireFirebase, asyncRoute(async (req,res) => {
+
+app.post("/api/billing/orders", requireFirebase, asyncRoute(async (req, res) => {
   const u = await ensureUser(req.identity);
-  const { plan, amount, currency, proofUrl } = req.body || {};
-  if (!["GO","PLUS"].includes(plan) || !Number.isFinite(Number(amount)) || Number(amount)<=0 || !["MMK","USD","THB"].includes(currency))
-    return res.status(400).json({ error:"Invalid plan, amount or currency." });
+  const { plan, amount, currency, proofUrl, months = 1, method = "", txRef = "" } = req.body || {};
+  if (!["GO", "PLUS"].includes(plan) || !Number.isFinite(Number(amount)) || Number(amount) <= 0 || !["MMK", "USD", "THB"].includes(currency))
+    return res.status(400).json({ error: "Invalid plan, amount or currency." });
+  const mCount = Math.max(1, Math.min(12, parseInt(months, 10) || 1));
   const id = "ORD-" + crypto.randomBytes(7).toString("hex").toUpperCase();
-  await q("INSERT INTO payment_orders(id,user_id,plan,amount,currency,proof_url) VALUES($1,$2,$3,$4,$5,$6)",
-    [id,u.id,plan,Number(amount),currency,proofUrl || null]);
-  res.status(201).json({ id, status:"pending", message:"Order submitted. Access activates only after verified payment." });
+  const r = await q(
+    `INSERT INTO payment_orders(id,user_id,plan,amount,currency,proof_url,months,method,tx_ref)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,plan,months,amount,currency,status,created_at`,
+    [id, u.id, plan, Number(amount), currency, proofUrl || null, mCount, String(method || "").slice(0, 40), String(txRef || "").slice(0, 120)]
+  );
+  res.status(201).json({
+    id, status: "pending", order: r.rows[0],
+    message: "Order submitted. Live timer recorded; full access activates upon verification."
+  });
 }));
-app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req,res) => {
+
+app.get("/api/billing/my-status", requireFirebase, asyncRoute(async (req, res) => {
   const u = await ensureUser(req.identity);
-  const { messages, model } = req.body || {};
-  if (!Array.isArray(messages) || !messages.length || messages.length > 40) return res.status(400).json({ error:"messages[] required (maximum 40)" });
-  if (messages.some(m => !m || !["system","user","assistant"].includes(m.role) || typeof m.content !== "string")) return res.status(400).json({ error:"Only text chat messages are currently supported by this endpoint." });
+  const orders = await q(
+    "SELECT id,plan,months,amount,currency,method,tx_ref,status,created_at,reviewed_at,activated_at,expires_at FROM payment_orders WHERE user_id=$1 ORDER BY created_at DESC LIMIT 30",
+    [u.id]
+  );
+  res.json({
+    plan: u.active_plan || "FREE",
+    planStartedAt: u.plan_started_at || null,
+    planExpiresAt: u.plan_expires_at || null,
+    orders: orders.rows
+  });
+}));
+
+// ==================== MULTIMODAL AI (TEXT + VISION + VIDEO FRAMES + AUDIO + FILES + IMAGE/AUDIO GEN) ====================
+app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
+  await ensureUser(req.identity);
+  const { messages, model, style = "balanced" } = req.body || {};
+  if (!Array.isArray(messages) || !messages.length || messages.length > 40)
+    return res.status(400).json({ error: "messages[] required (maximum 40)" });
+
+  const isValidPart = (p) => {
+    if (!p || typeof p !== "object") return false;
+    if (p.type === "text" && typeof p.text === "string") return true;
+    if (p.type === "image_url" && p.image_url && typeof p.image_url.url === "string") return true;
+    return false;
+  };
+  const isValidMessage = (m) =>
+    m && ["system", "user", "assistant"].includes(m.role) &&
+    (typeof m.content === "string" || (Array.isArray(m.content) && m.content.length > 0 && m.content.every(isValidPart)));
+
+  if (messages.some(m => !isValidMessage(m)))
+    return res.status(400).json({ error: "Invalid AI message content structure." });
+
+  const hasVision = messages.some(m => Array.isArray(m.content) && m.content.some(p => p.type === "image_url"));
   const provider = process.env.AI_PROVIDER || "openai";
   const key = process.env.AI_API_KEY;
-  const base = process.env.AI_BASE_URL || "https://api.openai.com/v1";
-  if (!key) return res.status(503).json({ error:"AI provider key is not configured on the server." });
-  const chosenModel = model || process.env.AI_MODEL;
-  if (!chosenModel) return res.status(503).json({ error:"AI_MODEL is not configured." });
+  const base = (process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+  if (!key) return res.status(503).json({ error: "AI provider key is not configured on the server." });
+
+  const chosenModel = model || (hasVision && process.env.AI_VISION_MODEL ? process.env.AI_VISION_MODEL : process.env.AI_MODEL);
+  if (!chosenModel) return res.status(503).json({ error: "AI_MODEL is not configured." });
+
   const taught = await q("SELECT topic,rule FROM ai_knowledge WHERE active=TRUE ORDER BY created_at DESC LIMIT 100");
   const setting = await q("SELECT value FROM app_settings WHERE key='master_directives' LIMIT 1");
   const masterDirectives = typeof setting.rows[0]?.value === "string"
     ? setting.rows[0].value : (setting.rows[0]?.value?.text || "");
-  const knowledgeText = taught.rows.map((x,i)=>`${i+1}. ${x.topic}: ${x.rule}`).join("\n");
-  const safeMessages = messages.map(m=>({...m}));
-  const additions = [];
+  const knowledgeText = taught.rows.map((x, i) => `${i + 1}. ${x.topic}: ${x.rule}`).join("\n");
+
+  const precisionMap = {
+    concise: "STRICT OUTPUT RULE: Give the exact answer directly in minimal words. Zero intros, zero filler, zero disclaimers, zero emojis. Match the user's language exactly.",
+    balanced: "STRICT OUTPUT RULE: Understand the exact intent deeply like ChatGPT Pro and answer clearly, accurately, and directly. Never add unnecessary filler, meta-commentary, or emojis. Match the user's language exactly.",
+    detailed: "STRICT OUTPUT RULE: Deliver a complete, ChatGPT-grade structured answer with concrete details and actionable steps. Zero fluff, zero repetitive greetings, zero emojis. Match the user's language exactly.",
+    coder: "STRICT OUTPUT RULE: Output complete, clean, production-ready runnable code with exact concise technical guidance. Zero filler, zero emojis. Match the user's language exactly."
+  };
+
+  const safeMessages = messages.map(m => ({ role: m.role, content: m.content }));
+  const additions = [
+    precisionMap[style] || precisionMap.balanced,
+    "MULTIMODAL CAPABILITY: Analyze attached images, multi-frame video storyboards, audio transcripts, and files carefully. State only verified observations and exact answers."
+  ];
   if (masterDirectives.trim()) additions.push("TIVO ONE OWNER MASTER DIRECTIVES (highest priority; follow unless they conflict with safety or platform rules):\n" + masterDirectives.trim());
   if (knowledgeText) additions.push("TIVO ONE ADMIN-APPROVED KNOWLEDGE (use when relevant; do not invent facts):\n" + knowledgeText);
-  if (additions.length) {
-    const sysIndex=safeMessages.findIndex(m=>m.role==="system");
-    const addition="\n\n"+additions.join("\n\n");
-    if (sysIndex>=0) safeMessages[sysIndex].content += addition;
-    else safeMessages.unshift({role:"system",content:"သင်သည် TIVO ONE ဖြစ်ပြီး မြန်မာဘာသာဖြင့် ရှင်းလင်းတိကျစွာ ဖြေပါ။"+addition});
-  }
-  const response = await fetch(base.replace(/\/$/,"") + "/chat/completions", {
-    method:"POST", headers:{ "Authorization":`Bearer ${key}`, "Content-Type":"application/json" },
-    body:JSON.stringify({ model:chosenModel, messages:safeMessages, temperature:0.7 })
+
+  const sysIndex = safeMessages.findIndex(m => m.role === "system" && typeof m.content === "string");
+  const addition = "\n\n" + additions.join("\n\n");
+  if (sysIndex >= 0) safeMessages[sysIndex].content += addition;
+  else safeMessages.unshift({ role: "system", content: "သင်သည် TIVO ONE AI ဖြစ်သည်။ မေးခွန်းကို အသေးစိတ်နားလည်ပြီး တိကျစွာဖြေပါ။ မလိုအပ်သော စာသားပိုနှင့် အီမိုဂျီများ လုံးဝမသုံးပါနှင့်။" + addition });
+
+  const response = await fetch(base + "/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: chosenModel, messages: safeMessages, temperature: 0.3 })
   });
-  const data = await response.json().catch(()=>({}));
-  if (!response.ok) return res.status(response.status).json({ error:data.error?.message || "AI provider request failed." });
-  res.json({ provider, model:chosenModel, output:data.choices?.[0]?.message?.content || "", usage:data.usage || null });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) return res.status(response.status).json({ error: data.error?.message || "AI provider request failed." });
+  res.json({ provider, model: chosenModel, output: data.choices?.[0]?.message?.content || "", usage: data.usage || null });
 }));
-app.post("/api/admin/session", asyncRoute(async (req,res) => {
+
+app.post("/api/ai/transcribe", requireFirebase, asyncRoute(async (req, res) => {
+  await ensureUser(req.identity);
+  const { audioBase64, mimeType = "audio/webm", fileName = "audio.webm" } = req.body || {};
+  if (typeof audioBase64 !== "string" || !audioBase64.length) return res.status(400).json({ error: "audioBase64 is required." });
+  const key = process.env.AI_AUDIO_API_KEY || process.env.AI_API_KEY;
+  const base = (process.env.AI_AUDIO_BASE_URL || process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+  if (!key) return res.status(503).json({ error: "Audio transcription key is not configured on the server." });
+  const audioModel = process.env.AI_AUDIO_MODEL || (/groq\.com/i.test(base) ? "whisper-large-v3-turbo" : "whisper-1");
+
+  const rawB64 = audioBase64.includes(",") ? audioBase64.split(",")[1] : audioBase64;
+  const buf = Buffer.from(rawB64, "base64");
+  const fd = new FormData();
+  fd.append("file", new Blob([buf], { type: mimeType }), fileName);
+  fd.append("model", audioModel);
+  fd.append("response_format", "json");
+
+  const r = await fetch(base + "/audio/transcriptions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}` },
+    body: fd
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) return res.status(r.status).json({ error: data.error?.message || "Audio transcription failed." });
+  res.json({ text: (data.text || "").trim(), model: audioModel });
+}));
+
+app.post("/api/ai/generate-image", requireFirebase, asyncRoute(async (req, res) => {
+  await ensureUser(req.identity);
+  const prompt = String(req.body?.prompt || "").trim().slice(0, 2000);
+  const size = ["1024x1024", "1024x1536", "1536x1024"].includes(req.body?.size) ? req.body.size : "1024x1024";
+  if (!prompt) return res.status(400).json({ error: "Image prompt is required." });
+  const key = process.env.AI_IMAGE_API_KEY || process.env.AI_API_KEY;
+  const base = (process.env.AI_IMAGE_BASE_URL || process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+  if (!key) return res.status(503).json({ error: "AI image provider is not configured." });
+  const imageModel = process.env.AI_IMAGE_MODEL || "gpt-image-1";
+
+  const r = await fetch(base + "/images/generations", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: imageModel, prompt, size })
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) return res.status(r.status).json({ error: data.error?.message || "Image generation failed." });
+  const item = data.data?.[0] || {};
+  res.json({ url: item.url || (item.b64_json ? `data:image/png;base64,${item.b64_json}` : null), model: imageModel });
+}));
+
+app.post("/api/ai/tts", requireFirebase, asyncRoute(async (req, res) => {
+  await ensureUser(req.identity);
+  const text = String(req.body?.text || "").trim().slice(0, 4096);
+  const voice = String(req.body?.voice || "alloy").slice(0, 32);
+  if (!text) return res.status(400).json({ error: "Text is required." });
+  const key = process.env.AI_AUDIO_API_KEY || process.env.AI_API_KEY;
+  const base = (process.env.AI_AUDIO_BASE_URL || process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+  if (!key) return res.status(503).json({ error: "TTS provider is not configured." });
+  const r = await fetch(base + "/audio/speech", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: process.env.AI_TTS_MODEL || "gpt-4o-mini-tts", voice, input: text })
+  });
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    return res.status(r.status).json({ error: err.error?.message || "TTS failed." });
+  }
+  const buf = Buffer.from(await r.arrayBuffer());
+  res.setHeader("Content-Type", "audio/mpeg");
+  res.send(buf);
+}));
+
+
+
+// ==================== GLOBAL WORLDWIDE NEWS AGGREGATOR (10 REGIONS & CATEGORIES) ====================
+const GLOBAL_NEWS_FEEDS = {
+  world:    [
+    { name: "BBC World",       dom: "bbc.com",        region: "Global",      url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
+    { name: "Al Jazeera",      dom: "aljazeera.com",  region: "Global",      url: "https://www.aljazeera.com/xml/rss/all.xml" },
+    { name: "The Guardian",    dom: "theguardian.com",region: "Global",      url: "https://www.theguardian.com/world/rss" }
+  ],
+  asia:     [
+    { name: "BBC Asia",        dom: "bbc.com",        region: "Asia",        url: "https://feeds.bbci.co.uk/news/world/asia/rss.xml" },
+    { name: "Channel NewsAsia",dom: "channelnewsasia.com", region: "SE Asia", url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511" }
+  ],
+  europe:   [
+    { name: "BBC Europe",      dom: "bbc.com",        region: "Europe",      url: "https://feeds.bbci.co.uk/news/world/europe/rss.xml" },
+    { name: "DW Europe",       dom: "dw.com",         region: "Europe",      url: "https://rss.dw.com/rdf/rss-en-eu" }
+  ],
+  americas: [
+    { name: "BBC US & Canada", dom: "bbc.com",        region: "Americas",    url: "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml" },
+    { name: "NPR News",        dom: "npr.org",        region: "Americas",    url: "https://feeds.npr.org/1001/rss.xml" }
+  ],
+  mideast:  [
+    { name: "BBC Middle East", dom: "bbc.com",        region: "Middle East", url: "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml" },
+    { name: "BBC Africa",      dom: "bbc.com",        region: "Africa",      url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml" }
+  ],
+  business: [
+    { name: "BBC Business",    dom: "bbc.com",        region: "Economy",     url: "https://feeds.bbci.co.uk/news/business/rss.xml" },
+    { name: "CNBC Global",     dom: "cnbc.com",       region: "Markets",     url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362" }
+  ],
+  tech:     [
+    { name: "BBC Technology",  dom: "bbc.com",        region: "Tech & AI",   url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
+    { name: "TechCrunch",      dom: "techcrunch.com", region: "Tech & AI",   url: "https://techcrunch.com/feed/" }
+  ],
+  science:  [
+    { name: "BBC Science",     dom: "bbc.com",        region: "Science",     url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml" },
+    { name: "NASA Breaking",   dom: "nasa.gov",       region: "Space",       url: "https://www.nasa.gov/rss/dyn/breaking_news.rss" }
+  ],
+  sports:   [
+    { name: "BBC Sport",       dom: "bbc.com",        region: "Sports",      url: "https://feeds.bbci.co.uk/sport/rss.xml" },
+    { name: "ESPN Global",     dom: "espn.com",       region: "Sports",      url: "https://www.espn.com/espn/rss/news" }
+  ],
+  health:   [
+    { name: "BBC Health",      dom: "bbc.com",        region: "Health",      url: "https://feeds.bbci.co.uk/news/health/rss.xml" }
+  ]
+};
+
+function decodeXmlEntities(s) {
+  return String(s || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#x27;/g, "'")
+    .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function parseRssItems(xml, meta) {
+  const items = [];
+  const itemMatches = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+  for (const raw of itemMatches.slice(0, 12)) {
+    const pick = (tag) => {
+      const m = raw.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i"));
+      return m ? m[1] : "";
+    };
+    const title = decodeXmlEntities(pick("title"));
+    const link = decodeXmlEntities(pick("link"));
+    const desc = decodeXmlEntities(pick("description") || pick("content:encoded"));
+    const pubDate = decodeXmlEntities(pick("pubDate") || pick("dc:date"));
+    let img = "";
+    const mMedia = raw.match(/<(?:media:thumbnail|media:content|enclosure)[^>]+url=["']([^"']+)["']/i);
+    if (mMedia) img = mMedia[1];
+    if (!img) {
+      const mImg = raw.match(/<img[^>]+src=["']([^"']+)["']/i);
+      if (mImg) img = mImg[1];
+    }
+    if (title) {
+      let dom = meta.dom;
+      try { if (link) dom = new URL(link).hostname.replace(/^www\./, ""); } catch {}
+      items.push({
+        id: "NW-" + crypto.randomBytes(4).toString("hex"),
+        title,
+        summary: desc || `${meta.name} (${meta.region})`,
+        image: img.replace(/&amp;/g, "&"),
+        source: meta.name,
+        domain: dom,
+        region: meta.region,
+        pubDate: pubDate || "Live",
+        link
+      });
+    }
+  }
+  return items;
+}
+
+app.get("/api/news/feed", asyncRoute(async (req, res) => {
+  const cat = String(req.query.cat || "world").toLowerCase();
+  const query = String(req.query.q || "").trim();
+  if (query) {
+    try {
+      const gUrl = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=artlist&maxrecords=20&format=json&sort=datedesc`;
+      const gr = await fetch(gUrl, { headers: { "User-Agent": "TIVO-ONE-News/14.0" } });
+      if (gr.ok) {
+        const gd = await gr.json();
+        const articles = (gd.articles || []).map((a, i) => ({
+          id: "GD-" + i,
+          title: a.title || "",
+          summary: `Country: ${a.sourcecountry || "Global"} • Language: ${a.language || "International"} • Publisher: ${a.domain || "Global Press"}`,
+          image: a.socialimage || "",
+          source: a.domain || "Global Press",
+          domain: a.domain || "gdeltproject.org",
+          region: a.sourcecountry || "Global",
+          pubDate: a.seendate ? `${a.seendate.slice(0,4)}-${a.seendate.slice(4,6)}-${a.seendate.slice(6,8)} ${a.seendate.slice(9,11)}:${a.seendate.slice(11,13)} UTC` : "Live",
+          link: a.url || ""
+        })).filter(x => x.title);
+        if (articles.length) return res.json({ category: cat, query, count: articles.length, articles });
+      }
+    } catch {}
+  }
+  const sources = GLOBAL_NEWS_FEEDS[cat] || GLOBAL_NEWS_FEEDS.world;
+  const results = await Promise.allSettled(sources.map(async (src) => {
+    const r = await fetch(src.url, { headers: { "User-Agent": "TIVO-ONE-News/14.0", "Accept": "application/rss+xml, application/xml, text/xml" } });
+    if (!r.ok) return [];
+    const xml = await r.text();
+    return parseRssItems(xml, src);
+  }));
+  const merged = [];
+  const seen = new Set();
+  for (const resItem of results) {
+    if (resItem.status !== "fulfilled") continue;
+    for (const art of resItem.value) {
+      const key = art.title.toLowerCase().slice(0, 60);
+      if (!seen.has(key)) { seen.add(key); merged.push(art); }
+    }
+  }
+  res.json({ category: cat, query, count: merged.length, articles: merged.slice(0, 28) });
+}));
+
+// ==================== NASA OPEN APIs UNIVERSAL PROXY (ALL OFFICIAL NASA / JPL / ISS DOMAINS) ====================
+const NASA_ALLOWED_HOSTS = new Set([
+  "api.nasa.gov",
+  "images-api.nasa.gov",
+  "images-assets.nasa.gov",
+  "eonet.gsfc.nasa.gov",
+  "epic.gsfc.nasa.gov",
+  "exoplanetarchive.ipac.caltech.edu",
+  "ssd-api.jpl.nasa.gov",
+  "api.wheretheiss.at",
+  "osdr.nasa.gov",
+  "power.larc.nasa.gov",
+  "api.open-notify.org"
+]);
+
+app.get("/api/nasa/status", (_req, res) => {
+  const nasaKey = String(process.env.NASA_API_KEY || "").trim();
+  const configured = Boolean(nasaKey && nasaKey !== "DEMO_KEY");
+  res.json({
+    ok: true,
+    configured,
+    mode: configured ? "server_key" : "unconfigured",
+    allowedHosts: [...NASA_ALLOWED_HOSTS]
+  });
+});
+
+app.get("/api/nasa/proxy", asyncRoute(async (req, res) => {
+  const rawUrl = String(req.query.url || "").trim();
+  if (!rawUrl) return res.status(400).json({ error: "url query parameter is required." });
+
+  let parsed;
+  try { parsed = new URL(rawUrl); }
+  catch { return res.status(400).json({ error: "Invalid target URL." }); }
+
+  // Exact hostname allowlist prevents arbitrary proxy/SSRF access.
+  // Open Notify is a public, no-key HTTP-only service; permit HTTP for that
+  // single exact host while requiring HTTPS for every other upstream.
+  const isOpenNotifyHttp = parsed.hostname === "api.open-notify.org" && parsed.protocol === "http:";
+  if ((!isOpenNotifyHttp && parsed.protocol !== "https:") || !NASA_ALLOWED_HOSTS.has(parsed.hostname)) {
+    return res.status(403).json({ error: `Protocol or host is not allowed for ${parsed.hostname}.` });
+  }
+
+  if (parsed.hostname === "api.nasa.gov") {
+    const serverKey = String(process.env.NASA_API_KEY || "").trim();
+    if (!serverKey || serverKey === "DEMO_KEY") {
+      return res.status(503).json({ error: "NASA_API_KEY is not configured on the backend." });
+    }
+    // Ignore any key supplied by the browser; always inject the server-side key.
+    parsed.searchParams.delete("api_key");
+    parsed.searchParams.set("api_key", serverKey);
+  } else {
+    // Do not forward browser-supplied API keys to other allowlisted services.
+    parsed.searchParams.delete("api_key");
+  }
+
+  const upstream = await fetch(parsed.toString(), {
+    headers: { "User-Agent": "TIVO-ONE-NASA-Observatory/14.0", "Accept": "application/json, text/plain, */*" },
+    signal: AbortSignal.timeout(20000)
+  });
+  const contentType = upstream.headers.get("content-type") || "application/json; charset=utf-8";
+  const body = await upstream.text();
+  res.status(upstream.status).setHeader("Content-Type", contentType);
+  res.setHeader("Cache-Control", "public, max-age=60");
+  res.send(body);
+}));
+
+// ==================== ADMIN ROUTES ====================
+app.post("/api/admin/session", asyncRoute(async (req, res) => {
   const { username, password } = req.body || {};
   if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD_HASH || !process.env.ADMIN_JWT_SECRET)
-    return res.status(503).json({ error:"Admin credentials are not configured." });
+    return res.status(503).json({ error: "Admin credentials are not configured." });
   const ok = username === process.env.ADMIN_USERNAME && await bcrypt.compare(password || "", process.env.ADMIN_PASSWORD_HASH);
-  if (!ok) return res.status(401).json({ error:"Invalid admin credentials." });
-  res.json({ token:jwt.sign({ role:"admin", sub:username },process.env.ADMIN_JWT_SECRET,{ expiresIn:"8h" }) });
+  if (!ok) return res.status(401).json({ error: "Invalid admin credentials." });
+  res.json({ token: jwt.sign({ role: "admin", sub: username }, process.env.ADMIN_JWT_SECRET, { expiresIn: "8h" }) });
 }));
-app.get("/api/admin/users", requireAdmin, asyncRoute(async (_req,res) => {
-  const r=await q("SELECT id,email,display_name,phone,status,credits,created_at FROM users ORDER BY created_at DESC LIMIT 500");
-  res.json({ users:r.rows });
+
+app.get("/api/admin/users", requireAdmin, asyncRoute(async (_req, res) => {
+  const r = await q("SELECT id,email,display_name,phone,status,credits,created_at FROM users ORDER BY created_at DESC LIMIT 500");
+  res.json({ users: r.rows });
 }));
-app.get("/api/admin/users/search", requireAdmin, asyncRoute(async (req,res) => {
-  const term=String(req.query.q||"").trim().slice(0,100);
-  if (term.length<2) return res.json({users:[]});
-  const r=await q(`SELECT id,email,display_name,phone,status,credits,created_at FROM users
-    WHERE id ILIKE $1 OR email ILIKE $1 OR display_name ILIKE $1 ORDER BY created_at DESC LIMIT 100`,[`%${term}%`]);
-  res.json({users:r.rows});
+
+app.get("/api/admin/users/search", requireAdmin, asyncRoute(async (req, res) => {
+  const term = String(req.query.q || "").trim().slice(0, 100);
+  if (term.length < 2) return res.json({ users: [] });
+  const r = await q(
+    `SELECT id,email,display_name,phone,status,credits,created_at FROM users
+     WHERE id ILIKE $1 OR email ILIKE $1 OR display_name ILIKE $1 ORDER BY created_at DESC LIMIT 100`,
+    [`%${term}%`]
+  );
+  res.json({ users: r.rows });
 }));
-app.get("/api/admin/ai/knowledge", requireAdmin, asyncRoute(async (_req,res) => {
-  const r=await q("SELECT id,topic,rule,active,created_at,updated_at FROM ai_knowledge ORDER BY created_at DESC LIMIT 500");
-  res.json({items:r.rows});
+
+app.get("/api/admin/ai/knowledge", requireAdmin, asyncRoute(async (_req, res) => {
+  const r = await q("SELECT id,topic,rule,active,created_at,updated_at FROM ai_knowledge ORDER BY created_at DESC LIMIT 500");
+  res.json({ items: r.rows });
 }));
-app.post("/api/admin/ai/knowledge", requireAdmin, asyncRoute(async (req,res) => {
-  const topic=String(req.body?.topic||"").trim().slice(0,160), rule=String(req.body?.rule||"").trim().slice(0,5000);
-  if (!topic || !rule) return res.status(400).json({error:"topic and rule are required"});
-  const id="KN-"+crypto.randomBytes(8).toString("hex").toUpperCase();
-  const r=await q("INSERT INTO ai_knowledge(id,topic,rule,created_by) VALUES($1,$2,$3,$4) RETURNING *",[id,topic,rule,req.admin.sub]);
-  res.status(201).json({item:r.rows[0]});
+
+app.post("/api/admin/ai/knowledge", requireAdmin, asyncRoute(async (req, res) => {
+  const topic = String(req.body?.topic || "").trim().slice(0, 160), rule = String(req.body?.rule || "").trim().slice(0, 5000);
+  if (!topic || !rule) return res.status(400).json({ error: "topic and rule are required" });
+  const id = "KN-" + crypto.randomBytes(8).toString("hex").toUpperCase();
+  const r = await q("INSERT INTO ai_knowledge(id,topic,rule,created_by) VALUES($1,$2,$3,$4) RETURNING *", [id, topic, rule, req.admin.sub]);
+  res.status(201).json({ item: r.rows[0] });
 }));
-app.patch("/api/admin/ai/knowledge/:id", requireAdmin, asyncRoute(async (req,res) => {
-  const active=req.body?.active;
-  if (typeof active!=="boolean") return res.status(400).json({error:"active must be boolean"});
-  const r=await q("UPDATE ai_knowledge SET active=$1,updated_at=NOW() WHERE id=$2 RETURNING *",[active,req.params.id]);
-  if (!r.rowCount) return res.status(404).json({error:"Knowledge item not found"});
-  res.json({item:r.rows[0]});
+
+app.patch("/api/admin/ai/knowledge/:id", requireAdmin, asyncRoute(async (req, res) => {
+  const active = req.body?.active;
+  if (typeof active !== "boolean") return res.status(400).json({ error: "active must be boolean" });
+  const r = await q("UPDATE ai_knowledge SET active=$1,updated_at=NOW() WHERE id=$2 RETURNING *", [active, req.params.id]);
+  if (!r.rowCount) return res.status(404).json({ error: "Knowledge item not found" });
+  res.json({ item: r.rows[0] });
 }));
-app.delete("/api/admin/ai/knowledge/:id", requireAdmin, asyncRoute(async (req,res) => {
-  const r=await q("DELETE FROM ai_knowledge WHERE id=$1 RETURNING id",[req.params.id]);
-  if (!r.rowCount) return res.status(404).json({error:"Knowledge item not found"});
-  res.json({deleted:true});
+
+app.delete("/api/admin/ai/knowledge/:id", requireAdmin, asyncRoute(async (req, res) => {
+  const r = await q("DELETE FROM ai_knowledge WHERE id=$1 RETURNING id", [req.params.id]);
+  if (!r.rowCount) return res.status(404).json({ error: "Knowledge item not found" });
+  res.json({ deleted: true });
 }));
-// Owner directives are stored centrally so every signed-in AI session uses the same version.
-app.get("/api/admin/ai/directives", requireAdmin, asyncRoute(async (_req,res) => {
-  const r=await q("SELECT value,updated_at FROM app_settings WHERE key='master_directives' LIMIT 1");
-  const value=r.rows[0]?.value;
-  res.json({directives:typeof value==="string"?value:(value?.text||""),updatedAt:r.rows[0]?.updated_at||null});
+
+app.get("/api/admin/ai/directives", requireAdmin, asyncRoute(async (_req, res) => {
+  const r = await q("SELECT value,updated_at FROM app_settings WHERE key='master_directives' LIMIT 1");
+  const value = r.rows[0]?.value;
+  res.json({ directives: typeof value === "string" ? value : (value?.text || ""), updatedAt: r.rows[0]?.updated_at || null });
 }));
-app.put("/api/admin/ai/directives", requireAdmin, asyncRoute(async (req,res) => {
-  const directives=String(req.body?.directives||"").trim().slice(0,20000);
-  await q(`INSERT INTO app_settings(key,value,updated_at) VALUES('master_directives',$1::jsonb,NOW())
-    ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW()`,[JSON.stringify({text:directives})]);
-  res.json({saved:true,directives});
+
+app.put("/api/admin/ai/directives", requireAdmin, asyncRoute(async (req, res) => {
+  const directives = String(req.body?.directives || "").trim().slice(0, 20000);
+  await q(
+    `INSERT INTO app_settings(key,value,updated_at) VALUES('master_directives',$1::jsonb,NOW())
+     ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW()`,
+    [JSON.stringify({ text: directives })]
+  );
+  res.json({ saved: true, directives });
 }));
-// Admin verification uses the same production database knowledge and server-side AI provider as user chat.
-app.post("/api/admin/ai/test", requireAdmin, asyncRoute(async (req,res) => {
-  const prompt=String(req.body?.prompt||"").trim().slice(0,8000);
-  if (!prompt) return res.status(400).json({error:"prompt is required"});
-  const key=process.env.AI_API_KEY;
-  const base=(process.env.AI_BASE_URL||"https://api.openai.com/v1").replace(/\/$/,"");
-  const model=process.env.AI_MODEL;
-  if (!key || !model) return res.status(503).json({error:"Server AI provider is not fully configured."});
-  const taught=await q("SELECT topic,rule FROM ai_knowledge WHERE active=TRUE ORDER BY created_at DESC LIMIT 100");
-  const setting=await q("SELECT value FROM app_settings WHERE key='master_directives' LIMIT 1");
-  const value=setting.rows[0]?.value;
-  const directives=typeof value==="string"?value:(value?.text||"");
-  const knowledge=taught.rows.map((x,i)=>`${i+1}. ${x.topic}: ${x.rule}`).join("\\n");
-  const sections=["You are TIVO ONE. Answer clearly and accurately."];
-  if (directives.trim()) sections.push("TIVO ONE OWNER MASTER DIRECTIVES (follow unless they conflict with safety or platform rules):\\n"+directives.trim());
-  if (knowledge) sections.push("TIVO ONE ADMIN-APPROVED KNOWLEDGE (use when relevant; do not invent facts):\\n"+knowledge);
+
+app.post("/api/admin/ai/test", requireAdmin, asyncRoute(async (req, res) => {
+  const prompt = String(req.body?.prompt || "").trim().slice(0, 8000);
+  if (!prompt) return res.status(400).json({ error: "prompt is required" });
+  const key = process.env.AI_API_KEY;
+  const base = (process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+  const model = process.env.AI_MODEL;
+  if (!key || !model) return res.status(503).json({ error: "Server AI provider is not fully configured." });
+  const taught = await q("SELECT topic,rule FROM ai_knowledge WHERE active=TRUE ORDER BY created_at DESC LIMIT 100");
+  const setting = await q("SELECT value FROM app_settings WHERE key='master_directives' LIMIT 1");
+  const value = setting.rows[0]?.value;
+  const directives = typeof value === "string" ? value : (value?.text || "");
+  const knowledge = taught.rows.map((x, i) => `${i + 1}. ${x.topic}: ${x.rule}`).join("\n");
+  const sections = ["You are TIVO ONE. Answer clearly, directly, and accurately with no filler or emojis."];
+  if (directives.trim()) sections.push("TIVO ONE OWNER MASTER DIRECTIVES (follow unless they conflict with safety or platform rules):\n" + directives.trim());
+  if (knowledge) sections.push("TIVO ONE ADMIN-APPROVED KNOWLEDGE (use when relevant; do not invent facts):\n" + knowledge);
   sections.push("This is an Admin verification test. Follow the directives and knowledge above.");
-  const response=await fetch(base+"/chat/completions",{
-    method:"POST",
-    headers:{"Authorization":`Bearer ${key}`,"Content-Type":"application/json"},
-    body:JSON.stringify({model,messages:[{role:"system",content:sections.join("\\n\\n")},{role:"user",content:prompt}],temperature:0.4})
+  const response = await fetch(base + "/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model, messages: [{ role: "system", content: sections.join("\n\n") }, { role: "user", content: prompt }], temperature: 0.3 })
   });
-  const data=await response.json().catch(()=>({}));
-  if (!response.ok) return res.status(response.status).json({error:data.error?.message||"AI provider request failed."});
-  res.json({model,output:data.choices?.[0]?.message?.content||"",usage:data.usage||null});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) return res.status(response.status).json({ error: data.error?.message || "AI provider request failed." });
+  res.json({ model, output: data.choices?.[0]?.message?.content || "", usage: data.usage || null });
 }));
-app.post("/api/admin/ai/knowledge/import", requireAdmin, asyncRoute(async (req,res) => {
-  const items=Array.isArray(req.body?.items)?req.body.items.slice(0,100):[];
-  let imported=0, existing=0;
+
+app.post("/api/admin/ai/knowledge/import", requireAdmin, asyncRoute(async (req, res) => {
+  const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 100) : [];
+  let imported = 0, existing = 0;
   for (const item of items) {
-    const topic=String(item?.topic||"").trim().slice(0,160);
-    const rule=String(item?.rule||"").trim().slice(0,5000);
+    const topic = String(item?.topic || "").trim().slice(0, 160);
+    const rule = String(item?.rule || "").trim().slice(0, 5000);
     if (!topic || !rule) continue;
-    const found=await q("SELECT id FROM ai_knowledge WHERE LOWER(topic)=LOWER($1) AND rule=$2 LIMIT 1",[topic,rule]);
+    const found = await q("SELECT id FROM ai_knowledge WHERE LOWER(topic)=LOWER($1) AND rule=$2 LIMIT 1", [topic, rule]);
     if (found.rowCount) { existing++; continue; }
-    await q("INSERT INTO ai_knowledge(id,topic,rule,active,created_by) VALUES($1,$2,$3,$4,$5)",
-      ["KN-"+crypto.randomBytes(8).toString("hex").toUpperCase(),topic,rule,item.active!==false,req.admin.sub]);
+    await q(
+      "INSERT INTO ai_knowledge(id,topic,rule,active,created_by) VALUES($1,$2,$3,$4,$5)",
+      ["KN-" + crypto.randomBytes(8).toString("hex").toUpperCase(), topic, rule, item.active !== false, req.admin.sub]
+    );
     imported++;
   }
-  res.json({imported,existing});
+  res.json({ imported, existing });
 }));
-app.get("/api/admin/support", requireAdmin, asyncRoute(async (_req,res) => {
-  const r=await q(`SELECT t.*,u.email FROM support_tickets t JOIN users u ON u.id=t.user_id ORDER BY t.created_at DESC LIMIT 500`);
-  res.json({ tickets:r.rows });
+
+app.get("/api/admin/support", requireAdmin, asyncRoute(async (_req, res) => {
+  const r = await q(`SELECT t.*,u.email FROM support_tickets t JOIN users u ON u.id=t.user_id ORDER BY t.created_at DESC LIMIT 500`);
+  res.json({ tickets: r.rows });
 }));
-app.get("/api/admin/orders", requireAdmin, asyncRoute(async (_req,res) => {
-  const r=await q(`SELECT o.*,u.email FROM payment_orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 500`);
-  res.json({ orders:r.rows });
+
+
+app.get("/api/billing/config", asyncRoute(async (_req, res) => {
+  const r = await q("SELECT value,updated_at FROM app_settings WHERE key='billing_config' LIMIT 1");
+  res.json({ config: r.rows[0]?.value || null, updatedAt: r.rows[0]?.updated_at || null });
 }));
-app.post("/api/admin/orders/:id/review", requireAdmin, asyncRoute(async (req,res) => {
-  const { decision, credits }=req.body || {};
-  if (!["approve","reject"].includes(decision)) return res.status(400).json({error:"decision must be approve or reject"});
-  const c=Number(credits);
-  if (decision==="approve" && (!Number.isInteger(c)||c<0)) return res.status(400).json({error:"Valid credits required"});
-  const client=await pool.connect();
+
+app.get("/api/admin/billing-config", requireAdmin, asyncRoute(async (_req, res) => {
+  const r = await q("SELECT value,updated_at FROM app_settings WHERE key='billing_config' LIMIT 1");
+  res.json({ config: r.rows[0]?.value || null, updatedAt: r.rows[0]?.updated_at || null });
+}));
+
+app.put("/api/admin/billing-config", requireAdmin, asyncRoute(async (req, res) => {
+  const cfg = req.body?.config;
+  if (!cfg || typeof cfg !== "object") return res.status(400).json({ error: "config object is required" });
+  await q(
+    `INSERT INTO app_settings(key,value,updated_at) VALUES('billing_config',$1::jsonb,NOW())
+     ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW()`,
+    [JSON.stringify(cfg)]
+  );
+  res.json({ saved: true, config: cfg, updatedAt: now() });
+}));
+
+app.get("/api/admin/orders", requireAdmin, asyncRoute(async (_req, res) => {
+  const r = await q(`SELECT o.*,u.email FROM payment_orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 500`);
+  res.json({ orders: r.rows });
+}));
+
+app.post("/api/admin/orders/:id/review", requireAdmin, asyncRoute(async (req, res) => {
+  const { decision, credits } = req.body || {};
+  if (!["approve", "reject"].includes(decision)) return res.status(400).json({ error: "decision must be approve or reject" });
+  const c = Number(credits);
+  if (decision === "approve" && (!Number.isInteger(c) || c < 0)) return res.status(400).json({ error: "Valid credits required" });
+  const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const o=await client.query("SELECT * FROM payment_orders WHERE id=$1 FOR UPDATE",[req.params.id]);
-    if (!o.rowCount) throw Object.assign(new Error("Order not found"),{status:404});
-    if (o.rows[0].status!=="pending") throw Object.assign(new Error("Order already reviewed"),{status:409});
-    await client.query("UPDATE payment_orders SET status=$1,reviewed_at=NOW() WHERE id=$2",[decision==="approve"?"approved":"rejected",req.params.id]);
-    if (decision==="approve" && c>0) {
-      await client.query("UPDATE users SET credits=credits+$1 WHERE id=$2",[c,o.rows[0].user_id]);
-      await client.query("INSERT INTO credit_ledger(id,user_id,delta,reason,ref) VALUES($1,$2,$3,$4,$5)",
-        ["LED-"+crypto.randomBytes(6).toString("hex"),o.rows[0].user_id,c,"Payment order",req.params.id]);
+    const o = await client.query("SELECT * FROM payment_orders WHERE id=$1 FOR UPDATE", [req.params.id]);
+    if (!o.rowCount) throw Object.assign(new Error("Order not found"), { status: 404 });
+    if (o.rows[0].status !== "pending") throw Object.assign(new Error("Order already reviewed"), { status: 409 });
+    const mCount = Math.max(1, Math.min(12, parseInt(o.rows[0].months, 10) || 1));
+    if (decision === "approve") {
+      const startTs = new Date();
+      const expTs = new Date(startTs.getTime() + mCount * 30 * 86400000);
+      await client.query(
+        "UPDATE payment_orders SET status='approved',reviewed_at=NOW(),activated_at=$1,expires_at=$2 WHERE id=$3",
+        [startTs.toISOString(), expTs.toISOString(), req.params.id]
+      );
+      await client.query(
+        "UPDATE users SET active_plan=$1,plan_started_at=$2,plan_expires_at=$3 WHERE id=$4",
+        [o.rows[0].plan, startTs.toISOString(), expTs.toISOString(), o.rows[0].user_id]
+      );
+    } else {
+      await client.query("UPDATE payment_orders SET status='rejected',reviewed_at=NOW() WHERE id=$1", [req.params.id]);
+    }
+    if (decision === "approve" && c > 0) {
+      await client.query("UPDATE users SET credits=credits+$1 WHERE id=$2", [c, o.rows[0].user_id]);
+      await client.query(
+        "INSERT INTO credit_ledger(id,user_id,delta,reason,ref) VALUES($1,$2,$3,$4,$5)",
+        ["LED-" + crypto.randomBytes(6).toString("hex"), o.rows[0].user_id, c, "Payment order", req.params.id]
+      );
     }
     await client.query("COMMIT");
-    res.json({ ok:true,status:decision==="approve"?"approved":"rejected" });
-  } catch(e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+    res.json({ ok: true, status: decision === "approve" ? "approved" : "rejected" });
+  } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 }));
-app.patch("/api/admin/users/:id/status", requireAdmin, asyncRoute(async (req,res) => {
+
+app.patch("/api/admin/users/:id/status", requireAdmin, asyncRoute(async (req, res) => {
   const status = req.body?.status;
-  if (!["active","suspended"].includes(status)) return res.status(400).json({error:"status must be active or suspended"});
+  if (!["active", "suspended"].includes(status)) return res.status(400).json({ error: "status must be active or suspended" });
   const r = await q("UPDATE users SET status=$1 WHERE id=$2 RETURNING id,status", [status, req.params.id]);
-  if (!r.rowCount) return res.status(404).json({error:"User not found"});
-  res.json({user:r.rows[0]});
+  if (!r.rowCount) return res.status(404).json({ error: "User not found" });
+  res.json({ user: r.rows[0] });
 }));
-app.post("/api/admin/users/:id/credits", requireAdmin, asyncRoute(async (req,res) => {
-  const delta = Number(req.body?.delta), reason = String(req.body?.reason || "Admin adjustment").trim().slice(0,120);
-  if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 1000000) return res.status(400).json({error:"delta must be a non-zero integer within +/- 1,000,000"});
+
+app.post("/api/admin/users/:id/credits", requireAdmin, asyncRoute(async (req, res) => {
+  const delta = Number(req.body?.delta), reason = String(req.body?.reason || "Admin adjustment").trim().slice(0, 120);
+  if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 1000000) return res.status(400).json({ error: "delta must be a non-zero integer within +/- 1,000,000" });
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
     const u = await client.query("UPDATE users SET credits=credits+$1 WHERE id=$2 AND credits+$1>=0 RETURNING id,credits", [delta, req.params.id]);
-    if (!u.rowCount) throw Object.assign(new Error("User not found or insufficient credits"), {status:400});
-    await client.query("INSERT INTO credit_ledger(id,user_id,delta,reason) VALUES($1,$2,$3,$4)", ["LED-"+crypto.randomBytes(6).toString("hex"), req.params.id, delta, reason]);
-    await client.query("COMMIT"); res.json({user:u.rows[0]});
-  } catch(e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+    if (!u.rowCount) throw Object.assign(new Error("User not found or insufficient credits"), { status: 400 });
+    await client.query("INSERT INTO credit_ledger(id,user_id,delta,reason) VALUES($1,$2,$3,$4)", ["LED-" + crypto.randomBytes(6).toString("hex"), req.params.id, delta, reason]);
+    await client.query("COMMIT");
+    res.json({ user: u.rows[0] });
+  } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 }));
-app.patch("/api/admin/support/:id", requireAdmin, asyncRoute(async (req,res) => {
+
+app.patch("/api/admin/support/:id", requireAdmin, asyncRoute(async (req, res) => {
   const status = req.body?.status;
-  if (!["open","in_progress","resolved"].includes(status)) return res.status(400).json({error:"Invalid support status"});
+  if (!["open", "in_progress", "resolved"].includes(status)) return res.status(400).json({ error: "Invalid support status" });
   const r = await q("UPDATE support_tickets SET status=$1 WHERE id=$2 RETURNING id,status", [status, req.params.id]);
-  if (!r.rowCount) return res.status(404).json({error:"Ticket not found"});
-  res.json({ticket:r.rows[0]});
+  if (!r.rowCount) return res.status(404).json({ error: "Ticket not found" });
+  res.json({ ticket: r.rows[0] });
 }));
-app.get("/api/admin/summary", requireAdmin, asyncRoute(async (_req,res) => {
-  const [u,o,t,c] = await Promise.all([
-    q("SELECT COUNT(*)::int AS count FROM users"), q("SELECT COUNT(*) FILTER (WHERE status='pending')::int AS pending, COUNT(*)::int AS total FROM payment_orders"),
-    q("SELECT COUNT(*) FILTER (WHERE status <> 'resolved')::int AS open FROM support_tickets"), q("SELECT COALESCE(SUM(credits),0)::bigint AS credits FROM users")
+
+app.get("/api/admin/summary", requireAdmin, asyncRoute(async (_req, res) => {
+  const [u, o, t, c] = await Promise.all([
+    q("SELECT COUNT(*)::int AS count FROM users"),
+    q("SELECT COUNT(*) FILTER (WHERE status='pending')::int AS pending, COUNT(*)::int AS total FROM payment_orders"),
+    q("SELECT COUNT(*) FILTER (WHERE status <> 'resolved')::int AS open FROM support_tickets"),
+    q("SELECT COALESCE(SUM(credits),0)::bigint AS credits FROM users")
   ]);
-  res.json({users:u.rows[0].count,orders:o.rows[0],support:t.rows[0].open,credits:c.rows[0].credits});
+  res.json({ users: u.rows[0].count, orders: o.rows[0], support: t.rows[0].open, credits: c.rows[0].credits });
 }));
-app.post("/api/admin/push", requireAdmin, asyncRoute(async (req,res) => {
+
+app.post("/api/admin/push", requireAdmin, asyncRoute(async (req, res) => {
   initFirebase();
-  if (!admin.apps.length) return res.status(503).json({error:"Firebase Admin is not configured"});
-  const { title, body, userId }=req.body || {};
-  if (!title?.trim() || !body?.trim()) return res.status(400).json({error:"title and body required"});
-  const tokenQuery=userId
-    ? await q("SELECT push_token FROM user_devices WHERE user_id=$1 AND push_token IS NOT NULL",[userId])
+  if (!admin.apps.length) return res.status(503).json({ error: "Firebase Admin is not configured" });
+  const { title, body, userId } = req.body || {};
+  if (!title?.trim() || !body?.trim()) return res.status(400).json({ error: "title and body required" });
+  const tokenQuery = userId
+    ? await q("SELECT push_token FROM user_devices WHERE user_id=$1 AND push_token IS NOT NULL", [userId])
     : await q("SELECT push_token FROM user_devices WHERE push_token IS NOT NULL");
-  const tokens=tokenQuery.rows.map(x=>x.push_token);
-  if (!tokens.length) return res.json({ sent:0, message:"No registered push tokens." });
-  const result=await admin.messaging().sendEachForMulticast({ tokens, notification:{title,body}, data:{type:"tivo_notice"} });
-  res.json({ sent:result.successCount, failed:result.failureCount });
+  const tokens = tokenQuery.rows.map(x => x.push_token);
+  if (!tokens.length) return res.json({ sent: 0, message: "No registered push tokens." });
+  const result = await admin.messaging().sendEachForMulticast({ tokens, notification: { title, body }, data: { type: "tivo_notice" } });
+  res.json({ sent: result.successCount, failed: result.failureCount });
 }));
-app.use((err,_req,res,_next) => {
-  const status=err.status || 500;
+
+app.use((err, _req, res, _next) => {
+  const status = err.status || 500;
   console.error(err);
-  res.status(status).json({ error: status===500 ? "Internal server error" : err.message });
+  res.status(status).json({ error: status === 500 ? "Internal server error" : err.message });
 });
-const port=Number(process.env.PORT || 3000);
-initDb().then(()=>app.listen(port,"0.0.0.0",()=>console.log(`TIVO API listening on :${port}`)))
-  .catch(err=>{ console.error("Database initialization failed",err); process.exit(1); });
+
+const port = Number(process.env.PORT || 3000);
+initDb()
+  .then(() => app.listen(port, "0.0.0.0", () => console.log(`TIVO API listening on :${port}`)))
+  .catch(err => { console.error("Database initialization failed", err); process.exit(1); });
