@@ -7304,7 +7304,7 @@ sendTivoAI = async function() {
     const d = {
       title: item.title || 'NASA APOD',
       date: item.date || dateStr,
-      url: item.url || '',
+      url: item.hdurl || item.url || '',
       hdurl: item.hdurl || item.url || '',
       explanation: String(item.explanation || '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim(),
       copyright: String(item.credit || item.copyright || 'NASA / ESA').replace(/<[^>]*>/g, ' ').trim(),
@@ -7330,7 +7330,7 @@ window.loadNasaApodRandom = async function() {
     out.innerHTML = renderApodCard({
       title: item.title || 'NASA APOD',
       date: item.date || '',
-      url: item.url || '',
+      url: item.hdurl || item.url || '',
       hdurl: item.hdurl || item.url || '',
       explanation: String(item.explanation || '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim(),
       copyright: String(item.credit || item.copyright || 'NASA / ESA').replace(/<[^>]*>/g, ' ').trim(),
