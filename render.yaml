@@ -11,14 +11,15 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # Keep the existing production PostgreSQL connection in Render Environment.
+      # Do not create or replace a database from this Blueprint.
       - key: DATABASE_URL
-        fromDatabase:
-          name: tivo-one-db
-          property: connectionString
+        sync: false
       - key: DATABASE_SSL
         value: "true"
+      # Preserve the existing Render CORS_ORIGINS value; add Preview origins there when testing.
       - key: CORS_ORIGINS
-        value: https://tivo-one.web.app,https://tivo-one.firebaseapp.com
+        sync: false
       - key: FIREBASE_SERVICE_ACCOUNT_JSON
         sync: false
       - key: RESEND_API_KEY
@@ -26,16 +27,37 @@ services:
       - key: OTP_FROM_EMAIL
         sync: false
       - key: OTP_SECRET
-        generateValue: true
+        sync: false
       - key: ADMIN_USERNAME
-        value: admin
+        sync: false
       - key: ADMIN_PASSWORD_HASH
         sync: false
       - key: ADMIN_JWT_SECRET
-        generateValue: true
-databases:
-  - name: tivo-one-db
-    databaseName: tivo_one
-    user: tivo_one_user
-    plan: free
-    region: singapore
+        sync: false
+      - key: NASA_API_KEY
+        sync: false
+      # Preserve existing AI provider credentials and model overrides.
+      - key: AI_PROVIDER
+        sync: false
+      - key: AI_BASE_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: AI_VISION_MODEL
+        sync: false
+      - key: AI_AUDIO_API_KEY
+        sync: false
+      - key: AI_AUDIO_BASE_URL
+        sync: false
+      - key: AI_AUDIO_MODEL
+        sync: false
+      - key: AI_IMAGE_API_KEY
+        sync: false
+      - key: AI_IMAGE_BASE_URL
+        sync: false
+      - key: AI_IMAGE_MODEL
+        sync: false
+      - key: AI_TTS_MODEL
+        sync: false

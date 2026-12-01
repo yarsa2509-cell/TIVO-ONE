@@ -308,8 +308,8 @@
 
   .media-box { position: relative; margin-bottom: 5px; }
   .media-dl-btn { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: rgba(9,9,11,0.74); color: #fff; border: 1px solid rgba(255,255,255,0.25); display: grid; place-items: center; cursor: pointer; }
-  .bubble img.chat-img { max-width: 220px; max-height: 220px; border-radius: 11px; display: block; object-fit: cover; }
-  .bubble video.chat-vid { max-width: 225px; max-height: 205px; border-radius: 11px; display: block; }
+  .bubble img.chat-img { display:block; width:auto; max-width:min(100%, 320px); max-height:420px; height:auto; border-radius:12px; object-fit:contain; background:transparent; }
+  .bubble video.chat-vid { display:block; width:auto; max-width:min(100%, 320px); max-height:420px; height:auto; border-radius:12px; object-fit:contain; background:#111; }
   .bubble audio { width: 205px; height: 34px; display: block; margin-bottom: 4px; }
 
   .md-body { white-space: pre-wrap; }
@@ -4081,21 +4081,10 @@ async function sendTivoAI() {
   setAISendStopUI(true);
   const t0 = Date.now();
 
-  const stages = [
-    'မေးခွန်းကို နားလည်စစ်ဆေးနေသည်...',
-    'အချက်အလက်များ စဉ်းစားတွက်ချက်နေသည်...',
-    'အဖြေကို အသေးစိတ် စုစည်းနေသည်...'
-  ];
-  let stgIdx = 0;
   clearInterval(aiThinkTimer);
-  aiThinkTimer = setInterval(() => {
-    if (!aiIsWorking || assistantMsg.content) return;
-    stgIdx = (stgIdx + 1) % stages.length;
-    const sec = ((Date.now() - t0) / 1000).toFixed(1);
-    assistantMsg.statusText = `${stages[stgIdx]} (${sec}s)`;
-    const pill = document.querySelector(`#aiRow-${aIdx} .ai-status-pill span:last-child`);
-    if (pill) pill.textContent = assistantMsg.statusText;
-  }, 950);
+  assistantMsg.statusText = 'AI Provider သို့ ချိတ်ဆက်နေသည်...';
+  const initialStatus = document.querySelector(`#aiRow-${aIdx} .ai-status-pill span:last-child`);
+  if (initialStatus) initialStatus.textContent = assistantMsg.statusText;
 
   let prompt = disp;
   if (fileSend) prompt += `\n\n[FILE: ${fileSend.name}]\n${fileSend.text}`;
@@ -4117,7 +4106,7 @@ async function sendTivoAI() {
     role: m.role, content: (i === arr.length - 1 && m.role === 'user') ? prompt : m.content
   }));
 
-  document.getElementById('aiSubMeta').style.display='block'; document.getElementById('aiSubMeta').textContent = 'စဉ်းစားနေသည်...';
+  document.getElementById('aiSubMeta').style.display='block'; document.getElementById('aiSubMeta').textContent = 'AI Provider သို့ ချိတ်ဆက်နေသည်...';
   const wrap = document.getElementById('aiChatWrap');
 
   try {
@@ -4640,7 +4629,12 @@ async function loadTivoServerMessages(peerId, options={}) {
     const me = getMe();
     const serverMessages = (data.messages||[]).map(m=>({
       id:m.id, fromId:m.sender_id, toId:m.sender_id===me.id?peerId:me.id,
-      text:m.body, mediaType:'', mediaData:'', location:null, replyToText:'',
+      text:m.body || '',
+      mediaType:m.media_type || '',
+      mediaData:m.media_data || '',
+      fileName:m.file_name || '',
+      location:m.location_json || null,
+      replyToText:m.reply_to_text || '',
       deleted:false, time:new Date(m.created_at).getTime(), serverMessage:true
     }));
     st.dmMessages = (st.dmMessages||[]).filter(m=>!(m.serverMessage && ((m.fromId===me.id&&m.toId===peerId)||(m.fromId===peerId&&m.toId===me.id))));
@@ -5220,7 +5214,7 @@ sendTivoAI = async function() {
   }));
 
   document.getElementById('aiSubMeta').style.display = 'block';
-  document.getElementById('aiSubMeta').textContent = 'စဉ်းစားနေသည်...';
+  document.getElementById('aiSubMeta').textContent = 'AI Provider သို့ ချိတ်ဆက်နေသည်...';
 
   try {
     const res = await callTivoAI(st, histApi, TIVO_MAIN_AI_SYSTEM + '\n' + ctx, imgSend || (vidSend && vidSend.frame) || null, {
@@ -6536,36 +6530,26 @@ sendTivoAI = async function() {
     const inp = document.getElementById('roomInput');
     const txt = (inp ? inp.value : '').trim();
     if (!txt && !mediaData && !locObj) return;
+    if (mediaData && mediaData.length > 15_000_000) return toast('ဖိုင်အရွယ်အစားကြီးလွန်းသည်။ 10MB အောက်ဖိုင်ကို ရွေးပါ။');
 
     const replyTxt = pendingReplyText || '';
     if (inp) inp.value = '';
     clearReply();
+    toast(mediaData ? 'Media ကို Server သို့ Upload လုပ်နေသည်...' : 'စာပို့နေသည်...');
 
-    try {
-      const conversationId = await ensureTivoServerConversation(activePeerId);
-      await tivoMessengerRequest('/api/messenger/conversations/' + encodeURIComponent(conversationId) + '/messages', {
-        method: 'POST',
-        body: JSON.stringify({
-          body: txt,
-          mediaType: mediaType || '',
-          mediaData: mediaData || '',
-          fileName: fileName || '',
-          location: locObj || null,
-          replyToText: replyTxt
-        })
-      });
-      await window.loadTivoServerMessages(activePeerId);
-    } catch (e) {
-      // Seamless local persistence fallback when offline or local-only peer
-      st.dmMessages.push({
-        id: 'DM-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-        fromId: me.id, toId: activePeerId, text: txt,
-        mediaType: mediaType || '', mediaData: mediaData || '', fileName: fileName || '',
-        location: locObj || null, replyToText: replyTxt, deleted: false, time: Date.now()
-      });
-      saveState(st);
-      window.renderDMRoom();
-    }
+    const conversationId = await ensureTivoServerConversation(activePeerId);
+    await tivoMessengerRequest('/api/messenger/conversations/' + encodeURIComponent(conversationId) + '/messages', {
+      method: 'POST',
+      body: JSON.stringify({
+        body: txt,
+        mediaType: mediaType || '',
+        mediaData: mediaData || '',
+        fileName: fileName || '',
+        location: locObj || null,
+        replyToText: replyTxt
+      })
+    });
+    await window.loadTivoServerMessages(activePeerId);
   };
 
   window.sendChatLocation = function() {
@@ -7169,6 +7153,7 @@ sendTivoAI = async function() {
 
     const proxyHosts = new Set([
       'api.nasa.gov',
+      'science.nasa.gov',
       'images-api.nasa.gov',
       'images-assets.nasa.gov',
       'eonet.gsfc.nasa.gov',
@@ -7179,9 +7164,7 @@ sendTivoAI = async function() {
       'osdr.nasa.gov',
       'power.larc.nasa.gov',
       'api.open-notify.org'
-    ,
-    'science.nasa.gov'
-  ]);
+    ]);
 
     if (!proxyHosts.has(target.hostname)) {
       throw new Error(`NASA API host ကို Backend Allowlist မှာ ခွင့်မပြုထားပါ: ${target.hostname}`);
@@ -7285,62 +7268,61 @@ sendTivoAI = async function() {
       </div>`;
   }
 
-  window.loadNasaApod = async function(dateStr = '', force = false) {
-  const out = document.getElementById('nasaApodOut');
-  if (!out) return;
-  out.innerHTML = '<div class="muted">Fetching NASA APOD live...</div>';
-  try {
-    const params = new URLSearchParams({ per_page: '1' });
+  async function fetchNasaScienceApod(dateStr = '', randomCount = 0) {
+    const params = new URLSearchParams({ per_page: String(randomCount || 1) });
     if (dateStr) {
       params.set('after', dateStr + 'T00:00:00');
       params.set('before', dateStr + 'T23:59:59');
     }
-    const records = await nasaFetch(
-      'https://science.nasa.gov/wp-json/wp/v2/apod-basic?' + params.toString(),
-      { force }
-    );
-    if (!Array.isArray(records) || !records.length) throw new Error('NASA APOD data not found.');
-    const item = records[0];
-    const d = {
-      title: item.title || 'NASA APOD',
-      date: item.date || dateStr,
-      url: item.hdurl || item.url || '',
-      hdurl: item.hdurl || item.url || '',
-      explanation: String(item.explanation || '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim(),
-      copyright: String(item.credit || item.copyright || 'NASA / ESA').replace(/<[^>]*>/g, ' ').trim(),
-      media_type: item.media_type || 'image',
-      service_version: 'NASA Science APOD'
-    };
-    if (!d.url) throw new Error('NASA APOD image URL missing.');
-    out.innerHTML = renderApodCard(d);
-  } catch (e) { out.innerHTML = errBox(e.message); }
-};
-
-window.loadNasaApodRandom = async function() {
-  const out = document.getElementById('nasaApodOut');
-  if (!out) return;
-  out.innerHTML = '<div class="muted">Loading random NASA APOD...</div>';
-  try {
-    const records = await nasaFetch(
-      'https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1&page=' + (Math.floor(Math.random() * 1000) + 1),
-      { force: true }
-    );
-    if (!Array.isArray(records) || !records.length) throw new Error('Random NASA APOD unavailable.');
-    const item = records[0];
-    out.innerHTML = renderApodCard({
-      title: item.title || 'NASA APOD',
+    const rows = await nasaFetch(`https://science.nasa.gov/wp-json/wp/v2/apod-basic?${params.toString()}`, { force: true });
+    const list = Array.isArray(rows) ? rows : [];
+    return list.map(item => ({
       date: item.date || '',
+      title: item.title || 'NASA Astronomy Picture of the Day',
+      explanation: String(item.explanation || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
+      copyright: item.credit || item.copyright || 'NASA',
+      media_type: item.media_type || 'image',
       url: item.hdurl || item.url || '',
       hdurl: item.hdurl || item.url || '',
-      explanation: String(item.explanation || '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim(),
-      copyright: String(item.credit || item.copyright || 'NASA / ESA').replace(/<[^>]*>/g, ' ').trim(),
-      media_type: item.media_type || 'image',
+      nasa_permalink: item.permalink || item.url || '',
       service_version: 'NASA Science APOD'
-    });
-  } catch (e) { out.innerHTML = errBox(e.message); }
-};
+    }));
+  }
 
-// ---------------- 2. NEOWS ASTEROIDS + JPL CAD + FIREBALLS ----------------
+  window.loadNasaApod = async function(dateStr = '', force = false) {
+    const out = document.getElementById('nasaApodOut');
+    if (!out) return;
+    out.innerHTML = '<div class="muted">NASA Astronomy Picture ကို ရယူနေသည်...</div>';
+    try {
+      let data;
+      try {
+        const q = dateStr ? `&date=${encodeURIComponent(dateStr)}` : '';
+        data = await nasaFetch(`https://api.nasa.gov/planetary/apod?thumbs=true${q}`, { needsKey: true, force });
+      } catch (primaryError) {
+        const fallback = await fetchNasaScienceApod(dateStr, 0);
+        if (!fallback.length) throw primaryError;
+        data = fallback[0];
+      }
+      out.innerHTML = renderApodCard(data);
+    } catch (e) { out.innerHTML = errBox(e.message); }
+  };
+
+  window.loadNasaApodRandom = async function() {
+    const out = document.getElementById('nasaApodOut');
+    if (!out) return;
+    out.innerHTML = '<div class="muted">NASA မှ Astronomy ပုံများကို ရယူနေသည်...</div>';
+    try {
+      let list;
+      try {
+        list = await nasaFetch('https://api.nasa.gov/planetary/apod?count=6&thumbs=true', { needsKey: true, force: true });
+      } catch (_) {
+        list = await fetchNasaScienceApod('', 6);
+      }
+      out.innerHTML = (Array.isArray(list) ? list : [list]).map(renderApodCard).join('');
+    } catch (e) { out.innerHTML = errBox(e.message); }
+  };
+
+  // ---------------- 2. NEOWS ASTEROIDS + JPL CAD + FIREBALLS ----------------
   window.setNeoMode = function(mode, btn) {
     window.curNeoMode = mode;
     if (btn) {

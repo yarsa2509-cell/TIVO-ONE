@@ -786,6 +786,7 @@ app.get("/api/news/feed", asyncRoute(async (req, res) => {
 // ==================== NASA OPEN APIs UNIVERSAL PROXY (ALL OFFICIAL NASA / JPL / ISS DOMAINS) ====================
 const NASA_ALLOWED_HOSTS = new Set([
   "api.nasa.gov",
+  "science.nasa.gov",
   "images-api.nasa.gov",
   "images-assets.nasa.gov",
   "eonet.gsfc.nasa.gov",
@@ -795,8 +796,7 @@ const NASA_ALLOWED_HOSTS = new Set([
   "api.wheretheiss.at",
   "osdr.nasa.gov",
   "power.larc.nasa.gov",
-  "api.open-notify.org",
-  "science.nasa.gov"
+  "api.open-notify.org"
 ]);
 
 app.get("/api/nasa/status", (_req, res) => {
@@ -807,6 +807,34 @@ app.get("/api/nasa/status", (_req, res) => {
     configured,
     mode: configured ? "server_key" : "unconfigured",
     allowedHosts: [...NASA_ALLOWED_HOSTS]
+  });
+});
+
+// Safe runtime readiness: reports only whether server-side settings exist.
+// Never returns secret values, database URLs, or service-account contents.
+app.get("/api/system/config-status", (_req, res) => {
+  const present = (name) => Boolean(String(process.env[name] || "").trim());
+  const aiKey = present("AI_API_KEY");
+  const imageKey = present("AI_IMAGE_API_KEY") || aiKey;
+  const audioKey = present("AI_AUDIO_API_KEY") || aiKey;
+  const firebaseReady = present("FIREBASE_SERVICE_ACCOUNT_JSON");
+  const dbReady = present("DATABASE_URL");
+  const adminReady = present("ADMIN_USERNAME") && present("ADMIN_PASSWORD_HASH") && present("ADMIN_JWT_SECRET");
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    ok: true,
+    runtime: "render",
+    services: {
+      database: dbReady,
+      firebaseAuth: firebaseReady,
+      aiChat: aiKey && present("AI_BASE_URL") && present("AI_MODEL"),
+      aiImage: imageKey && (present("AI_IMAGE_BASE_URL") || present("AI_BASE_URL")),
+      aiAudio: audioKey && (present("AI_AUDIO_BASE_URL") || present("AI_BASE_URL")),
+      nasaProxy: true,
+      nasaApiKey: present("NASA_API_KEY"),
+      admin: adminReady,
+      emailOtp: present("RESEND_API_KEY") && present("OTP_FROM_EMAIL") && present("OTP_SECRET")
+    }
   });
 });
 
@@ -842,7 +870,10 @@ app.get("/api/nasa/proxy", asyncRoute(async (req, res) => {
   let upstream;
   try {
     upstream = await fetch(parsed.toString(), {
-      headers: { "User-Agent": "TIVO-ONE-NASA-Observatory/14.0", "Accept": "application/json, text/plain, */*" },
+      headers: {
+        "User-Agent": "TIVO-ONE-NASA-Observatory/14.0",
+        "Accept": "application/json, text/plain, */*"
+      },
       signal: AbortSignal.timeout(20000)
     });
   } catch (err) {
