@@ -1,0 +1,19 @@
+{
+  "name": "TIVO ONE",
+  "short_name": "TIVO ONE",
+  "description": "TIVO ONE Super Platform \u2014 AI, Messenger, NASA Space Hub, World News & Mini Apps",
+  "start_url": "/tivo-one.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090B",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

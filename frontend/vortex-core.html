@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F5F4F0">
+<title>VORTEX CORE — TIVO ONE Admin Console</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230E172A%22/%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%2309090B%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23132554%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%2215%25%22%20y1%3D%2210%25%22%20x2%3D%2285%25%22%20y2%3D%2290%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFFFFF%22/%3E%3Cstop%20offset%3D%2260%25%22%20stop-color%3D%22%23DBEAFE%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%233B82F6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2216%22%20fill%3D%22url%28%23b%29%22%20stroke%3D%22%233B82F6%22%20stroke-opacity%3D%220.45%22%20stroke-width%3D%221.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2220.5%22%20fill%3D%22none%22%20stroke%3D%22%233B82F6%22%20stroke-width%3D%222.4%22%20stroke-dasharray%3D%2244%2010%2026%2010%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M32%2013%20C33.8%2023.6%2040.4%2030.2%2051%2032%20C40.4%2033.8%2033.8%2040.4%2032%2051%20C30.2%2040.4%2023.6%2033.8%2013%2032%20C23.6%2030.2%2030.2%2023.6%2032%2013%20Z%22%20fill%3D%22url%28%23s%29%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%223.4%22%20fill%3D%22%2309090B%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.4%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230E172A%22/%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%2309090B%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23132554%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%2215%25%22%20y1%3D%2210%25%22%20x2%3D%2285%25%22%20y2%3D%2290%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFFFFF%22/%3E%3Cstop%20offset%3D%2260%25%22%20stop-color%3D%22%23DBEAFE%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%233B82F6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2216%22%20fill%3D%22url%28%23b%29%22%20stroke%3D%22%233B82F6%22%20stroke-opacity%3D%220.45%22%20stroke-width%3D%221.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2220.5%22%20fill%3D%22none%22%20stroke%3D%22%233B82F6%22%20stroke-width%3D%222.4%22%20stroke-dasharray%3D%2244%2010%2026%2010%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M32%2013%20C33.8%2023.6%2040.4%2030.2%2051%2032%20C40.4%2033.8%2033.8%2040.4%2032%2051%20C30.2%2040.4%2023.6%2033.8%2013%2032%20C23.6%2030.2%2030.2%2023.6%2032%2013%20Z%22%20fill%3D%22url%28%23s%29%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%223.4%22%20fill%3D%22%2309090B%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.4%22/%3E%3C/svg%3E">
+<style>
+  /* ============================================================================
+     VORTEX CORE v13.0 — RAPPORT-INSPIRED LUXURY CLEAN ADMIN DESIGN SYSTEM
+     100% Real Production Data • Zero Fake/Demo Numbers • Zero Emojis
+     ============================================================================ */
+  :root {
+    --bg: #F5F4F0;
+    --surface: #FFFFFF;
+    --surface-2: #F0EFEA;
+    --surface-3: #E7E5DD;
+    --border: rgba(17, 17, 20, 0.08);
+    --border-hi: rgba(17, 17, 20, 0.18);
+    --ink: #111114;
+    --muted: #6B6B73;
+    --accent: #2563EB;
+    --accent-bg: rgba(37, 99, 235, 0.10);
+    --forest: #1C4D3D;
+    --forest-soft: rgba(28, 77, 61, 0.12);
+    --emerald: #108A5B;
+    --amber: #E5B326;
+    --amber-card: #F3C442;
+    --amber-ink: #1A1607;
+    --terra: #C84B31;
+    --terra-soft: rgba(200, 75, 49, 0.12);
+    --obsidian: #161619;
+    --shadow: 0 8px 28px rgba(17, 17, 20, 0.045);
+    --shadow-lg: 0 22px 54px rgba(17, 17, 20, 0.14);
+    --r-card: 22px;
+    --r-pill: 999px;
+  }
+  body.dark {
+    --bg: #0B0B0E;
+    --surface: #141419;
+    --surface-2: #1C1C23;
+    --surface-3: #262630;
+    --border: rgba(255, 255, 255, 0.085);
+    --border-hi: rgba(255, 255, 255, 0.22);
+    --ink: #FAFAFC;
+    --muted: #9898A6;
+    --accent: #3B82F6;
+    --accent-bg: rgba(59, 130, 246, 0.16);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.72);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100dvh;
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans Myanmar', 'Pyidaungsu', 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px; line-height: 1.48;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: var(--r-pill);
+    font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none; z-index: 9999;
+    box-shadow: var(--shadow-lg); transition: opacity 0.2s, transform 0.2s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Secure Admin Login Gate */
+  .gate {
+    position: fixed; inset: 0; z-index: 500; background: var(--bg);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .gate.hidden { display: none; }
+  .gate-card {
+    width: 100%; max-width: 400px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 28px; padding: 30px 26px;
+    box-shadow: var(--shadow-lg);
+  }
+  .gate-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 18px; }
+  .gate-title { font-size: 20px; font-weight: 850; letter-spacing: -0.4px; margin: 0; }
+  .gate-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Top Header Bar (Rapport Exact Structure) */
+  .topbar {
+    position: sticky; top: 0; z-index: 80;
+    background: rgba(245, 244, 240, 0.86);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid var(--border);
+  }
+  body.dark .topbar { background: rgba(11, 11, 14, 0.86); }
+  .topbar-inner {
+    max-width: 1320px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .brand-name { font-size: 16px; font-weight: 850; letter-spacing: -0.4px; }
+  .top-nav {
+    display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none;
+    padding: 3px; border-radius: var(--r-pill);
+  }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .nav-pill {
+    padding: 8px 16px; border-radius: var(--r-pill); border: none; background: transparent;
+    color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: background 0.16s, color 0.16s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .nav-pill:hover { color: var(--ink); background: var(--surface-2); }
+  .nav-pill.active { background: var(--ink); color: var(--bg); }
+  .nav-badge {
+    font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+    background: var(--terra); color: #fff; display: none;
+  }
+  .nav-badge.show { display: inline-flex; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .ico-circle {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink); display: grid; place-items: center;
+    cursor: pointer; transition: border-color 0.15s, transform 0.12s;
+  }
+  .ico-circle:hover { border-color: var(--border-hi); }
+  .ico-circle:active { transform: scale(0.93); }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+    border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--border);
+    font-size: 11.5px; font-weight: 700; color: var(--ink);
+  }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+  .live-dot.err { background: var(--terra); }
+
+  /* Floating Left Vertical Dock (Matches Video 1:1 on Desktop) */
+  .left-dock {
+    position: fixed; left: 18px; top: 50%; transform: translateY(-50%); z-index: 70;
+    background: #141418; padding: 10px 7px; border-radius: 999px;
+    display: flex; flex-direction: column; gap: 6px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .dock-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: none; background: transparent;
+    color: rgba(255, 255, 255, 0.62); display: grid; place-items: center; cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.12s;
+  }
+  .dock-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.12); }
+  .dock-btn.active { color: #111114; background: #ffffff; }
+
+  /* Main Container */
+  .main {
+    max-width: 1240px; margin: 0 auto; padding: 24px 22px 90px 84px;
+  }
+  @media (max-width: 900px) {
+    .left-dock { display: none; }
+    .main { padding: 18px 14px 86px; }
+    .topbar-inner { padding: 10px 14px; flex-wrap: wrap; }
+    .top-nav { order: 3; width: 100%; padding-top: 6px; }
+  }
+
+  .view { display: none; animation: fadeSlide 0.2s ease; }
+  .view.active { display: block; }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Page Hero Header + KPI Strip (Matches Video Top Row) */
+  .page-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 18px;
+    flex-wrap: wrap; margin-bottom: 22px;
+  }
+  .page-title { font-size: 30px; font-weight: 850; letter-spacing: -0.9px; line-height: 1.08; margin: 0; }
+  .page-sub { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  .kpi-strip {
+    display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+  }
+  .kpi-metric { display: flex; align-items: center; gap: 11px; }
+  .kpi-ic {
+    width: 40px; height: 40px; border-radius: 50%; background: var(--surface);
+    border: 1px solid var(--border); display: grid; place-items: center; color: var(--ink);
+    flex-shrink: 0;
+  }
+  .kpi-val-row { display: flex; align-items: center; gap: 7px; }
+  .kpi-val { font-size: 21px; font-weight: 850; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+  .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .trend-pill {
+    font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: var(--r-pill);
+    background: var(--forest-soft); color: var(--forest);
+  }
+  body.dark .trend-pill { background: rgba(16, 138, 91, 0.2); color: #6EE7B7; }
+  .trend-pill.warn { background: var(--terra-soft); color: var(--terra); }
+  .trend-pill.blue { background: var(--accent-bg); color: var(--accent); }
+
+  /* Cards & Grids */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-card); padding: 20px; box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .card-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.25px; margin: 0; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* Rich Colored Overview Cards (Directly inspired by Video "Hot Deals" Cards) */
+  .deal-card {
+    border-radius: 20px; padding: 18px; cursor: pointer; position: relative;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 152px;
+  }
+  .deal-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .deal-card.tone-dark { background: #17171B; color: #FFFFFF; }
+  .deal-card.tone-forest { background: #1E5442; color: #FFFFFF; }
+  .deal-card.tone-terra { background: #C84B31; color: #FFFFFF; }
+  .deal-card.tone-amber { background: #F4C542; color: #1A1607; }
+  .deal-card.tone-white { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+  .deal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; opacity: 0.82; font-weight: 700; }
+  .deal-title { font-size: 16px; font-weight: 850; letter-spacing: -0.3px; margin: 10px 0 3px; word-break: break-word; }
+  .deal-sub { font-size: 12px; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .deal-foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 14px; }
+  .deal-amt { font-size: 19px; font-weight: 850; font-variant-numeric: tabular-nums; }
+  .deal-chip { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: var(--r-pill); background: rgba(255,255,255,0.18); }
+  .deal-card.tone-amber .deal-chip { background: rgba(26,22,7,0.12); }
+
+  /* Real SVG Chart */
+  .chart-wrap { position: relative; width: 100%; min-height: 210px; }
+  .chart-svg { width: 100%; height: 210px; display: block; overflow: visible; }
+  .chart-legend { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+
+  /* Segmented Mix Bar (Video Stage Mix) */
+  .mix-bar { display: flex; gap: 4px; height: 26px; width: 100%; border-radius: 10px; overflow: hidden; margin: 12px 0 10px; }
+  .mix-seg { height: 100%; border-radius: 7px; transition: width 0.35s ease; }
+
+  /* Kanban Columns (Video Deal Pipeline) */
+  .kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 900px) { .kanban { grid-template-columns: 1fr; } }
+  .kanban-col {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .kanban-hd { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 6px; }
+  .kanban-title { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+  .k-count { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+
+  /* Controls, Inputs, Filters & Buttons */
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .seg-pills { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--border); flex-wrap: wrap; }
+  .seg-btn {
+    padding: 6px 13px; border-radius: var(--r-pill); border: none; background: transparent;
+    color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--ink); color: var(--bg); }
+  .input, .textarea, .select {
+    width: 100%; padding: 10px 13px; border-radius: 13px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--ink); font-family: inherit; font-size: 13.5px; outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .input:focus, .textarea:focus { border-color: var(--ink); background: var(--surface); }
+  .search-input { max-width: 340px; border-radius: var(--r-pill); padding-left: 16px; background: var(--surface); }
+  .field { margin-bottom: 12px; }
+  .label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 10px 16px; border-radius: var(--r-pill); border: 1px solid transparent;
+    font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    transition: opacity 0.14s, transform 0.12s, background 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-dark { background: var(--ink); color: var(--bg); }
+  .btn-blue { background: var(--accent); color: #ffffff; }
+  .btn-forest { background: var(--forest); color: #ffffff; }
+  .btn-danger { background: var(--terra); color: #ffffff; }
+  .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--border); }
+  .btn-ghost:hover { border-color: var(--border-hi); background: var(--surface-2); }
+  .btn-sm { padding: 7px 12px; font-size: 11.5px; }
+  .btn-full { width: 100%; }
+
+  /* Crisp Tables (Video Invoices & Customers Table) */
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table.clean-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.clean-tbl th {
+    text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 800;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  table.clean-tbl td {
+    padding: 13px 12px; border-bottom: 1px solid var(--border); vertical-align: middle;
+  }
+  table.clean-tbl tbody tr { cursor: pointer; transition: background 0.13s; }
+  table.clean-tbl tbody tr:hover { background: var(--surface-2); }
+
+  /* Status Dots & Badges */
+  .st-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: var(--r-pill); font-size: 11px; font-weight: 800; text-transform: capitalize;
+  }
+  .st-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .st-active, .st-approved, .st-resolved { background: var(--forest-soft); color: var(--emerald); }
+  .st-active .st-dot, .st-approved .st-dot, .st-resolved .st-dot { background: var(--emerald); }
+  .st-pending, .st-open, .st-in_progress { background: rgba(229, 179, 38, 0.18); color: #9A6B00; }
+  body.dark .st-pending, body.dark .st-open, body.dark .st-in_progress { color: #FCD34D; }
+  .st-pending .st-dot, .st-open .st-dot, .st-in_progress .st-dot { background: #D97706; }
+  .st-suspended, .st-rejected { background: var(--terra-soft); color: var(--terra); }
+  .st-suspended .st-dot, .st-rejected .st-dot { background: var(--terra); }
+
+  /* Customer Cards Grid (Video 00:05) */
+  .user-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 18px; cursor: pointer; transition: border-color 0.16s, transform 0.15s, box-shadow 0.16s;
+  }
+  .user-card:hover { border-color: var(--border-hi); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .avatar-circ {
+    width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--bg);
+    display: grid; place-items: center; font-weight: 850; font-size: 15px; flex-shrink: 0;
+  }
+
+  /* Clean Modal / Invoice Sheet (Video 00:08 & 00:12-00:13) */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 400; background: rgba(17, 17, 20, 0.52);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 540px; max-height: 90dvh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 26px;
+    padding: 24px; box-shadow: var(--shadow-lg); position: relative;
+  }
+  .invoice-paper {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 18px;
+    padding: 18px; margin: 14px 0; position: relative;
+  }
+  .paid-stamp {
+    display: inline-block; padding: 5px 14px; border: 2.5px solid var(--emerald);
+    color: var(--emerald); font-size: 16px; font-weight: 900; letter-spacing: 2px;
+    border-radius: 8px; transform: rotate(-9deg); margin-top: 8px;
+  }
+  .paid-stamp.rej { border-color: var(--terra); color: var(--terra); }
+
+  /* Switch */
+  .switch {
+    width: 44px; height: 25px; border-radius: 999px; background: var(--surface-3);
+    position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.2s;
+  }
+  .switch.on { background: var(--ink); }
+  body.dark .switch.on { background: var(--accent); }
+  .switch::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 19px; height: 19px;
+    border-radius: 50%; background: #ffffff; transition: transform 0.2s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .switch.on::after { transform: translateX(19px); }
+
+  .empty-state {
+    padding: 36px 16px; text-align: center; color: var(--muted); font-size: 13px;
+    border: 1px dashed var(--border-hi); border-radius: 18px;
+  }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ==================== SECURE ADMIN LOGIN GATE ==================== -->
+<div class="gate" id="loginGate">
+  <div class="gate-card">
+    <div class="gate-brand">
+      <div id="gateLogo"></div>
+      <div>
+        <h1 class="gate-title">VORTEX CORE</h1>
+        <div class="gate-sub">TIVO ONE Production Admin Console</div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">Admin Username</label>
+      <input class="input mono" id="inUser" autocomplete="username" placeholder="Admin username">
+    </div>
+    <div class="field">
+      <label class="label">Admin Password</label>
+      <input class="input mono" id="inPass" type="password" autocomplete="current-password" placeholder="Server password" onkeydown="if(event.key==='Enter')doAdminLogin()">
+    </div>
+    <button class="btn btn-dark btn-full" id="btnLoginGo" onclick="doAdminLogin()" style="margin-top:4px;padding:12px;">Sign In to Live Console</button>
+    <div class="muted mono" id="loginStatus" style="font-size:11px;margin-top:12px;text-align:center;">Connected to https://tivo-one.onrender.com</div>
+  </div>
+</div>
+
+<!-- ==================== TOP HEADER BAR ==================== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-wrap">
+      <div id="topLogo"></div>
+      <span class="brand-name">Vortex Core</span>
+    </div>
+    <nav class="top-nav" id="topNav">
+      <button class="nav-pill active" data-v="overview" onclick="switchView('overview')">Overview</button>
+      <button class="nav-pill" data-v="pipeline" onclick="switchView('pipeline')">Support <span class="nav-badge" id="bdgSup">0</span></button>
+      <button class="nav-pill" data-v="users" onclick="switchView('users')">Users</button>
+      <button class="nav-pill" data-v="finance" onclick="switchView('finance')">Finance <span class="nav-badge" id="bdgOrd">0</span></button>
+      <button class="nav-pill" data-v="brain" onclick="switchView('brain')">AI Brain</button>
+      <button class="nav-pill" data-v="system" onclick="switchView('system')">System</button>
+    </nav>
+    <div class="top-actions">
+      <span class="live-pill" id="liveHealthPill"><span class="live-dot" id="liveHealthDot"></span><span id="liveHealthTxt">Live DB</span></span>
+      <button class="ico-circle" id="btnRefreshAll" onclick="loadAllRealData(true)" title="Refresh Production Data"></button>
+      <button class="ico-circle" id="btnThemeToggle" onclick="toggleAdminTheme()" title="Light / Dark"></button>
+      <button class="ico-circle" id="btnLogoutTop" onclick="doAdminLogout()" title="Log Out"></button>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== FLOATING LEFT QUICK DOCK ==================== -->
+<aside class="left-dock" id="leftDock"></aside>
+
+<!-- ==================== MAIN WORKSPACE ==================== -->
+<main class="main">
+
+  <!-- 1. OVERVIEW VIEW -->
+  <section class="view active" id="view-overview">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Operations<br>Overview</h2>
+        <div class="page-sub" id="ovSyncTime">Live PostgreSQL Production Data</div>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-metric">
+          <div class="kpi-ic" id="icKpiUsers"></div>
+          <div>
+            <div class="kpi-val-row"><span class="kpi-val" id="ovUsers">0</span><span class="trend-pill blue" id="ovUsersAct">0 active</span></div>
+            <div class="kpi-lbl">Registered users</div>
+          </div>
+        </div>
+        <div class="kpi-metric">
+          <div class="kpi-ic" id="icKpiOrd"></div>
+          <div>
+            <div class="kpi-val-row"><span class="kpi-val" id="ovOrders">0</span><span class="trend-pill warn" id="ovOrdersPend">0 pending</span></div>
+            <div class="kpi-lbl">Payment orders</div>
+          </div>
+        </div>
+        <div class="kpi-metric">
+          <div class="kpi-ic" id="icKpiSup"></div>
+          <div>
+            <div class="kpi-val-row"><span class="kpi-val" id="ovOpenSup">0</span><span class="trend-pill" id="ovCreditsPill">0 credits</span></div>
+            <div class="kpi-lbl">Open support tickets</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real Activity Line Chart -->
+    <div class="card">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">Live Growth &amp; Order Activity</h3>
+          <div class="muted" style="font-size:12px;" id="ovChartSub">Computed strictly from real database timestamps</div>
+        </div>
+        <div class="seg-pills" id="chartRangePills">
+          <button class="seg-btn active" onclick="setChartDays(7,this)">7D</button>
+          <button class="seg-btn" onclick="setChartDays(14,this)">14D</button>
+          <button class="seg-btn" onclick="setChartDays(30,this)">30D</button>
+        </div>
+      </div>
+      <div class="chart-legend">
+        <span><i class="leg-dot" style="background:var(--ink);"></i>New Users</span>
+        <span><i class="leg-dot" style="background:var(--terra);"></i>Payment Orders</span>
+        <span><i class="leg-dot" style="background:var(--emerald);"></i>Support Tickets</span>
+      </div>
+      <div class="chart-wrap" id="ovChartBox"></div>
+    </div>
+
+    <!-- Priority Orders / Recent Real Records (Video Hot Deals Cards Grid) -->
+    <div class="card">
+      <div class="card-hd">
+        <h3 class="card-title">Priority Orders &amp; Recent Queue</h3>
+        <button class="btn btn-dark btn-sm" onclick="switchView('finance')">Open Finance</button>
+      </div>
+      <div class="grid-3" id="ovOrdersCards"></div>
+    </div>
+
+    <!-- Real Distribution Mix -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hd"><h3 class="card-title">Order Status Mix</h3><span class="mono muted" id="ovMixTotal">0 orders</span></div>
+        <div class="mix-bar" id="ovOrderMixBar"></div>
+        <div class="row-between muted" style="font-size:12px;" id="ovOrderMixLabels"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h3 class="card-title">User Account Health</h3><span class="mono muted" id="ovUserMixTotal">0 users</span></div>
+        <div class="mix-bar" id="ovUserMixBar"></div>
+        <div class="row-between muted" style="font-size:12px;" id="ovUserMixLabels"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PIPELINE VIEW (REAL SUPPORT KANBAN + LIVE FCM PUSH) -->
+  <section class="view" id="view-pipeline">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Support<br>Pipeline</h2>
+        <div class="page-sub">Real user tickets &amp; Firebase Cloud Messaging push broadcast</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-dark" onclick="openPushModal('')">+ Send Push Broadcast</button>
+      </div>
+    </div>
+
+    <div class="kanban" id="supportKanban"></div>
+  </section>
+
+  <!-- 3. USERS VIEW (REAL CUSTOMERS DIRECTORY — GRID / TABLE) -->
+  <section class="view" id="view-users">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Registered<br>Users</h2>
+        <div class="page-sub" id="usersPageSub">Live PostgreSQL user accounts</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="exportUsersCSV()">Export CSV</button>
+        <button class="btn btn-dark" onclick="openPushModal('')">Send Push</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input class="input search-input" id="userSearchIn" placeholder="Search User ID, name, email, or phone..." oninput="renderUsersView()">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div class="seg-pills" id="userFilterPills">
+          <button class="seg-btn active" onclick="setUserFilter('all',this)">All</button>
+          <button class="seg-btn" onclick="setUserFilter('active',this)">Active</button>
+          <button class="seg-btn" onclick="setUserFilter('suspended',this)">Suspended</button>
+        </div>
+        <div class="seg-pills" id="userModePills">
+          <button class="seg-btn active" onclick="setUserMode('grid',this)">Grid</button>
+          <button class="seg-btn" onclick="setUserMode('table',this)">Table</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="usersContent"></div>
+  </section>
+
+  <!-- 4. FINANCE VIEW (REAL BILLING ORDERS, INVOICE REVIEW & DB PAYMENT ACCOUNTS) -->
+  <section class="view" id="view-finance">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Revenue &amp;<br>Orders</h2>
+        <div class="page-sub">Real GO / PLUS payment orders &amp; server billing accounts</div>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-metric">
+          <div class="kpi-ic" id="icFinMmk"></div>
+          <div>
+            <div class="kpi-val" id="finRevMmk">0 MMK</div>
+            <div class="kpi-lbl">Approved MMK</div>
+          </div>
+        </div>
+        <div class="kpi-metric">
+          <div class="kpi-ic" id="icFinUsd"></div>
+          <div>
+            <div class="kpi-val" id="finRevUsd">$0.00</div>
+            <div class="kpi-lbl">Approved USD</div>
+          </div>
+        </div>
+        <div class="kpi-metric">
+          <div class="kpi-ic" id="icFinPend"></div>
+          <div>
+            <div class="kpi-val" id="finPendCnt">0</div>
+            <div class="kpi-lbl">Pending review</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar" style="margin-bottom:12px;">
+        <div class="seg-pills" id="ordFilterPills">
+          <button class="seg-btn active" onclick="setOrderFilter('all',this)">All</button>
+          <button class="seg-btn" onclick="setOrderFilter('pending',this)">Pending</button>
+          <button class="seg-btn" onclick="setOrderFilter('approved',this)">Approved</button>
+          <button class="seg-btn" onclick="setOrderFilter('rejected',this)">Rejected</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input class="input search-input" id="orderSearchIn" placeholder="Search Order ID or email..." oninput="renderFinanceView()" style="max-width:240px;">
+          <button class="btn btn-dark btn-sm" onclick="openBillingCfgModal()">Payment Accounts</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="ordersTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- 5. AI BRAIN VIEW (ADVANCED CHATGPT/GEMINI-GRADE AI TRAINING WORKBENCH) -->
+  <section class="view" id="view-brain">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">AI Training<br>Studio</h2>
+        <div class="page-sub">Fine-tune reasoning, directives, few-shot calibration &amp; knowledge synced live to TIVO ONE</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-forest" onclick="installProAiBlueprint()">Install Pro AI Blueprint</button>
+        <button class="btn btn-ghost" onclick="exportAiTrainingJson()">Export JSON</button>
+      </div>
+    </div>
+
+    <!-- Structured AI Alignment Profile Card -->
+    <div class="card">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">Core Alignment &amp; Reasoning Profile</h3>
+          <div class="muted" style="font-size:12px;" id="profUpdatedAt">Controls temperature, reasoning depth, language fluency &amp; strict directness</div>
+        </div>
+        <button class="btn btn-dark btn-sm" onclick="saveTrainingProfile()">Save Alignment Profile</button>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label class="label">AI Identity Name</label>
+          <input class="input" id="tpName" value="TIVO ONE">
+        </div>
+        <div class="field">
+          <label class="label">Reasoning Depth</label>
+          <select class="select" id="tpDepth">
+            <option value="fast">Fast &amp; Concise</option>
+            <option value="balanced">Balanced Accuracy</option>
+            <option value="expert" selected>Expert Pro (ChatGPT / Gemini Grade)</option>
+            <option value="deep_research">Deep Research &amp; Step-by-Step</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label">Temperature (<span class="mono" id="tpTempVal">0.28</span>)</label>
+          <input type="range" id="tpTemp" min="0" max="1" step="0.02" value="0.28" style="width:100%;margin-top:9px;" oninput="document.getElementById('tpTempVal').textContent=Number(this.value).toFixed(2)">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label class="label">Language Fluency Policy (30 Global Languages)</label>
+          <textarea class="textarea" id="tpLangPol" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label class="label">Output Formatting &amp; Directness Policy</label>
+          <textarea class="textarea" id="tpFmtPol" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">Multimodal Vision / Video / Audio / File Policy</label>
+        <textarea class="textarea" id="tpMultiPol" rows="2"></textarea>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div class="row-between" style="padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
+          <div><strong style="font-size:13px;">Strict Zero-Filler Directness</strong><div class="muted" style="font-size:11px;">No intros, no filler, exact answer first</div></div>
+          <div class="switch on" id="tpSwDirect" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="row-between" style="padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
+          <div><strong style="font-size:13px;">Zero-Emoji Clean Output</strong><div class="muted" style="font-size:11px;">Enforce professional emoji-free responses</div></div>
+          <div class="switch on" id="tpSwNoEmoji" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <h3 class="card-title">Owner Master Directives</h3>
+            <span class="mono muted" id="dirUpdatedAt" style="font-size:11px;">Live DB</span>
+          </div>
+          <div class="field">
+            <textarea class="textarea" id="inDirectives" rows="6" placeholder="Write master AI rules &amp; system directives stored in PostgreSQL..."></textarea>
+          </div>
+          <button class="btn btn-dark btn-full" onclick="saveDirectives()">Save Master Directives</button>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h3 class="card-title">Few-Shot Calibration Pairs (Teach by Example)</h3>
+            <span class="mono muted" id="fsCountLbl">0 pairs</span>
+          </div>
+          <div class="field"><label class="label">When User Asks (Input)</label><input class="input" id="inFsUser" placeholder="e.g. Python script တစ်ခု ရေးပေးပါ"></div>
+          <div class="field"><label class="label">Ideal AI Response (Target Output)</label><textarea class="textarea" id="inFsAsst" rows="2" placeholder="Exact tone, structure, and accuracy you want TIVO ONE to mirror..."></textarea></div>
+          <button class="btn btn-dark btn-full" onclick="addFewShotPair()" style="margin-bottom:12px;">+ Add Training Example</button>
+          <div id="fsListWrap"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <h3 class="card-title">Live Production AI Sandbox</h3>
+            <span class="mono muted" id="aiTestMeta">Ready</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input class="input" id="inAiTest" placeholder="Test live production AI with all active rules &amp; profile..." onkeydown="if(event.key==='Enter')runLiveAiTest()">
+            <button class="btn btn-dark" onclick="runLiveAiTest()">Test</button>
+          </div>
+          <div id="aiTestOut" style="display:none;margin-top:12px;padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);white-space:pre-wrap;font-size:13px;line-height:1.55;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h3 class="card-title">Approved Knowledge Base</h3>
+            <span class="mono muted" id="knCountLbl">0 rules</span>
+          </div>
+          <div class="field"><label class="label">Topic / Trigger</label><input class="input" id="inKnTopic" placeholder="e.g. GO / PLUS pricing or product knowledge"></div>
+          <div class="field"><label class="label">Exact Verified Fact / Rule</label><textarea class="textarea" id="inKnRule" rows="3" placeholder="Exact verified information for TIVO ONE AI..."></textarea></div>
+          <button class="btn btn-dark btn-full" onclick="addKnowledgeRule()" style="margin-bottom:14px;">+ Add Knowledge Rule</button>
+          <div id="knListWrap"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. SYSTEM VIEW (REAL BACKEND HEALTH, LATENCY & NASA PROXY STATUS) -->
+  <section class="view" id="view-system">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">System<br>Diagnostics</h2>
+        <div class="page-sub">Real-time backend API, PostgreSQL &amp; NASA proxy health</div>
+      </div>
+      <button class="btn btn-dark" onclick="checkSystemHealth()">Run Live Ping</button>
+    </div>
+
+    <div class="grid-3" id="sysHealthCards"></div>
+    <div class="card">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">Easy Connection &amp; Environment Readiness</h3>
+          <div class="muted" style="font-size:12px;">Live boolean readiness from /api/system/config-status (zero secrets exposed)</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="copyRenderChecklist()">Copy Render Env Names</button>
+      </div>
+      <div class="grid-3" id="sysConnMatrix"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3 class="card-title">Production Endpoint Verification</h3></div>
+      <div id="sysDetailRows"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== USER DETAIL MODAL (VIDEO CUSTOMER INFO STYLE) ==================== -->
+<div class="modal-bg" id="userModal" onclick="if(event.target===this)closeM('userModal')">
+  <div class="modal-box" id="userModalBody"></div>
+</div>
+
+<!-- ==================== INVOICE / ORDER REVIEW MODAL (VIDEO INVOICE RP-2406 STYLE) ==================== -->
+<div class="modal-bg" id="orderModal" onclick="if(event.target===this)closeM('orderModal')">
+  <div class="modal-box" id="orderModalBody"></div>
+</div>
+
+<!-- ==================== SUPPORT TICKET MODAL ==================== -->
+<div class="modal-bg" id="ticketModal" onclick="if(event.target===this)closeM('ticketModal')">
+  <div class="modal-box" id="ticketModalBody"></div>
+</div>
+
+<!-- ==================== PUSH BROADCAST MODAL ==================== -->
+<div class="modal-bg" id="pushModal" onclick="if(event.target===this)closeM('pushModal')">
+  <div class="modal-box">
+    <div class="card-hd">
+      <h3 class="card-title">Send Live Push Notification (FCM)</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeM('pushModal')">Close</button>
+    </div>
+    <div class="field"><label class="label">Target User ID (leave blank or ALL for everyone)</label><input class="input mono" id="pushTargetIn" placeholder="ALL or TIVO-XXXXXXXXXX"></div>
+    <div class="field"><label class="label">Notification Title</label><input class="input" id="pushTitleIn" placeholder="TIVO ONE Update"></div>
+    <div class="field"><label class="label">Message Body</label><textarea class="textarea" id="pushBodyIn" rows="3" placeholder="Notification message..."></textarea></div>
+    <button class="btn btn-dark btn-full" onclick="submitRealPush()">Send Push via Firebase Admin</button>
+  </div>
+</div>
+
+<!-- ==================== REAL PAYMENT ACCOUNTS CONFIG MODAL (POSTGRESQL) ==================== -->
+<div class="modal-bg" id="billingCfgModal" onclick="if(event.target===this)closeM('billingCfgModal')">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="card-hd">
+      <h3 class="card-title">Payment Accounts &amp; Plan Prices (Database)</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeM('billingCfgModal')">Close</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label class="label">KBZPay Account Name</label><input class="input" id="bcKbzName"></div>
+      <div class="field"><label class="label">KBZPay Phone</label><input class="input mono" id="bcKbzNum"></div>
+      <div class="field"><label class="label">WavePay Account Name</label><input class="input" id="bcWaveName"></div>
+      <div class="field"><label class="label">WavePay Phone</label><input class="input mono" id="bcWaveNum"></div>
+      <div class="field"><label class="label">uab Visa Bank / Merchant</label><input class="input" id="bcVisaMerch"></div>
+      <div class="field"><label class="label">uab Visa Account / Ref</label><input class="input mono" id="bcVisaAcct"></div>
+      <div class="field"><label class="label">TIVO GO (MMK / Month)</label><input class="input mono" id="bcGoMmk" type="number"></div>
+      <div class="field"><label class="label">TIVO GO (USD / Month)</label><input class="input mono" id="bcGoUsd" type="number" step="0.01"></div>
+      <div class="field"><label class="label">TIVO PLUS (MMK / Month)</label><input class="input mono" id="bcPlusMmk" type="number"></div>
+      <div class="field"><label class="label">TIVO PLUS (USD / Month)</label><input class="input mono" id="bcPlusUsd" type="number" step="0.01"></div>
+    </div>
+    <button class="btn btn-dark btn-full" onclick="saveServerBillingConfig()">Save to Production Database</button>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'https://tivo-one.onrender.com';
+let adminToken = sessionStorage.getItem('TIVO_ADMIN_TOKEN') || '';
+let curView = 'overview';
+let chartDays = 14;
+let userFilter = 'all';
+let userMode = 'grid';
+let orderFilter = 'all';
+
+// Strictly real production state fetched from PostgreSQL backend
+const LIVE = {
+  summary: { users: 0, orders: { pending: 0, total: 0 }, support: 0, credits: 0 },
+  users: [],
+  orders: [],
+  tickets: [],
+  knowledge: [],
+  directives: '',
+  directivesAt: null,
+  trainingProfile: null,
+  trainingProfileAt: null,
+  configStatus: null,
+  billingConfig: null,
+  health: null,
+  nasa: null,
+  latencyMs: null,
+  lastSync: null
+};
+
+const SVG_IC = {
+  overview: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  pipeline: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="14" rx="1.5"/>',
+  users:    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  finance:  '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
+  brain:    '<path d="M12 2a4 4 0 0 0-4 4v1a3 3 0 0 0-3 3 3 3 0 0 0 1.2 2.4A3.5 3.5 0 0 0 8 18h8a3.5 3.5 0 0 0 1.8-5.6A3 3 0 0 0 19 10a3 3 0 0 0-3-3V6a4 4 0 0 0-4-4z"/>',
+  system:   '<rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/>',
+  refresh:  '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  moon:     '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  sun:      '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>',
+  logout:   '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  bell:     '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  trash:    '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  check:    '<polyline points="20 6 9 17 4 12"/>',
+  x:        '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  dollar:   '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  clock:    '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'
+};
+function ic(name, sz = 16) {
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SVG_IC[name] || ''}</svg>`;
+}
+function brandMarkSVG(size = 34) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;border-radius:26%;flex-shrink:0;"><defs><linearGradient id="vcB" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#111827"/><stop offset="60%" stop-color="#09090B"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient><linearGradient id="vcS" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="65%" stop-color="#DBEAFE"/><stop offset="100%" stop-color="#60A5FA"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="url(#vcB)" stroke="#3B82F6" stroke-opacity="0.45" stroke-width="1.5"/><circle cx="32" cy="32" r="20" stroke="#3B82F6" stroke-width="2.3" stroke-dasharray="42 9 25 9" stroke-linecap="round"/><path d="M32 13 C33.7 23.5 40.5 30.3 51 32 C40.5 33.7 33.7 40.5 32 51 C30.3 40.5 23.5 33.7 13 32 C23.5 30.3 30.3 23.5 32 13 Z" fill="url(#vcS)"/><circle cx="32" cy="32" r="3.4" fill="#09090B" stroke="#FFFFFF" stroke-width="1.4"/></svg>`;
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function fmtDate(iso) { if (!iso) return '--'; const d = new Date(iso); return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }); }
+function fmtDateTime(iso) { if (!iso) return '--'; const d = new Date(iso); return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }); }
+function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.remove('show'), 2800); }
+function openM(id) { document.getElementById(id).classList.add('open'); }
+function closeM(id) { document.getElementById(id).classList.remove('open'); }
+
+async function api(path, opts = {}) {
+  const r = await fetch(API_BASE + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}), ...(opts.headers || {}) }
+  });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && path.startsWith('/api/admin') && path !== '/api/admin/session') {
+    doAdminLogout(true);
+    throw new Error('Admin session expired. Please sign in again.');
+  }
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+
+async function doAdminLogin() {
+  const username = document.getElementById('inUser').value.trim();
+  const password = document.getElementById('inPass').value;
+  const st = document.getElementById('loginStatus');
+  if (!username || !password) return toast('Enter admin username and password');
+  st.textContent = 'Authenticating with production server...';
+  try {
+    const d = await api('/api/admin/session', { method: 'POST', body: JSON.stringify({ username, password }) });
+    if (!d.token) throw new Error('No token returned');
+    adminToken = d.token;
+    sessionStorage.setItem('TIVO_ADMIN_TOKEN', d.token);
+    document.getElementById('inPass').value = '';
+    document.getElementById('loginGate').classList.add('hidden');
+    toast('Authenticated to live database');
+    await loadAllRealData(false);
+  } catch (e) {
+    st.textContent = e.message;
+    toast(e.message);
+  }
+}
+
+function doAdminLogout(silent = false) {
+  adminToken = '';
+  sessionStorage.removeItem('TIVO_ADMIN_TOKEN');
+  document.getElementById('loginGate').classList.remove('hidden');
+  if (!silent) toast('Signed out');
+}
+
+function toggleAdminTheme() {
+  const isDark = document.body.classList.toggle('dark');
+  localStorage.setItem('VC_THEME', isDark ? 'dark' : 'light');
+  document.getElementById('btnThemeToggle').innerHTML = ic(isDark ? 'sun' : 'moon', 16);
+}
+
+function switchView(v) {
+  curView = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('view-' + v);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.nav-pill').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+  document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+  renderActiveView();
+}
+
+async function loadAllRealData(showNotice = false) {
+  if (!adminToken) return;
+  const t0 = performance.now();
+  try {
+    const [health, summary, usersR, ordersR, supportR, knR, dirR, bCfgR, nasaR, profR, cfgStatR] = await Promise.all([
+      api('/api/health').catch(e => ({ ok: false, error: e.message })),
+      api('/api/admin/summary'),
+      api('/api/admin/users'),
+      api('/api/admin/orders'),
+      api('/api/admin/support'),
+      api('/api/admin/ai/knowledge'),
+      api('/api/admin/ai/directives'),
+      api('/api/admin/billing-config').catch(() => ({ config: null })),
+      api('/api/nasa/status').catch(() => null),
+      api('/api/admin/ai/training-profile').catch(() => ({ profile: null })),
+      api('/api/system/config-status').catch(() => null)
+    ]);
+    LIVE.latencyMs = Math.round(performance.now() - t0);
+    LIVE.health = health;
+    LIVE.summary = summary;
+    LIVE.users = usersR.users || [];
+    LIVE.orders = ordersR.orders || [];
+    LIVE.tickets = supportR.tickets || [];
+    LIVE.knowledge = knR.items || [];
+    LIVE.directives = dirR.directives || '';
+    LIVE.directivesAt = dirR.updatedAt || null;
+    LIVE.billingConfig = bCfgR.config || null;
+    LIVE.nasa = nasaR;
+    LIVE.trainingProfile = profR && profR.profile ? profR.profile : null;
+    LIVE.trainingProfileAt = profR && profR.updatedAt ? profR.updatedAt : null;
+    LIVE.configStatus = cfgStatR;
+    LIVE.lastSync = new Date();
+
+    const ok = !!(health && health.ok);
+    document.getElementById('liveHealthDot').className = 'live-dot' + (ok ? '' : ' err');
+    document.getElementById('liveHealthTxt').textContent = ok ? `Live DB · ${LIVE.latencyMs}ms` : 'API Error';
+
+    const pendOrd = Number(summary?.orders?.pending || 0);
+    const openSup = Number(summary?.support || 0);
+    const bOrd = document.getElementById('bdgOrd');
+    const bSup = document.getElementById('bdgSup');
+    bOrd.textContent = pendOrd; bOrd.classList.toggle('show', pendOrd > 0);
+    bSup.textContent = openSup; bSup.classList.toggle('show', openSup > 0);
+
+    renderAllViews();
+    if (showNotice) toast(`Synced real data (${LIVE.latencyMs}ms)`);
+  } catch (e) {
+    document.getElementById('liveHealthDot').className = 'live-dot err';
+    document.getElementById('liveHealthTxt').textContent = 'Offline';
+    toast(e.message);
+  }
+}
+
+function renderAllViews() {
+  renderOverview();
+  renderPipeline();
+  renderUsersView();
+  renderFinanceView();
+  renderBrainView();
+  renderSystemView();
+}
+function renderActiveView() {
+  if (curView === 'overview') renderOverview();
+  else if (curView === 'pipeline') renderPipeline();
+  else if (curView === 'users') renderUsersView();
+  else if (curView === 'finance') renderFinanceView();
+  else if (curView === 'brain') renderBrainView();
+  else if (curView === 'system') renderSystemView();
+}
+
+// ==================== 1. OVERVIEW RENDERER (100% REAL DATA) ====================
+function setChartDays(days, btn) {
+  chartDays = days;
+  document.querySelectorAll('#chartRangePills .seg-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderOverviewChart();
+}
+
+function renderOverview() {
+  const s = LIVE.summary;
+  const activeUsers = LIVE.users.filter(u => u.status === 'active').length;
+  const suspUsers = LIVE.users.length - activeUsers;
+  document.getElementById('ovUsers').textContent = Number(s.users || 0).toLocaleString();
+  document.getElementById('ovUsersAct').textContent = `${activeUsers} active`;
+  document.getElementById('ovOrders').textContent = Number(s.orders?.total || 0).toLocaleString();
+  document.getElementById('ovOrdersPend').textContent = `${Number(s.orders?.pending || 0)} pending`;
+  document.getElementById('ovOpenSup').textContent = Number(s.support || 0).toLocaleString();
+  document.getElementById('ovCreditsPill').textContent = `${Number(s.credits || 0).toLocaleString()} credits`;
+  document.getElementById('ovSyncTime').textContent = LIVE.lastSync ? `Live PostgreSQL Sync • ${LIVE.lastSync.toLocaleTimeString()}` : 'Live PostgreSQL Data';
+
+  renderOverviewChart();
+
+  // Priority Orders Grid (Video Hot Deals aesthetic with real orders)
+  const topOrders = [...LIVE.orders].sort((a, b) => (a.status === 'pending' ? -1 : 1) - (b.status === 'pending' ? -1 : 1)).slice(0, 6);
+  const cardsBox = document.getElementById('ovOrdersCards');
+  if (!topOrders.length) {
+    cardsBox.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No payment orders in the production database yet.</div>';
+  } else {
+    cardsBox.innerHTML = topOrders.map(o => {
+      const tone = o.status === 'pending' ? 'tone-amber' : (o.status === 'approved' ? 'tone-forest' : 'tone-terra');
+      return `
+        <div class="deal-card ${tone}" onclick="openOrderModal('${esc(o.id)}')">
+          <div class="deal-top"><span>${fmtDate(o.created_at)}</span><span class="deal-chip">${esc(o.status.toUpperCase())}</span></div>
+          <div>
+            <div class="deal-title">TIVO ${esc(o.plan)} Plan</div>
+            <div class="deal-sub">${esc(o.email || o.user_id)}</div>
+          </div>
+          <div class="deal-foot">
+            <div class="deal-amt">${Number(o.amount || 0).toLocaleString()} ${esc(o.currency)}</div>
+            <span class="mono" style="font-size:10.5px;opacity:0.8;">${esc(o.id)}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // Order Status Mix Bar
+  const ordApp = LIVE.orders.filter(o => o.status === 'approved').length;
+  const ordPen = LIVE.orders.filter(o => o.status === 'pending').length;
+  const ordRej = LIVE.orders.filter(o => o.status === 'rejected').length;
+  const ordTot = Math.max(1, LIVE.orders.length);
+  document.getElementById('ovMixTotal').textContent = `${LIVE.orders.length} orders`;
+  document.getElementById('ovOrderMixBar').innerHTML = LIVE.orders.length
+    ? `${ordApp ? `<div class="mix-seg" style="width:${(ordApp/ordTot)*100}%;background:var(--forest);"></div>` : ''}
+       ${ordPen ? `<div class="mix-seg" style="width:${(ordPen/ordTot)*100}%;background:var(--amber);"></div>` : ''}
+       ${ordRej ? `<div class="mix-seg" style="width:${(ordRej/ordTot)*100}%;background:var(--terra);"></div>` : ''}`
+    : `<div class="mix-seg" style="width:100%;background:var(--surface-2);"></div>`;
+  document.getElementById('ovOrderMixLabels').innerHTML = `<span>Approved: <b>${ordApp}</b></span><span>Pending: <b>${ordPen}</b></span><span>Rejected: <b>${ordRej}</b></span>`;
+
+  // User Mix Bar
+  const uTot = Math.max(1, LIVE.users.length);
+  document.getElementById('ovUserMixTotal').textContent = `${LIVE.users.length} users`;
+  document.getElementById('ovUserMixBar').innerHTML = LIVE.users.length
+    ? `${activeUsers ? `<div class="mix-seg" style="width:${(activeUsers/uTot)*100}%;background:var(--ink);"></div>` : ''}
+       ${suspUsers ? `<div class="mix-seg" style="width:${(suspUsers/uTot)*100}%;background:var(--terra);"></div>` : ''}`
+    : `<div class="mix-seg" style="width:100%;background:var(--surface-2);"></div>`;
+  document.getElementById('ovUserMixLabels').innerHTML = `<span>Active Accounts: <b>${activeUsers}</b></span><span>Suspended: <b>${suspUsers}</b></span>`;
+}
+
+function renderOverviewChart() {
+  const box = document.getElementById('ovChartBox');
+  const days = [];
+  for (let i = chartDays - 1; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    days.push({ key, lbl: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), u: 0, o: 0, t: 0 });
+  }
+  const byKey = Object.fromEntries(days.map(x => [x.key, x]));
+  LIVE.users.forEach(x => { const k = String(x.created_at || '').slice(0, 10); if (byKey[k]) byKey[k].u++; });
+  LIVE.orders.forEach(x => { const k = String(x.created_at || '').slice(0, 10); if (byKey[k]) byKey[k].o++; });
+  LIVE.tickets.forEach(x => { const k = String(x.created_at || '').slice(0, 10); if (byKey[k]) byKey[k].t++; });
+
+  const W = 820, H = 200, padL = 32, padR = 16, padT = 16, padB = 28;
+  const maxVal = Math.max(4, ...days.map(d => Math.max(d.u, d.o, d.t)));
+  const xPos = idx => padL + (idx / Math.max(1, days.length - 1)) * (W - padL - padR);
+  const yPos = v => padT + (1 - v / maxVal) * (H - padT - padB);
+
+  const smoothPath = (arr) => {
+    const pts = arr.map((v, i) => [xPos(i), yPos(v)]);
+    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      const cx = ((x0 + x1) / 2).toFixed(1);
+      d += ` C ${cx} ${y0.toFixed(1)}, ${cx} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+    }
+    return d;
+  };
+  const areaPath = (arr) => {
+    const line = smoothPath(arr);
+    return `${line} L ${xPos(arr.length - 1).toFixed(1)} ${(H - padB).toFixed(1)} L ${xPos(0).toFixed(1)} ${(H - padB).toFixed(1)} Z`;
+  };
+
+  const uArr = days.map(d => d.u), oArr = days.map(d => d.o), tArr = days.map(d => d.t);
+  const yTicks = [0, Math.round(maxVal / 2), maxVal];
+  const xStep = Math.max(1, Math.ceil(days.length / 7));
+
+  box.innerHTML = `
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="gAreaU" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="0.16"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gAreaO" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C84B31" stop-opacity="0.22"/><stop offset="100%" stop-color="#C84B31" stop-opacity="0"/></linearGradient>
+      </defs>
+      ${yTicks.map(v => `<line x1="${padL}" y1="${yPos(v)}" x2="${W-padR}" y2="${yPos(v)}" stroke="var(--border)" stroke-dasharray="3 4"/><text x="${padL-6}" y="${yPos(v)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${v}</text>`).join('')}
+      <path d="${areaPath(uArr)}" fill="url(#gAreaU)" style="color:var(--ink)"/>
+      <path d="${areaPath(oArr)}" fill="url(#gAreaO)"/>
+      <path d="${smoothPath(tArr)}" fill="none" stroke="var(--emerald)" stroke-width="2" stroke-dasharray="4 4"/>
+      <path d="${smoothPath(oArr)}" fill="none" stroke="var(--terra)" stroke-width="2.4"/>
+      <path d="${smoothPath(uArr)}" fill="none" stroke="var(--ink)" stroke-width="2.6"/>
+      ${days.map((d, i) => `
+        <circle cx="${xPos(i)}" cy="${yPos(d.u)}" r="3.2" fill="var(--ink)"><title>${d.lbl}: ${d.u} users, ${d.o} orders, ${d.t} tickets</title></circle>
+        ${(i % xStep === 0 || i === days.length - 1) ? `<text x="${xPos(i)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${d.lbl}</text>` : ''}
+      `).join('')}
+    </svg>`;
+}
+
+// ==================== 2. PIPELINE VIEW (REAL SUPPORT KANBAN) ====================
+function renderPipeline() {
+  const cols = [
+    { key: 'open', title: 'Open', tone: 'tone-amber' },
+    { key: 'in_progress', title: 'In Progress', tone: 'tone-forest' },
+    { key: 'resolved', title: 'Resolved', tone: 'tone-white' }
+  ];
+  document.getElementById('supportKanban').innerHTML = cols.map(c => {
+    const list = LIVE.tickets.filter(t => t.status === c.key);
+    return `
+      <div class="kanban-col">
+        <div class="kanban-hd">
+          <div class="kanban-title"><span>${c.title}</span><span class="k-count">${list.length}</span></div>
+        </div>
+        ${list.map(t => `
+          <div class="deal-card ${c.tone}" style="min-height:132px;padding:15px;" onclick="openTicketModal('${esc(t.id)}')">
+            <div class="deal-top"><span class="mono">${esc(t.id)}</span><span>${fmtDate(t.created_at)}</span></div>
+            <div>
+              <div class="deal-title" style="font-size:14.5px;">${esc(t.subject)}</div>
+              <div class="deal-sub">${esc(t.email || t.user_id)}</div>
+            </div>
+            <div style="font-size:12px;opacity:0.85;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(t.message)}</div>
+          </div>`).join('') || `<div class="empty-state" style="padding:20px;">No ${c.title.toLowerCase()} tickets</div>`}
+      </div>`;
+  }).join('');
+}
+
+function openTicketModal(tid) {
+  const t = LIVE.tickets.find(x => x.id === tid); if (!t) return;
+  document.getElementById('ticketModalBody').innerHTML = `
+    <div class="card-hd">
+      <div><h3 class="card-title">${esc(t.subject)}</h3><div class="mono muted" style="font-size:11.5px;">${esc(t.id)} · ${esc(t.email || t.user_id)} · ${fmtDateTime(t.created_at)}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="closeM('ticketModal')">Close</button>
+    </div>
+    <div class="invoice-paper" style="white-space:pre-wrap;font-size:13.5px;">${esc(t.message)}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn ${t.status==='open'?'btn-dark':'btn-ghost'} btn-sm" onclick="setTicketStatus('${esc(t.id)}','open')">Open</button>
+      <button class="btn ${t.status==='in_progress'?'btn-dark':'btn-ghost'} btn-sm" onclick="setTicketStatus('${esc(t.id)}','in_progress')">In Progress</button>
+      <button class="btn ${t.status==='resolved'?'btn-forest':'btn-ghost'} btn-sm" onclick="setTicketStatus('${esc(t.id)}','resolved')">Mark Resolved</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeM('ticketModal');openPushModal('${esc(t.user_id)}')">Push Reply to User</button>
+    </div>`;
+  openM('ticketModal');
+}
+
+async function setTicketStatus(tid, status) {
+  try {
+    await api(`/api/admin/support/${encodeURIComponent(tid)}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+    closeM('ticketModal');
+    toast(`Ticket marked ${status}`);
+    await loadAllRealData(false);
+  } catch (e) { toast(e.message); }
+}
+
+// ==================== 3. USERS VIEW (CUSTOMERS DIRECTORY) ====================
+function setUserFilter(f, btn) {
+  userFilter = f;
+  document.querySelectorAll('#userFilterPills .seg-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderUsersView();
+}
+function setUserMode(m, btn) {
+  userMode = m;
+  document.querySelectorAll('#userModePills .seg-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderUsersView();
+}
+
+function renderUsersView() {
+  const q = (document.getElementById('userSearchIn')?.value || '').trim().toLowerCase();
+  const list = LIVE.users.filter(u => {
+    if (userFilter !== 'all' && u.status !== userFilter) return false;
+    if (!q) return true;
+    return `${u.id} ${u.display_name} ${u.email} ${u.phone}`.toLowerCase().includes(q);
+  });
+  document.getElementById('usersPageSub').textContent = `${list.length} of ${LIVE.users.length} real registered users`;
+  const box = document.getElementById('usersContent');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty-state">No registered users match this filter.</div>';
+    return;
+  }
+  if (userMode === 'grid') {
+    box.innerHTML = `<div class="grid-3">${list.map(u => {
+      const ini = (u.display_name || u.email || 'U').trim().slice(0, 2).toUpperCase();
+      return `
+        <div class="user-card" onclick="openUserModal('${esc(u.id)}')">
+          <div class="row-between" style="margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+              <div class="avatar-circ">${esc(ini)}</div>
+              <div style="min-width:0;">
+                <div style="font-weight:800;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.display_name || 'Unnamed User')}</div>
+                <div class="muted" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.email)}</div>
+              </div>
+            </div>
+            <span class="st-badge st-${esc(u.status)}"><span class="st-dot"></span>${esc(u.status)}</span>
+          </div>
+          <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border);font-size:12px;">
+            <div><div class="muted" style="font-size:10.5px;">Credits</div><strong class="num" style="font-size:15px;">${Number(u.credits || 0).toLocaleString()}</strong></div>
+            <div style="text-align:right;"><div class="muted" style="font-size:10.5px;">Joined</div><span class="mono">${fmtDate(u.created_at)}</span></div>
+          </div>
+          <div class="mono muted" style="font-size:10.5px;margin-top:8px;">${esc(u.id)}${u.phone ? ' · ' + esc(u.phone) : ''}</div>
+        </div>`;
+    }).join('')}</div>`;
+  } else {
+    box.innerHTML = `
+      <div class="card" style="padding:10px;">
+        <div class="table-wrap">
+          <table class="clean-tbl">
+            <thead><tr><th>User</th><th>ID</th><th>Phone</th><th>Credits</th><th>Status</th><th>Joined</th></tr></thead>
+            <tbody>
+              ${list.map(u => `
+                <tr onclick="openUserModal('${esc(u.id)}')">
+                  <td><strong>${esc(u.display_name || 'User')}</strong><div class="muted" style="font-size:11.5px;">${esc(u.email)}</div></td>
+                  <td class="mono">${esc(u.id)}</td>
+                  <td class="mono">${esc(u.phone || '--')}</td>
+                  <td class="mono"><strong>${Number(u.credits || 0).toLocaleString()}</strong></td>
+                  <td><span class="st-badge st-${esc(u.status)}"><span class="st-dot"></span>${esc(u.status)}</span></td>
+                  <td class="mono muted">${fmtDate(u.created_at)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+}
+
+function openUserModal(uid) {
+  const u = LIVE.users.find(x => x.id === uid); if (!u) return;
+  const userOrders = LIVE.orders.filter(o => o.user_id === uid);
+  const ini = (u.display_name || u.email || 'U').trim().slice(0, 2).toUpperCase();
+  document.getElementById('userModalBody').innerHTML = `
+    <div class="card-hd">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="avatar-circ">${esc(ini)}</div>
+        <div>
+          <h3 class="card-title">${esc(u.display_name || 'User')}</h3>
+          <div class="mono muted" style="font-size:11.5px;">${esc(u.id)} · ${esc(u.email)}</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeM('userModal')">Close</button>
+    </div>
+    <div class="invoice-paper">
+      <div class="grid-2" style="gap:10px;">
+        <div><div class="muted" style="font-size:11px;">Account Status</div><div style="margin-top:4px;"><span class="st-badge st-${esc(u.status)}"><span class="st-dot"></span>${esc(u.status)}</span></div></div>
+        <div><div class="muted" style="font-size:11px;">Live Credits Balance</div><div class="num" style="font-size:20px;font-weight:850;">${Number(u.credits || 0).toLocaleString()}</div></div>
+        <div><div class="muted" style="font-size:11px;">Phone</div><div class="mono">${esc(u.phone || 'Not provided')}</div></div>
+        <div><div class="muted" style="font-size:11px;">Registered</div><div class="mono">${fmtDateTime(u.created_at)}</div></div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">Adjust Credits (+/- integer)</label>
+      <div style="display:flex;gap:8px;">
+        <input class="input mono" id="inCredDelta" type="number" placeholder="e.g. 500 or -100" style="max-width:160px;">
+        <input class="input" id="inCredReason" placeholder="Reason (e.g. Bonus / Refund)">
+        <button class="btn btn-dark btn-sm" onclick="submitCreditAdj('${esc(u.id)}')">Apply</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn ${u.status==='active'?'btn-danger':'btn-forest'} btn-sm" onclick="submitUserStatus('${esc(u.id)}','${u.status==='active'?'suspended':'active'}')">${u.status==='active'?'Suspend Account':'Activate Account'}</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeM('userModal');openPushModal('${esc(u.id)}')">Send Direct Push</button>
+    </div>
+    ${userOrders.length ? `<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);"><div class="label">User Payment Orders (${userOrders.length})</div>${userOrders.map(o => `<div class="row-between" style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px;cursor:pointer;" onclick="closeM('userModal');openOrderModal('${esc(o.id)}')"><span class="mono"><b>${esc(o.id)}</b> · ${esc(o.plan)}</span><span><b>${Number(o.amount).toLocaleString()} ${esc(o.currency)}</b> · ${esc(o.status)}</span></div>`).join('')}</div>` : ''}`;
+  openM('userModal');
+}
+
+async function submitUserStatus(uid, status) {
+  try {
+    await api(`/api/admin/users/${encodeURIComponent(uid)}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+    closeM('userModal');
+    toast(`Account ${status}`);
+    await loadAllRealData(false);
+  } catch (e) { toast(e.message); }
+}
+
+async function submitCreditAdj(uid) {
+  const delta = Number(document.getElementById('inCredDelta').value);
+  const reason = document.getElementById('inCredReason').value.trim() || 'Admin adjustment';
+  if (!Number.isInteger(delta) || delta === 0) return toast('Enter a valid non-zero integer');
+  try {
+    await api(`/api/admin/users/${encodeURIComponent(uid)}/credits`, { method: 'POST', body: JSON.stringify({ delta, reason }) });
+    closeM('userModal');
+    toast(`Credits adjusted (${delta > 0 ? '+' : ''}${delta})`);
+    await loadAllRealData(false);
+  } catch (e) { toast(e.message); }
+}
+
+function exportUsersCSV() {
+  if (!LIVE.users.length) return toast('No users to export');
+  const rows = [['ID', 'Name', 'Email', 'Phone', 'Status', 'Credits', 'Created']];
+  LIVE.users.forEach(u => rows.push([u.id, u.display_name, u.email, u.phone, u.status, u.credits, u.created_at]));
+  const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `TIVO_USERS_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  toast('Exported CSV');
+}
+
+// ==================== 4. FINANCE VIEW (VIDEO INVOICES & REVIEW MODAL) ====================
+function setOrderFilter(f, btn) {
+  orderFilter = f;
+  document.querySelectorAll('#ordFilterPills .seg-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderFinanceView();
+}
+
+function renderFinanceView() {
+  const revMmk = LIVE.orders.filter(o => o.status === 'approved' && o.currency === 'MMK').reduce((s, o) => s + Number(o.amount || 0), 0);
+  const revUsd = LIVE.orders.filter(o => o.status === 'approved' && o.currency === 'USD').reduce((s, o) => s + Number(o.amount || 0), 0);
+  const pend = LIVE.orders.filter(o => o.status === 'pending').length;
+  document.getElementById('finRevMmk').textContent = `${revMmk.toLocaleString()} MMK`;
+  document.getElementById('finRevUsd').textContent = `$${revUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  document.getElementById('finPendCnt').textContent = pend;
+
+  const q = (document.getElementById('orderSearchIn')?.value || '').trim().toLowerCase();
+  const list = LIVE.orders.filter(o => {
+    if (orderFilter !== 'all' && o.status !== orderFilter) return false;
+    if (!q) return true;
+    return `${o.id} ${o.email} ${o.plan} ${o.currency}`.toLowerCase().includes(q);
+  });
+
+  const wrap = document.getElementById('ordersTableWrap');
+  if (!list.length) {
+    wrap.innerHTML = '<div class="empty-state">No payment orders found.</div>';
+    return;
+  }
+  wrap.innerHTML = `
+    <table class="clean-tbl">
+      <thead><tr><th>Order ID</th><th>Customer</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        ${list.map(o => `
+          <tr onclick="openOrderModal('${esc(o.id)}')">
+            <td class="mono"><strong>${esc(o.id)}</strong></td>
+            <td>${esc(o.email || o.user_id)}</td>
+            <td><strong>TIVO ${esc(o.plan)}</strong></td>
+            <td class="mono"><strong>${Number(o.amount || 0).toLocaleString()} ${esc(o.currency)}</strong></td>
+            <td><span class="st-badge st-${esc(o.status)}"><span class="st-dot"></span>${esc(o.status)}</span></td>
+            <td class="mono muted">${fmtDate(o.created_at)}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+function openOrderModal(oid) {
+  const o = LIVE.orders.find(x => x.id === oid); if (!o) return;
+  const defCredits = o.plan === 'PLUS' ? 1000 : 300;
+  document.getElementById('orderModalBody').innerHTML = `
+    <div class="card-hd">
+      <div>
+        <h3 class="card-title">Order ${esc(o.id)}</h3>
+        <div style="margin-top:4px;"><span class="st-badge st-${esc(o.status)}"><span class="st-dot"></span>${esc(o.status)}</span> <span class="mono muted" style="font-size:12px;margin-left:6px;">${Number(o.amount).toLocaleString()} ${esc(o.currency)}</span></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeM('orderModal')">Close</button>
+    </div>
+    <div class="invoice-paper">
+      <div class="row-between" style="margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:9px;">${brandMarkSVG(30)}<strong>TIVO ONE</strong></div>
+        <div class="mono" style="text-align:right;font-size:12px;"><b>INVOICE</b><br>${esc(o.id)}</div>
+      </div>
+      <div class="grid-2" style="font-size:12.5px;margin-bottom:14px;">
+        <div><div class="muted" style="font-size:10.5px;">BILL TO</div><strong>${esc(o.email || o.user_id)}</strong><div class="mono muted" style="font-size:11px;">${esc(o.user_id)}</div></div>
+        <div><div class="muted" style="font-size:10.5px;">SUBMITTED</div><div class="mono">${fmtDateTime(o.created_at)}</div>${o.reviewed_at ? `<div class="muted" style="font-size:10.5px;margin-top:4px;">REVIEWED: ${fmtDateTime(o.reviewed_at)}</div>` : ''}</div>
+      </div>
+      <div class="row-between" style="padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+        <div><strong>TIVO ${esc(o.plan)} Membership</strong><div class="muted" style="font-size:11.5px;">Verified subscription payment order</div></div>
+        <div class="mono" style="font-size:16px;font-weight:850;">${Number(o.amount).toLocaleString()} ${esc(o.currency)}</div>
+      </div>
+      ${o.proof_url ? `<div style="margin-top:10px;"><a class="btn btn-ghost btn-sm" style="text-decoration:none;" href="${esc(o.proof_url)}" target="_blank" rel="noopener">Inspect Payment Proof</a></div>` : ''}
+      ${o.status === 'approved' ? `<div class="paid-stamp">PAID &amp; APPROVED</div>` : (o.status === 'rejected' ? `<div class="paid-stamp rej">REJECTED</div>` : '')}
+    </div>
+    ${o.status === 'pending' ? `
+      <div class="field">
+        <label class="label">Credits to Grant on Approval</label>
+        <input class="input mono" id="inOrdCredits" type="number" value="${defCredits}">
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-dark" style="flex:1;" onclick="reviewOrder('${esc(o.id)}','approve')">${ic('check',15)} Mark Paid &amp; Approve</button>
+        <button class="btn btn-danger" onclick="reviewOrder('${esc(o.id)}','reject')">${ic('x',15)} Reject</button>
+      </div>` : ''}`;
+  openM('orderModal');
+}
+
+async function reviewOrder(oid, decision) {
+  const credits = decision === 'approve' ? Number(document.getElementById('inOrdCredits')?.value || 0) : 0;
+  if (decision === 'approve' && (!Number.isInteger(credits) || credits < 0)) return toast('Enter valid integer credits');
+  try {
+    await api(`/api/admin/orders/${encodeURIComponent(oid)}/review`, { method: 'POST', body: JSON.stringify({ decision, credits }) });
+    closeM('orderModal');
+    toast(decision === 'approve' ? 'Order approved & credits granted' : 'Order rejected');
+    await loadAllRealData(false);
+  } catch (e) { toast(e.message); }
+}
+
+function openBillingCfgModal() {
+  const c = LIVE.billingConfig || {};
+  document.getElementById('bcKbzName').value = c.kbzpay?.accountName || '';
+  document.getElementById('bcKbzNum').value = c.kbzpay?.accountNumber || '';
+  document.getElementById('bcWaveName').value = c.wavepay?.accountName || '';
+  document.getElementById('bcWaveNum').value = c.wavepay?.accountNumber || '';
+  document.getElementById('bcVisaMerch').value = c.visa?.merchantName || '';
+  document.getElementById('bcVisaAcct').value = c.visa?.receiverAccount || '';
+  document.getElementById('bcGoMmk').value = c.prices?.goMmk || 9500;
+  document.getElementById('bcGoUsd').value = c.prices?.goUsd || 3.99;
+  document.getElementById('bcPlusMmk').value = c.prices?.plusMmk || 22000;
+  document.getElementById('bcPlusUsd').value = c.prices?.plusUsd || 8.99;
+  openM('billingCfgModal');
+}
+
+async function saveServerBillingConfig() {
+  const config = {
+    kbzpay: { accountName: document.getElementById('bcKbzName').value.trim(), accountNumber: document.getElementById('bcKbzNum').value.trim() },
+    wavepay: { accountName: document.getElementById('bcWaveName').value.trim(), accountNumber: document.getElementById('bcWaveNum').value.trim() },
+    visa: { merchantName: document.getElementById('bcVisaMerch').value.trim(), receiverAccount: document.getElementById('bcVisaAcct').value.trim() },
+    prices: {
+      goMmk: Number(document.getElementById('bcGoMmk').value) || 9500,
+      goUsd: Number(document.getElementById('bcGoUsd').value) || 3.99,
+      plusMmk: Number(document.getElementById('bcPlusMmk').value) || 22000,
+      plusUsd: Number(document.getElementById('bcPlusUsd').value) || 8.99
+    }
+  };
+  try {
+    await api('/api/admin/billing-config', { method: 'PUT', body: JSON.stringify({ config }) });
+    LIVE.billingConfig = config;
+    closeM('billingCfgModal');
+    toast('Saved payment accounts to PostgreSQL');
+  } catch (e) { toast(e.message); }
+}
+
+// ==================== 5. AI BRAIN VIEW ====================
+function renderBrainView() {
+  const dirEl = document.getElementById('inDirectives');
+  if (dirEl && document.activeElement !== dirEl) dirEl.value = LIVE.directives || '';
+  document.getElementById('dirUpdatedAt').textContent = LIVE.directivesAt ? `Updated ${fmtDateTime(LIVE.directivesAt)}` : 'Not set yet';
+  document.getElementById('knCountLbl').textContent = `${LIVE.knowledge.length} rules`;
+  const wrap = document.getElementById('knListWrap');
+  if (!LIVE.knowledge.length) {
+    wrap.innerHTML = '<div class="empty-state">No knowledge rules added yet.</div>';
+    return;
+  }
+  wrap.innerHTML = LIVE.knowledge.map(k => `
+    <div style="padding:12px 14px;border-radius:15px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:9px;">
+      <div class="row-between" style="margin-bottom:6px;">
+        <strong>${esc(k.topic)}</strong>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="switch ${k.active ? 'on' : ''}" onclick="toggleKnowledge('${esc(k.id)}',${!k.active})"></div>
+          <button class="ico-circle" style="width:30px;height:30px;" onclick="deleteKnowledge('${esc(k.id)}')">${ic('trash',13)}</button>
+        </div>
+      </div>
+      <div class="muted" style="font-size:12.5px;white-space:pre-wrap;">${esc(k.rule)}</div>
+    </div>`).join('');
+}
+
+async function saveDirectives() {
+  const directives = document.getElementById('inDirectives').value.trim();
+  try {
+    await api('/api/admin/ai/directives', { method: 'PUT', body: JSON.stringify({ directives }) });
+    toast('Master directives synced to live AI');
+    await loadAllRealData(false);
+  } catch (e) { toast(e.message); }
+}
+async function addKnowledgeRule() {
+  const topic = document.getElementById('inKnTopic').value.trim();
+  const rule = document.getElementById('inKnRule').value.trim();
+  if (!topic || !rule) return toast('Topic and rule required');
+  try {
+    await api('/api/admin/ai/knowledge', { method: 'POST', body: JSON.stringify({ topic, rule }) });
+    document.getElementById('inKnTopic').value = '';
+    document.getElementById('inKnRule').value = '';
+    toast('Knowledge rule saved');
+    await loadAllRealData(false);
+  } catch (e) { toast(e.message); }
+}
+async function toggleKnowledge(id, active) {
+  try {
+    await api(`/api/admin/ai/knowledge/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ active }) });
+    await loadAllRealData(false);
+  } catch (e) { toast(e.message); }
+}
+async function deleteKnowledge(id) {
+  try {
+    await api(`/api/admin/ai/knowledge/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    toast('Rule removed');
+    await loadAllRealData(false);
+  } catch (e) { toast(e.message); }
+}
+async function runLiveAiTest() {
+  const prompt = document.getElementById('inAiTest').value.trim();
+  const out = document.getElementById('aiTestOut');
+  if (!prompt) return toast('Enter a test prompt');
+  out.style.display = 'block';
+  out.textContent = 'Querying live production AI engine...';
+  try {
+    const r = await api('/api/admin/ai/test', { method: 'POST', body: JSON.stringify({ prompt }) });
+    out.textContent = `[Model: ${r.model || 'configured'}]\n\n${r.output || '(Empty response)'}`;
+  } catch (e) { out.textContent = 'Error: ' + e.message; }
+}
+
+// ==================== PUSH NOTIFICATION MODAL ====================
+function openPushModal(uid = '') {
+  document.getElementById('pushTargetIn').value = uid || 'ALL';
+  openM('pushModal');
+}
+async function submitRealPush() {
+  const rawTarget = document.getElementById('pushTargetIn').value.trim();
+  const title = document.getElementById('pushTitleIn').value.trim();
+  const body = document.getElementById('pushBodyIn').value.trim();
+  if (!title || !body) return toast('Title and message required');
+  try {
+    const r = await api('/api/admin/push', {
+      method: 'POST',
+      body: JSON.stringify({ title, body, userId: (!rawTarget || rawTarget.toUpperCase() === 'ALL') ? null : rawTarget })
+    });
+    closeM('pushModal');
+    document.getElementById('pushTitleIn').value = '';
+    document.getElementById('pushBodyIn').value = '';
+    toast(`FCM Push delivered: ${r.sent || 0} sent, ${r.failed || 0} failed`);
+  } catch (e) { toast(e.message); }
+}
+
+// ==================== 6. SYSTEM VIEW (REAL SERVER HEALTH) ====================
+function renderSystemView() {
+  const h = LIVE.health || {};
+  const n = LIVE.nasa || {};
+  document.getElementById('sysHealthCards').innerHTML = `
+    <div class="deal-card ${h.ok ? 'tone-forest' : 'tone-terra'}">
+      <div class="deal-top"><span>BACKEND API</span><span class="deal-chip">${h.ok ? 'ONLINE' : 'ERROR'}</span></div>
+      <div class="deal-title">${esc(h.service || 'TIVO ONE API')}</div>
+      <div class="deal-foot"><div class="deal-amt">${LIVE.latencyMs != null ? LIVE.latencyMs + ' ms' : '--'}</div><span class="mono">${esc(h.version || '--')}</span></div>
+    </div>
+    <div class="deal-card tone-dark">
+      <div class="deal-top"><span>DATABASE</span><span class="deal-chip">${esc((h.database || 'UNKNOWN').toUpperCase())}</span></div>
+      <div class="deal-title">PostgreSQL Live</div>
+      <div class="deal-foot"><div class="deal-amt">${LIVE.users.length} Users</div><span class="mono">${LIVE.orders.length} Orders</span></div>
+    </div>
+    <div class="deal-card tone-white">
+      <div class="deal-top"><span>NASA OPEN API PROXY</span><span class="deal-chip" style="background:var(--accent-bg);color:var(--accent);">${n.ok ? 'READY' : 'CHECK'}</span></div>
+      <div class="deal-title">${n.configured ? 'Dedicated Server Key' : 'Server Key Not Configured'}</div>
+      <div class="deal-foot"><div class="deal-amt">${(n.allowedHosts || []).length} Hosts</div><span class="mono">CORS Proxy</span></div>
+    </div>`;
+
+  document.getElementById('sysDetailRows').innerHTML = [
+    ['Production API Origin', API_BASE],
+    ['Server Timestamp (UTC)', h.time || '--'],
+    ['Database Engine', h.database === 'connected' ? 'PostgreSQL Connected' : 'Disconnected'],
+    ['Admin Session', adminToken ? 'Active JWT Token (8h)' : 'Not authenticated'],
+    ['Total Knowledge Rules', `${LIVE.knowledge.length} active/stored rules`],
+    ['Total Support Tickets', `${LIVE.tickets.length} records`]
+  ].map(([k, v]) => `<div class="row-between" style="padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;"><span class="muted">${esc(k)}</span><strong class="mono">${esc(v)}</strong></div>`).join('');
+}
+
+async function checkSystemHealth() {
+  await loadAllRealData(true);
+}
+
+// ==================== BOOT ====================
+(function boot() {
+  if (localStorage.getItem('VC_THEME') === 'dark') document.body.classList.add('dark');
+  document.getElementById('gateLogo').innerHTML = brandMarkSVG(42);
+  document.getElementById('topLogo').innerHTML = brandMarkSVG(34);
+  document.getElementById('btnRefreshAll').innerHTML = ic('refresh', 16);
+  document.getElementById('btnThemeToggle').innerHTML = ic(document.body.classList.contains('dark') ? 'sun' : 'moon', 16);
+  document.getElementById('btnLogoutTop').innerHTML = ic('logout', 16);
+  document.getElementById('icKpiUsers').innerHTML = ic('users', 18);
+  document.getElementById('icKpiOrd').innerHTML = ic('finance', 18);
+  document.getElementById('icKpiSup').innerHTML = ic('bell', 18);
+  document.getElementById('icFinMmk').innerHTML = ic('finance', 18);
+  document.getElementById('icFinUsd').innerHTML = ic('dollar', 18);
+  document.getElementById('icFinPend').innerHTML = ic('clock', 18);
+
+  const dockItems = [
+    ['overview', 'Overview'],
+    ['pipeline', 'Support Pipeline'],
+    ['users', 'Users'],
+    ['finance', 'Finance & Orders'],
+    ['brain', 'AI Brain'],
+    ['system', 'System Health']
+  ];
+  document.getElementById('leftDock').innerHTML = dockItems.map(([id, lbl], i) =>
+    `<button class="dock-btn ${i===0?'active':''}" data-v="${id}" onclick="switchView('${id}')" title="${lbl}">${ic(id, 17)}</button>`
+  ).join('');
+
+  if (adminToken) {
+    document.getElementById('loginGate').classList.add('hidden');
+    loadAllRealData(false);
+  }
+})();
+
+// ==================== v15.0 PRO AI TRAINING STUDIO & CONNECTION MATRIX ====================
+const _baseRenderBrain15 = renderBrainView;
+renderBrainView = function() {
+  _baseRenderBrain15();
+  const p = LIVE.trainingProfile || {
+    personaName: 'TIVO ONE', reasoningDepth: 'expert', temperature: 0.28,
+    strictDirectness: true, allowEmojis: false,
+    languagePolicy: 'Always respond naturally in the exact language the user writes in (30 languages).',
+    formattingPolicy: 'Lead directly with the exact answer. Zero filler, zero disclaimers.',
+    multimodalPolicy: 'Analyze images, videos, audio, and files accurately without fabricating details.',
+    fewShotExamples: []
+  };
+  const setV = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+  setV('tpName', p.personaName || 'TIVO ONE');
+  setV('tpDepth', p.reasoningDepth || 'expert');
+  setV('tpTemp', p.temperature ?? 0.28);
+  const tv = document.getElementById('tpTempVal'); if (tv) tv.textContent = Number(p.temperature ?? 0.28).toFixed(2);
+  setV('tpLangPol', p.languagePolicy || '');
+  setV('tpFmtPol', p.formattingPolicy || '');
+  setV('tpMultiPol', p.multimodalPolicy || '');
+  const swD = document.getElementById('tpSwDirect'); if (swD) swD.classList.toggle('on', p.strictDirectness !== false);
+  const swE = document.getElementById('tpSwNoEmoji'); if (swE) swE.classList.toggle('on', !p.allowEmojis);
+  const pu = document.getElementById('profUpdatedAt');
+  if (pu) pu.textContent = LIVE.trainingProfileAt ? `Synced to PostgreSQL · ${fmtDateTime(LIVE.trainingProfileAt)}` : 'Ready to configure & sync';
+
+  const pairs = Array.isArray(p.fewShotExamples) ? p.fewShotExamples : [];
+  const fsCnt = document.getElementById('fsCountLbl'); if (fsCnt) fsCnt.textContent = `${pairs.length} pairs`;
+  const fsWrap = document.getElementById('fsListWrap');
+  if (fsWrap) {
+    fsWrap.innerHTML = pairs.map((ex, i) => `
+      <div style="padding:11px 13px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;">
+        <div class="row-between" style="margin-bottom:5px;">
+          <strong style="font-size:12px;">User: ${esc(ex.user)}</strong>
+          <button class="ico-circle" style="width:28px;height:28px;" onclick="removeFewShotPair(${i})">${ic('trash',12)}</button>
+        </div>
+        <div class="muted" style="font-size:12px;white-space:pre-wrap;">Ideal AI: ${esc(ex.assistant)}</div>
+      </div>`).join('') || '<div class="empty-state" style="padding:18px;">No few-shot examples yet. Add ideal Q&amp;A pairs to calibrate AI style.</div>';
+  }
+};
+
+function collectTrainingProfile() {
+  const cur = LIVE.trainingProfile || { fewShotExamples: [] };
+  return {
+    personaName: (document.getElementById('tpName')?.value || 'TIVO ONE').trim(),
+    reasoningDepth: document.getElementById('tpDepth')?.value || 'expert',
+    temperature: Number(document.getElementById('tpTemp')?.value || 0.28),
+    strictDirectness: document.getElementById('tpSwDirect')?.classList.contains('on') !== false,
+    allowEmojis: !(document.getElementById('tpSwNoEmoji')?.classList.contains('on') !== false),
+    languagePolicy: (document.getElementById('tpLangPol')?.value || '').trim(),
+    formattingPolicy: (document.getElementById('tpFmtPol')?.value || '').trim(),
+    multimodalPolicy: (document.getElementById('tpMultiPol')?.value || '').trim(),
+    fewShotExamples: Array.isArray(cur.fewShotExamples) ? cur.fewShotExamples : []
+  };
+}
+
+async function saveTrainingProfile() {
+  try {
+    const profile = collectTrainingProfile();
+    const r = await api('/api/admin/ai/training-profile', { method: 'PUT', body: JSON.stringify({ profile }) });
+    LIVE.trainingProfile = r.profile;
+    LIVE.trainingProfileAt = r.updatedAt;
+    toast('AI alignment profile synced to live server');
+    renderBrainView();
+  } catch (e) { toast(e.message); }
+}
+
+async function addFewShotPair() {
+  const u = (document.getElementById('inFsUser')?.value || '').trim();
+  const a = (document.getElementById('inFsAsst')?.value || '').trim();
+  if (!u || !a) return toast('Enter both user input and ideal AI response');
+  const profile = collectTrainingProfile();
+  profile.fewShotExamples = [...(profile.fewShotExamples || []), { user: u, assistant: a }];
+  try {
+    const r = await api('/api/admin/ai/training-profile', { method: 'PUT', body: JSON.stringify({ profile }) });
+    LIVE.trainingProfile = r.profile;
+    document.getElementById('inFsUser').value = '';
+    document.getElementById('inFsAsst').value = '';
+    toast('Training example saved');
+    renderBrainView();
+  } catch (e) { toast(e.message); }
+}
+
+async function removeFewShotPair(idx) {
+  const profile = collectTrainingProfile();
+  profile.fewShotExamples = (profile.fewShotExamples || []).filter((_, i) => i !== idx);
+  try {
+    const r = await api('/api/admin/ai/training-profile', { method: 'PUT', body: JSON.stringify({ profile }) });
+    LIVE.trainingProfile = r.profile;
+    toast('Example removed');
+    renderBrainView();
+  } catch (e) { toast(e.message); }
+}
+
+async function installProAiBlueprint() {
+  try {
+    const r = await api('/api/admin/ai/install-pro-blueprint', { method: 'POST' });
+    toast(`Pro AI Blueprint installed (+${r.insertedRules || 0} rules synced)`);
+    await loadAllRealData(false);
+  } catch (e) { toast(e.message); }
+}
+
+function exportAiTrainingJson() {
+  const pack = {
+    exportedAt: new Date().toISOString(),
+    directives: LIVE.directives,
+    profile: LIVE.trainingProfile,
+    knowledge: LIVE.knowledge
+  };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' }));
+  a.download = `TIVO_AI_TRAINING_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast('Exported AI Training Pack');
+}
+
+const _baseRunTest15 = runLiveAiTest;
+runLiveAiTest = async function() {
+  const t0 = performance.now();
+  const meta = document.getElementById('aiTestMeta');
+  if (meta) meta.textContent = 'Running...';
+  await _baseRunTest15();
+  if (meta) meta.textContent = `${Math.round(performance.now() - t0)} ms`;
+};
+
+const _baseRenderSys15 = renderSystemView;
+renderSystemView = function() {
+  _baseRenderSys15();
+  const box = document.getElementById('sysConnMatrix');
+  if (!box) return;
+  const c = LIVE.configStatus || {};
+  const checks = [
+    ['PostgreSQL DB', !!c.databaseConfigured, 'DATABASE_URL'],
+    ['Firebase Admin Auth', !!c.firebaseConfigured, 'FIREBASE_SERVICE_ACCOUNT_JSON'],
+    ['Primary AI Chat', !!c.aiChatReady, 'AI_API_KEY + AI_MODEL'],
+    ['AI Vision / Video', !!c.aiVisionReady, 'AI_VISION_MODEL / AI_MODEL'],
+    ['AI Audio Whisper', !!c.aiAudioReady, 'AI_AUDIO_API_KEY / AI_API_KEY'],
+    ['AI Image Gen', !!c.aiImageReady, 'AI_IMAGE_API_KEY / AI_API_KEY'],
+    ['NASA Server Key', !!c.nasaDedicatedKeyConfigured, 'NASA_API_KEY (auto fallback active)'],
+    ['Email OTP Delivery', !!c.otpEmailReady, 'RESEND_API_KEY + OTP_SECRET'],
+    ['Admin Secure JWT', !!c.adminAuthReady, 'ADMIN_USERNAME + HASH + JWT']
+  ];
+  box.innerHTML = checks.map(([lbl, ok, envHint]) => `
+    <div style="padding:12px 14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);">
+      <div class="row-between" style="margin-bottom:4px;">
+        <strong style="font-size:13px;">${esc(lbl)}</strong>
+        <span class="st-badge ${ok ? 'st-active' : 'st-pending'}"><span class="st-dot"></span>${ok ? 'Connected' : 'Check Env'}</span>
+      </div>
+      <div class="mono muted" style="font-size:10.5px;">${esc(envHint)}</div>
+    </div>`).join('');
+};
+
+function copyRenderChecklist() {
+  const txt = [
+    'DATABASE_URL', 'DATABASE_SSL=true', 'CORS_ORIGINS=https://tivo-one.web.app,https://tivo-one.firebaseapp.com',
+    'FIREBASE_SERVICE_ACCOUNT_JSON', 'ADMIN_USERNAME', 'ADMIN_PASSWORD_HASH', 'ADMIN_JWT_SECRET',
+    'OTP_SECRET', 'RESEND_API_KEY', 'OTP_FROM_EMAIL',
+    'AI_PROVIDER=openai', 'AI_BASE_URL=https://api.openai.com/v1', 'AI_API_KEY', 'AI_MODEL=gpt-4o-mini',
+    'AI_VISION_MODEL=gpt-4o-mini', 'AI_IMAGE_MODEL=gpt-image-1', 'AI_AUDIO_MODEL=whisper-1', 'NASA_API_KEY'
+  ].join('\n');
+  navigator.clipboard?.writeText(txt).then(() => toast('Copied Render env checklist')).catch(() => toast('Checklist ready'));
+}
+
+</script>
+</body>
+</html>
