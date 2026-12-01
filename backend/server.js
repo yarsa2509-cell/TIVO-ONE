@@ -838,10 +838,19 @@ app.get("/api/nasa/proxy", asyncRoute(async (req, res) => {
     parsed.searchParams.delete("api_key");
   }
 
-  const upstream = await fetch(parsed.toString(), {
-    headers: { "User-Agent": "TIVO-ONE-NASA-Observatory/14.0", "Accept": "application/json, text/plain, */*" },
-    signal: AbortSignal.timeout(20000)
-  });
+  let upstream;
+  try {
+    upstream = await fetch(parsed.toString(), {
+      headers: { "User-Agent": "TIVO-ONE-NASA-Observatory/14.0", "Accept": "application/json, text/plain, */*" },
+      signal: AbortSignal.timeout(20000)
+    });
+  } catch (err) {
+    console.error("[NASA_PROXY_FETCH_ERROR]", err);
+    return res.status(502).json({
+      error: "NASA upstream connection failed",
+      detail: String(err.message || err).slice(0, 300)
+    });
+  }
   const contentType = upstream.headers.get("content-type") || "application/json; charset=utf-8";
   const body = await upstream.text();
   res.status(upstream.status).setHeader("Content-Type", contentType);
