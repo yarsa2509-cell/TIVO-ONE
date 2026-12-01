@@ -795,7 +795,8 @@ const NASA_ALLOWED_HOSTS = new Set([
   "api.wheretheiss.at",
   "osdr.nasa.gov",
   "power.larc.nasa.gov",
-  "api.open-notify.org"
+  "api.open-notify.org",
+  "science.nasa.gov"
 ]);
 
 app.get("/api/nasa/status", (_req, res) => {
