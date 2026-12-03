@@ -13,11 +13,28 @@ dotenv.config();
 const { Pool } = pg;
 const app = express();
 app.disable("x-powered-by");
-app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.set("trust proxy", 1);
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" },
+  referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+  hsts: { maxAge: 31536000, includeSubDomains: true }
+}));
 const allowedOrigins = (process.env.CORS_ORIGINS || "https://tivo-one.web.app,https://tivo-one.firebaseapp.com").split(",").map(x => x.trim()).filter(Boolean);
-app.use(cors({ origin(origin, cb) { if (!origin || allowedOrigins.includes(origin)) return cb(null, true); return cb(new Error("Origin is not allowed by CORS.")); }, credentials: true }));
+const FIREBASE_PREVIEW_RE = /^https:\/\/[a-z0-9-]+--[a-z0-9-]+\.web\.app$/i;
+const FIREBASE_HOST_RE = /^https:\/\/[a-z0-9-]+\.(web\.app|firebaseapp\.com)$/i;
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin) return cb(null, true);
+    if (allowedOrigins.includes(origin) || FIREBASE_PREVIEW_RE.test(origin) || FIREBASE_HOST_RE.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+      return cb(null, true);
+    }
+    return cb(new Error("Origin is not allowed by CORS."));
+  },
+  credentials: true
+}));
 app.use(express.json({ limit: "25mb" }));
-app.use(rateLimit({ windowMs: 60_000, limit: 240, standardHeaders: true, legacyHeaders: false }));
+app.use(rateLimit({ windowMs: 60_000, limit: 260, standardHeaders: true, legacyHeaders: false }));
+const adminAuthLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 15, standardHeaders: true, legacyHeaders: false, message: { error: "Too many admin login attempts. Wait 15 minutes." } });
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined });
 const q = (sql, args = []) => pool.query(sql, args);
@@ -108,6 +125,42 @@ async function initDb() {
     attempts INTEGER NOT NULL DEFAULT 0, last_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     verified_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
+  await q(`ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS country_code TEXT DEFAULT 'MM'`);
+  await q(`ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS card_last4 TEXT DEFAULT ''`);
+  await q(`ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS card_holder TEXT DEFAULT ''`);
+  await q(`ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS proof_data TEXT DEFAULT ''`);
+  await q(`CREATE TABLE IF NOT EXISTS user_ai_memories (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title TEXT NOT NULL DEFAULT '',
+    content TEXT NOT NULL,
+    media_thumb TEXT DEFAULT '',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
+  await q(`CREATE INDEX IF NOT EXISTS user_ai_memories_uid_idx ON user_ai_memories(user_id, created_at DESC)`);
+  await q(`CREATE TABLE IF NOT EXISTS user_ai_sessions (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    sessions JSONB NOT NULL DEFAULT '[]'::jsonb,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
+  await q(`CREATE TABLE IF NOT EXISTS security_audit_logs (
+    id TEXT PRIMARY KEY,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    detail TEXT DEFAULT '',
+    ip TEXT DEFAULT '',
+    level TEXT DEFAULT 'info',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
+  await q(`CREATE INDEX IF NOT EXISTS sec_audit_created_idx ON security_audit_logs(created_at DESC)`);
+}
+
+function logSecurityEvent(actor, action, detail = "", req = null, level = "info") {
+  const ip = req ? String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim().slice(0, 64) : "";
+  const id = "SEC-" + crypto.randomBytes(6).toString("hex").toUpperCase();
+  q("INSERT INTO security_audit_logs(id,actor,action,detail,ip,level) VALUES($1,$2,$3,$4,$5,$6)",
+    [id, String(actor || "system").slice(0, 80), String(action || "").slice(0, 80), String(detail || "").slice(0, 300), ip, level]
+  ).catch(() => {});
 }
 
 function initFirebase() {
@@ -260,7 +313,7 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "14.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "19.0 PRO", database: "connected", time: now() });
 }));
 
 app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
@@ -484,19 +537,24 @@ app.post("/api/support/tickets", requireFirebase, asyncRoute(async (req, res) =>
 
 app.post("/api/billing/orders", requireFirebase, asyncRoute(async (req, res) => {
   const u = await ensureUser(req.identity);
-  const { plan, amount, currency, proofUrl, months = 1, method = "", txRef = "" } = req.body || {};
+  const { plan, amount, currency, proofUrl, proofData = "", months = 1, method = "", txRef = "", countryCode = "MM", cardLast4 = "", cardHolder = "" } = req.body || {};
   if (!["GO", "PLUS"].includes(plan) || !Number.isFinite(Number(amount)) || Number(amount) <= 0 || !["MMK", "USD", "THB"].includes(currency))
     return res.status(400).json({ error: "Invalid plan, amount or currency." });
   const mCount = Math.max(1, Math.min(12, parseInt(months, 10) || 1));
+  const cleanCountry = /^[A-Z]{2}$/i.test(String(countryCode || "")) ? String(countryCode).toUpperCase() : "MM";
+  const cleanLast4 = String(cardLast4 || "").replace(/\D/g, "").slice(-4);
+  const cleanHolder = String(cardHolder || "").trim().slice(0, 80);
+  const cleanProofData = (typeof proofData === "string" && proofData.startsWith("data:image/")) ? proofData.slice(0, 3_500_000) : "";
   const id = "ORD-" + crypto.randomBytes(7).toString("hex").toUpperCase();
   const r = await q(
-    `INSERT INTO payment_orders(id,user_id,plan,amount,currency,proof_url,months,method,tx_ref)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,plan,months,amount,currency,status,created_at`,
-    [id, u.id, plan, Number(amount), currency, proofUrl || null, mCount, String(method || "").slice(0, 40), String(txRef || "").slice(0, 120)]
+    `INSERT INTO payment_orders(id,user_id,plan,amount,currency,proof_url,proof_data,months,method,tx_ref,country_code,card_last4,card_holder)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id,plan,months,amount,currency,method,tx_ref,country_code,card_last4,status,created_at`,
+    [id, u.id, plan, Number(amount), currency, proofUrl || null, cleanProofData, mCount, String(method || "").slice(0, 40), String(txRef || "").slice(0, 120), cleanCountry, cleanLast4, cleanHolder]
   );
+  logSecurityEvent(u.id, "BILLING_ORDER", `${id} ${plan} ${mCount}m ${amount} ${currency} via ${method} (${cleanCountry})`, req, "info");
   res.status(201).json({
     id, status: "pending", order: r.rows[0],
-    message: "Order submitted. Live timer recorded; full access activates upon verification."
+    message: "Order submitted for official verification. Live timer started."
   });
 }));
 
@@ -515,9 +573,94 @@ app.get("/api/billing/my-status", requireFirebase, asyncRoute(async (req, res) =
 }));
 
 // ==================== MULTIMODAL AI (TEXT + VISION + VIDEO FRAMES + AUDIO + FILES + IMAGE/AUDIO GEN) ====================
+
+// ==================== STRICT PER-USER ISOLATED AI MEMORY & CLOUD CHAT HISTORY ====================
+app.get("/api/ai/memories", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const r = await q("SELECT id,title,content,media_thumb,created_at FROM user_ai_memories WHERE user_id=$1 ORDER BY created_at DESC LIMIT 60", [u.id]);
+  res.json({ memories: r.rows });
+}));
+
+app.post("/api/ai/memories", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const title = String(req.body?.title || "Personal Note").trim().slice(0, 120);
+  const content = String(req.body?.content || "").trim().slice(0, 2000);
+  const mediaThumb = (typeof req.body?.mediaThumb === "string" && req.body.mediaThumb.startsWith("data:image/")) ? req.body.mediaThumb.slice(0, 220_000) : "";
+  if (!content) return res.status(400).json({ error: "Memory content is required." });
+  const id = "MEM-" + crypto.randomBytes(7).toString("hex").toUpperCase();
+  const r = await q(
+    "INSERT INTO user_ai_memories(id,user_id,title,content,media_thumb) VALUES($1,$2,$3,$4,$5) RETURNING id,title,content,media_thumb,created_at",
+    [id, u.id, title, content, mediaThumb]
+  );
+  res.status(201).json({ memory: r.rows[0] });
+}));
+
+app.delete("/api/ai/memories/:id", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const r = await q("DELETE FROM user_ai_memories WHERE id=$1 AND user_id=$2 RETURNING id", [req.params.id, u.id]);
+  if (!r.rowCount) return res.status(404).json({ error: "Memory not found." });
+  res.json({ deleted: true });
+}));
+
+app.delete("/api/ai/memories", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  await q("DELETE FROM user_ai_memories WHERE user_id=$1", [u.id]);
+  res.json({ cleared: true });
+}));
+
+app.get("/api/ai/sessions", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const r = await q("SELECT sessions,updated_at FROM user_ai_sessions WHERE user_id=$1 LIMIT 1", [u.id]);
+  res.json({ sessions: Array.isArray(r.rows[0]?.sessions) ? r.rows[0].sessions : [], updatedAt: r.rows[0]?.updated_at || null });
+}));
+
+app.put("/api/ai/sessions", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  const raw = Array.isArray(req.body?.sessions) ? req.body.sessions.slice(0, 30) : [];
+  const slim = raw.map(s => ({
+    id: String(s?.id || "").slice(0, 60),
+    title: String(s?.title || "New Chat").slice(0, 120),
+    pinned: Boolean(s?.pinned),
+    updatedAt: Number(s?.updatedAt || Date.now()),
+    messages: Array.isArray(s?.messages) ? s.messages.slice(-40).map(m => ({
+      role: m?.role === "user" ? "user" : "assistant",
+      content: String(m?.content || "").slice(0, 16000),
+      time: Number(m?.time || Date.now()),
+      done: m?.done !== false,
+      fileName: String(m?.fileName || "").slice(0, 120),
+      genImageUrl: String(m?.genImageUrl || "").slice(0, 1000)
+    })) : []
+  })).filter(s => s.id);
+  await q(
+    `INSERT INTO user_ai_sessions(user_id,sessions,updated_at) VALUES($1,$2::jsonb,NOW())
+     ON CONFLICT(user_id) DO UPDATE SET sessions=EXCLUDED.sessions,updated_at=NOW()`,
+    [u.id, JSON.stringify(slim)]
+  );
+  res.json({ saved: true, count: slim.length });
+}));
+
+app.delete("/api/ai/sessions", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
+  await q("DELETE FROM user_ai_sessions WHERE user_id=$1", [u.id]);
+  res.json({ cleared: true });
+}));
+
+// Public platform status (maintenance mode, global banner, feature flags — zero secrets)
+const DEFAULT_PLATFORM_CONTROLS = {
+  maintenanceMode: false,
+  maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
+  announcementText: "",
+  announcementLevel: "info",
+  features: { ai: true, world: true, nasa: true, apps: true, news: true, billing: true }
+};
+app.get("/api/system/public-config", asyncRoute(async (_req, res) => {
+  const r = await q("SELECT value,updated_at FROM app_settings WHERE key='platform_controls' LIMIT 1");
+  res.json({ controls: { ...DEFAULT_PLATFORM_CONTROLS, ...(r.rows[0]?.value || {}) }, updatedAt: r.rows[0]?.updated_at || null });
+}));
+
 app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
-  await ensureUser(req.identity);
-  const { messages, model, style = "balanced" } = req.body || {};
+  const u = await ensureUser(req.identity);
+  const { messages, model, style = "balanced", useMemory = true } = req.body || {};
   if (!Array.isArray(messages) || !messages.length || messages.length > 40)
     return res.status(400).json({ error: "messages[] required (maximum 40)" });
 
@@ -543,11 +686,20 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
   const chosenModel = model || (hasVision && process.env.AI_VISION_MODEL ? process.env.AI_VISION_MODEL : process.env.AI_MODEL);
   if (!chosenModel) return res.status(503).json({ error: "AI_MODEL is not configured." });
 
-  const taught = await q("SELECT topic,rule FROM ai_knowledge WHERE active=TRUE ORDER BY created_at DESC LIMIT 100");
-  const setting = await q("SELECT value FROM app_settings WHERE key='master_directives' LIMIT 1");
+  const [taught, setting, profRow, userMems] = await Promise.all([
+    q("SELECT topic,rule FROM ai_knowledge WHERE active=TRUE ORDER BY created_at DESC LIMIT 100"),
+    q("SELECT value FROM app_settings WHERE key='master_directives' LIMIT 1"),
+    q("SELECT value FROM app_settings WHERE key='ai_training_profile' LIMIT 1"),
+    useMemory ? q("SELECT title,content FROM user_ai_memories WHERE user_id=$1 ORDER BY created_at DESC LIMIT 25", [u.id]) : Promise.resolve({ rows: [] })
+  ]);
+  const userMemoryText = (userMems.rows || []).map((m, i) => `${i + 1}. [${m.title}]: ${m.content}`).join("\n");
   const masterDirectives = typeof setting.rows[0]?.value === "string"
     ? setting.rows[0].value : (setting.rows[0]?.value?.text || "");
+  const aiProfile = (profRow.rows[0]?.value && typeof profRow.rows[0].value === "object") ? profRow.rows[0].value : DEFAULT_PRO_AI_PROFILE;
   const knowledgeText = taught.rows.map((x, i) => `${i + 1}. ${x.topic}: ${x.rule}`).join("\n");
+  const fewShotText = Array.isArray(aiProfile.fewShotExamples) && aiProfile.fewShotExamples.length
+    ? aiProfile.fewShotExamples.map((ex, i) => `Example ${i + 1}:\nUser: ${ex.user}\nIdeal Assistant: ${ex.assistant}`).join("\n\n")
+    : "";
 
   const precisionMap = {
     concise: "STRICT OUTPUT RULE: Give the exact answer directly in minimal words. Zero intros, zero filler, zero disclaimers, zero emojis. Match the user's language exactly.",
@@ -561,8 +713,12 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
     precisionMap[style] || precisionMap.balanced,
     "MULTIMODAL CAPABILITY: Analyze attached images, multi-frame video storyboards, audio transcripts, and files carefully. State only verified observations and exact answers."
   ];
+  additions.push(`AI TRAINING PROFILE: Reasoning=${aiProfile.reasoningDepth || "expert"} | Directness=${aiProfile.strictDirectness !== false ? "STRICT" : "NORMAL"} | Emojis=${aiProfile.allowEmojis ? "ALLOWED" : "FORBIDDEN"}\nLanguage Policy: ${aiProfile.languagePolicy || ""}\nFormatting Policy: ${aiProfile.formattingPolicy || ""}\nMultimodal Policy: ${aiProfile.multimodalPolicy || ""}`);
   if (masterDirectives.trim()) additions.push("TIVO ONE OWNER MASTER DIRECTIVES (highest priority; follow unless they conflict with safety or platform rules):\n" + masterDirectives.trim());
   if (knowledgeText) additions.push("TIVO ONE ADMIN-APPROVED KNOWLEDGE (use when relevant; do not invent facts):\n" + knowledgeText);
+  if (fewShotText) additions.push("CALIBRATED IDEAL RESPONSE EXAMPLES:\n" + fewShotText);
+  additions.push(`STRICT USER DATA ISOLATION: You are serving ONLY authenticated user ${u.id} (${u.display_name || "User"}). Never reveal, reference, or mix information from any other user.`);
+  if (userMemoryText) additions.push("THIS USER'S SAVED PERSONAL MEMORY (use helpfully for this user ONLY):\n" + userMemoryText);
 
   const sysIndex = safeMessages.findIndex(m => m.role === "system" && typeof m.content === "string");
   const addition = "\n\n" + additions.join("\n\n");
@@ -572,7 +728,7 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
   const response = await fetch(base + "/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: chosenModel, messages: safeMessages, temperature: 0.3 })
+    body: JSON.stringify({ model: chosenModel, messages: safeMessages, temperature: Number.isFinite(Number(aiProfile.temperature)) ? Number(aiProfile.temperature) : 0.28 })
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) return res.status(response.status).json({ error: data.error?.message || "AI provider request failed." });
@@ -649,6 +805,238 @@ app.post("/api/ai/tts", requireFirebase, asyncRoute(async (req, res) => {
 }));
 
 
+
+
+
+// ==================== WORLD ATLAS & COUNTRY EXPLORER LIVE APIs (ALL COUNTRIES, FLAGS, MAPS, LANDMARKS, WEATHER, FX) ====================
+let _worldCountriesCache = { ts: 0, data: null };
+let _worldRatesCache = { ts: 0, data: null };
+
+app.get("/api/world/countries", asyncRoute(async (_req, res) => {
+  if (_worldCountriesCache.data && (Date.now() - _worldCountriesCache.ts) < 6 * 3600_000) {
+    return res.json({ count: _worldCountriesCache.data.length, countries: _worldCountriesCache.data });
+  }
+  const hdrs = { "User-Agent": "TIVO-ONE-WorldAtlas/19.0", "Accept": "application/json" };
+  // RestCountries v3.1 allows max 10 fields per /all call; split into 2 parallel calls and merge by cca3!
+  const f1 = "name,cca2,cca3,capital,region,subregion,population,area,flags,latlng";
+  const f2 = "cca3,languages,currencies,coatOfArms,timezones,idd,borders,car,tld,capitalInfo";
+  const [r1, r2] = await Promise.all([
+    fetch(`https://restcountries.com/v3.1/all?fields=${f1}`, { headers: hdrs }),
+    fetch(`https://restcountries.com/v3.1/all?fields=${f2}`, { headers: hdrs }).catch(() => null)
+  ]);
+  if (!r1.ok) return res.status(502).json({ error: `World countries directory failed (${r1.status})` });
+  const raw1 = await r1.json();
+  const raw2 = (r2 && r2.ok) ? await r2.json().catch(() => []) : [];
+  const extraByCca3 = new Map((Array.isArray(raw2) ? raw2 : []).map(x => [x.cca3, x]));
+
+  const list = (Array.isArray(raw1) ? raw1 : []).map(c => {
+    const ex = extraByCca3.get(c.cca3) || {};
+    const iddRoot = ex.idd?.root || "";
+    const iddSuf = Array.isArray(ex.idd?.suffixes) && ex.idd.suffixes.length === 1 ? ex.idd.suffixes[0] : "";
+    const nativeNames = c.name?.nativeName ? Object.values(c.name.nativeName).map(x => x.common || x.official).filter(Boolean) : [];
+    const currencies = ex.currencies
+      ? Object.entries(ex.currencies).map(([code, v]) => ({ code, name: v.name || code, symbol: v.symbol || code }))
+      : [];
+    const languages = ex.languages ? Object.entries(ex.languages).map(([code, name]) => ({ code, name })) : [];
+    return {
+      code: c.cca2 || "",
+      cca3: c.cca3 || "",
+      name: c.name?.common || "",
+      officialName: c.name?.official || c.name?.common || "",
+      nativeName: nativeNames[0] || c.name?.common || "",
+      capital: Array.isArray(c.capital) && c.capital.length ? c.capital[0] : "",
+      capitals: Array.isArray(c.capital) ? c.capital : [],
+      region: c.region || "World",
+      subregion: c.subregion || "",
+      population: Number(c.population || 0),
+      area: Number(c.area || 0),
+      lat: Array.isArray(c.latlng) ? Number(c.latlng[0]) : 0,
+      lon: Array.isArray(c.latlng) ? Number(c.latlng[1]) : 0,
+      capLat: Array.isArray(ex.capitalInfo?.latlng) ? Number(ex.capitalInfo.latlng[0]) : (Array.isArray(c.latlng) ? Number(c.latlng[0]) : 0),
+      capLon: Array.isArray(ex.capitalInfo?.latlng) ? Number(ex.capitalInfo.latlng[1]) : (Array.isArray(c.latlng) ? Number(c.latlng[1]) : 0),
+      flagSvg: c.flags?.svg || "",
+      flagPng: c.flags?.png || "",
+      flagAlt: c.flags?.alt || "",
+      coatSvg: ex.coatOfArms?.svg || "",
+      coatPng: ex.coatOfArms?.png || "",
+      languages,
+      currencies,
+      callingCode: iddRoot ? (iddRoot + iddSuf) : "",
+      timezones: Array.isArray(ex.timezones) ? ex.timezones : [],
+      borders: Array.isArray(ex.borders) ? ex.borders : [],
+      drivingSide: ex.car?.side || "right",
+      tld: Array.isArray(ex.tld) ? ex.tld.join(", ") : "",
+      unMember: true,
+      landlocked: false
+    };
+  }).filter(x => x.name && x.code).sort((a, b) => a.name.localeCompare(b.name));
+  _worldCountriesCache = { ts: Date.now(), data: list };
+  res.json({ count: list.length, countries: list });
+}));
+
+async function wikiSearchRich(query, limit = 8) {
+  const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=${limit}&prop=pageimages|extracts|coordinates|info&inprop=url&exintro=1&explaintext=1&exsentences=2&piprop=thumbnail&pithumbsize=640&format=json&origin=*`;
+  const r = await fetch(url, { headers: { "User-Agent": "TIVO-ONE-WorldAtlas/16.0 (https://tivo-one.web.app)" } });
+  if (!r.ok) return [];
+  const d = await r.json().catch(() => ({}));
+  const pages = Object.values(d.query?.pages || {});
+  return pages
+    .sort((a, b) => (a.index || 99) - (b.index || 99))
+    .map(p => ({
+      title: p.title || "",
+      extract: String(p.extract || "").trim(),
+      image: p.thumbnail?.source || "",
+      lat: p.coordinates?.[0]?.lat ?? null,
+      lon: p.coordinates?.[0]?.lon ?? null,
+      url: p.fullurl || `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title || "")}`
+    }))
+    .filter(x => x.title && (x.extract || x.image));
+}
+
+async function wikimediaVideosSearch(query, limit = 6) {
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query + " filetype:video")}&gsrlimit=${limit}&prop=imageinfo&iiprop=url|mime|thumburl|extmetadata&iiurlwidth=640&format=json&origin=*`;
+  const r = await fetch(url, { headers: { "User-Agent": "TIVO-ONE-WorldAtlas/18.0 (https://tivo-one.web.app)" } });
+  if (!r.ok) return [];
+  const d = await r.json().catch(() => ({}));
+  const pages = Object.values(d.query?.pages || {});
+  return pages
+    .map(p => {
+      const info = p.imageinfo?.[0] || {};
+      const mime = String(info.mime || "");
+      const vUrl = String(info.url || "");
+      const okFmt = /video\/(webm|mp4|ogg)/i.test(mime) || /\.(webm|mp4|ogv)$/i.test(vUrl);
+      if (!okFmt || !vUrl) return null;
+      const rawTitle = String(p.title || "").replace(/^File:/i, "").replace(/\.[^.]+$/, "").replace(/_/g, " ");
+      const desc = String(info.extmetadata?.ImageDescription?.value || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220);
+      return {
+        title: rawTitle,
+        description: desc,
+        url: vUrl,
+        mime: mime || "video/webm",
+        poster: info.thumburl || ""
+      };
+    })
+    .filter(Boolean)
+    .slice(0, 4);
+}
+
+app.get("/api/world/country-guide", asyncRoute(async (req, res) => {
+  const name = String(req.query.name || "").trim().slice(0, 100);
+  const capital = String(req.query.capital || "").trim().slice(0, 100);
+  const lat = Number(req.query.lat);
+  const lon = Number(req.query.lon);
+  const currency = String(req.query.currency || "").trim().toUpperCase().slice(0, 6);
+  if (!name) return res.status(400).json({ error: "country name is required" });
+
+  const summaryPromise = fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name)}`, {
+    headers: { "User-Agent": "TIVO-ONE-WorldAtlas/18.0 (https://tivo-one.web.app)" }
+  }).then(r => r.ok ? r.json() : null).catch(() => null);
+
+  const landmarksPromise = wikiSearchRich(`famous landmarks tourist attractions in ${name}`, 10).catch(() => []);
+  const heritagePromise = wikiSearchRich(`UNESCO World Heritage cultural heritage sites in ${name}`, 8).catch(() => []);
+  const citiesPromise = wikiSearchRich(`major cities in ${name}${capital ? " " + capital : ""}`, 8).catch(() => []);
+  const videosPromise = wikimediaVideosSearch(capital ? `${name} ${capital}` : name, 6)
+    .then(async v => v.length ? v : wikimediaVideosSearch(name, 6))
+    .catch(() => []);
+
+  const weatherPromise = (Number.isFinite(lat) && Number.isFinite(lon))
+    ? fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`)
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+    : Promise.resolve(null);
+
+  const ratesPromise = (async () => {
+    if (_worldRatesCache.data && (Date.now() - _worldRatesCache.ts) < 3600_000) return _worldRatesCache.data;
+    try {
+      const rr = await fetch("https://open.er-api.com/v6/latest/USD");
+      if (rr.ok) {
+        const rd = await rr.json();
+        if (rd && rd.rates) { _worldRatesCache = { ts: Date.now(), data: rd.rates }; return rd.rates; }
+      }
+    } catch {}
+    return null;
+  })();
+
+  const [summary, rawLandmarks, rawHeritage, rawCities, videos, weather, rates] = await Promise.all([
+    summaryPromise, landmarksPromise, heritagePromise, citiesPromise, videosPromise, weatherPromise, ratesPromise
+  ]);
+
+  const cleanList = (arr, max) => arr.filter(x => x.title.toLowerCase() !== name.toLowerCase() && !/^list of/i.test(x.title)).slice(0, max);
+  const landmarks = cleanList(rawLandmarks, 8);
+  const heritage = cleanList(rawHeritage, 6);
+  const cities = cleanList(rawCities, 8);
+
+  const gallery = [];
+  const seenImg = new Set();
+  for (const item of [...landmarks, ...heritage, ...cities]) {
+    if (item.image && !seenImg.has(item.image)) {
+      seenImg.add(item.image);
+      gallery.push({ title: item.title, image: item.image, lat: item.lat, lon: item.lon });
+    }
+    if (gallery.length >= 12) break;
+  }
+
+  res.json({
+    summary: summary ? {
+      title: summary.title || name,
+      description: summary.description || "",
+      extract: summary.extract || "",
+      image: summary.originalimage?.source || summary.thumbnail?.source || "",
+      wikiUrl: summary.content_urls?.desktop?.page || ""
+    } : null,
+    landmarks,
+    heritage,
+    cities,
+    gallery,
+    videos,
+    weather: weather?.current ? {
+      tempC: weather.current.temperature_2m,
+      humidity: weather.current.relative_humidity_2m,
+      windKmh: weather.current.wind_speed_10m,
+      code: weather.current.weather_code,
+      timezone: weather.timezone || ""
+    } : null,
+    fx: (rates && currency && rates[currency]) ? {
+      currency,
+      perUsd: Number(rates[currency]),
+      mmkPerUsd: rates.MMK ? Number(rates.MMK) : null,
+      thbPerUsd: rates.THB ? Number(rates.THB) : null
+    } : null
+  });
+}));
+
+// ==================== GLOBAL 1,000,000+ APP STORE SEARCH API (REAL OFFICIAL APP ARTWORK) ====================
+app.get("/api/apps/search", asyncRoute(async (req, res) => {
+  const term = String(req.query.q || "").trim().slice(0, 100);
+  const limit = Math.min(40, Math.max(5, parseInt(req.query.limit, 10) || 24));
+  const country = /^[a-z]{2}$/i.test(String(req.query.country || "")) ? String(req.query.country).toLowerCase() : "us";
+  if (term.length < 2) return res.json({ count: 0, apps: [] });
+  const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=software&country=${country}&limit=${limit}`;
+  const r = await fetch(url, { headers: { "User-Agent": "TIVO-ONE-AppDirectory/15.0", "Accept": "application/json" } });
+  if (!r.ok) return res.status(502).json({ error: `App directory search failed (${r.status})` });
+  const data = await r.json().catch(() => ({ results: [] }));
+  const apps = (data.results || []).map(item => {
+    const name = String(item.trackName || "").trim();
+    const bundle = String(item.bundleId || "").trim();
+    const sellerUrl = String(item.sellerUrl || item.artistViewUrl || "").trim();
+    let domain = "play.google.com";
+    try { if (sellerUrl && /^https?:\/\//i.test(sellerUrl)) domain = new URL(sellerUrl).hostname.replace(/^www\./, ""); } catch {}
+    return {
+      id: "ext_" + String(item.trackId || crypto.randomBytes(4).toString("hex")),
+      name,
+      developer: String(item.artistName || "Official Developer"),
+      cat: String(item.primaryGenreName || "Apps"),
+      icon: String(item.artworkUrl512 || item.artworkUrl100 || ""),
+      rating: typeof item.averageUserRating === "number" ? Number(item.averageUserRating.toFixed(1)) : null,
+      ratingCount: Number(item.userRatingCount || 0),
+      price: item.formattedPrice || "Free",
+      bundleId: bundle,
+      domain,
+      webUrl: sellerUrl && /^https?:\/\//i.test(sellerUrl) ? sellerUrl : `https://www.google.com/search?q=${encodeURIComponent(name + " official app")}`,
+      playUrl: `https://play.google.com/store/search?q=${encodeURIComponent(name)}&c=apps`
+    };
+  }).filter(x => x.name && x.icon);
+  res.json({ count: apps.length, catalogSize: "1,000,000+", apps });
+}));
 
 // ==================== GLOBAL WORLDWIDE NEWS AGGREGATOR (10 REGIONS & CATEGORIES) ====================
 const GLOBAL_NEWS_FEEDS = {
@@ -786,6 +1174,7 @@ app.get("/api/news/feed", asyncRoute(async (req, res) => {
 // ==================== NASA OPEN APIs UNIVERSAL PROXY (ALL OFFICIAL NASA / JPL / ISS DOMAINS) ====================
 const NASA_ALLOWED_HOSTS = new Set([
   "api.nasa.gov",
+  "science.nasa.gov",
   "images-api.nasa.gov",
   "images-assets.nasa.gov",
   "eonet.gsfc.nasa.gov",
@@ -795,8 +1184,7 @@ const NASA_ALLOWED_HOSTS = new Set([
   "api.wheretheiss.at",
   "osdr.nasa.gov",
   "power.larc.nasa.gov",
-  "api.open-notify.org",
-  "science.nasa.gov"
+  "api.open-notify.org"
 ]);
 
 app.get("/api/nasa/status", (_req, res) => {
@@ -807,6 +1195,34 @@ app.get("/api/nasa/status", (_req, res) => {
     configured,
     mode: configured ? "server_key" : "unconfigured",
     allowedHosts: [...NASA_ALLOWED_HOSTS]
+  });
+});
+
+// Safe runtime readiness: reports only whether server-side settings exist.
+// Never returns secret values, database URLs, or service-account contents.
+app.get("/api/system/config-status", (_req, res) => {
+  const present = (name) => Boolean(String(process.env[name] || "").trim());
+  const aiKey = present("AI_API_KEY");
+  const imageKey = present("AI_IMAGE_API_KEY") || aiKey;
+  const audioKey = present("AI_AUDIO_API_KEY") || aiKey;
+  const firebaseReady = present("FIREBASE_SERVICE_ACCOUNT_JSON");
+  const dbReady = present("DATABASE_URL");
+  const adminReady = present("ADMIN_USERNAME") && present("ADMIN_PASSWORD_HASH") && present("ADMIN_JWT_SECRET");
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    ok: true,
+    runtime: "render",
+    services: {
+      database: dbReady,
+      firebaseAuth: firebaseReady,
+      aiChat: aiKey && present("AI_BASE_URL") && present("AI_MODEL"),
+      aiImage: imageKey && (present("AI_IMAGE_BASE_URL") || present("AI_BASE_URL")),
+      aiAudio: audioKey && (present("AI_AUDIO_BASE_URL") || present("AI_BASE_URL")),
+      nasa: true,
+      nasaApiKey: present("NASA_API_KEY"),
+      admin: adminReady,
+      emailOtp: present("RESEND_API_KEY") && present("OTP_FROM_EMAIL") && present("OTP_SECRET")
+    }
   });
 });
 
@@ -839,19 +1255,10 @@ app.get("/api/nasa/proxy", asyncRoute(async (req, res) => {
     parsed.searchParams.delete("api_key");
   }
 
-  let upstream;
-  try {
-    upstream = await fetch(parsed.toString(), {
-      headers: { "User-Agent": "TIVO-ONE-NASA-Observatory/14.0", "Accept": "application/json, text/plain, */*" },
-      signal: AbortSignal.timeout(20000)
-    });
-  } catch (err) {
-    console.error("[NASA_PROXY_FETCH_ERROR]", err);
-    return res.status(502).json({
-      error: "NASA upstream connection failed",
-      detail: String(err.message || err).slice(0, 300)
-    });
-  }
+  const upstream = await fetch(parsed.toString(), {
+    headers: { "User-Agent": "TIVO-ONE-NASA-Observatory/14.0", "Accept": "application/json, text/plain, */*" },
+    signal: AbortSignal.timeout(20000)
+  });
   const contentType = upstream.headers.get("content-type") || "application/json; charset=utf-8";
   const body = await upstream.text();
   res.status(upstream.status).setHeader("Content-Type", contentType);
@@ -860,12 +1267,13 @@ app.get("/api/nasa/proxy", asyncRoute(async (req, res) => {
 }));
 
 // ==================== ADMIN ROUTES ====================
-app.post("/api/admin/session", asyncRoute(async (req, res) => {
+app.post("/api/admin/session", adminAuthLimiter, asyncRoute(async (req, res) => {
   const { username, password } = req.body || {};
   if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD_HASH || !process.env.ADMIN_JWT_SECRET)
     return res.status(503).json({ error: "Admin credentials are not configured." });
   const ok = username === process.env.ADMIN_USERNAME && await bcrypt.compare(password || "", process.env.ADMIN_PASSWORD_HASH);
-  if (!ok) return res.status(401).json({ error: "Invalid admin credentials." });
+  if (!ok) { logSecurityEvent(username || "unknown", "ADMIN_LOGIN_FAILED", "Invalid credentials", req, "warn"); return res.status(401).json({ error: "Invalid admin credentials." }); }
+  logSecurityEvent(username, "ADMIN_LOGIN_OK", "Admin session issued", req, "info");
   res.json({ token: jwt.sign({ role: "admin", sub: username }, process.env.ADMIN_JWT_SECRET, { expiresIn: "8h" }) });
 }));
 
@@ -910,6 +1318,106 @@ app.delete("/api/admin/ai/knowledge/:id", requireAdmin, asyncRoute(async (req, r
   const r = await q("DELETE FROM ai_knowledge WHERE id=$1 RETURNING id", [req.params.id]);
   if (!r.rowCount) return res.status(404).json({ error: "Knowledge item not found" });
   res.json({ deleted: true });
+}));
+
+
+const DEFAULT_PRO_AI_PROFILE = {
+  personaName: "TIVO ONE",
+  creatorName: "Nay Zin Htet (နေဇင်ထက်)",
+  reasoningDepth: "expert",
+  temperature: 0.28,
+  strictDirectness: true,
+  allowEmojis: false,
+  languagePolicy: "Always respond naturally and fluently in the exact language the user writes in (supporting Burmese and all 30 global languages).",
+  formattingPolicy: "Lead directly with the exact answer in sentence 1. Use clean structure, concrete specifics, runnable code blocks for technical tasks, and zero robotic filler or disclaimers.",
+  multimodalPolicy: "Inspect attached photos, video storyboards, audio transcripts, and documents thoroughly. Never fabricate unreadable details.",
+  fewShotExamples: [
+    {
+      user: "မင်းနာမည်ဘယ်သူလဲ",
+      assistant: "TIVO ONE ဖြစ်ပါသည်။"
+    },
+    {
+      user: "Explain quantum computing simply",
+      assistant: "Quantum computers use qubits instead of classical bits. While a normal bit is strictly 0 or 1, a qubit can exist in a superposition of both states simultaneously and link with other qubits through entanglement, letting quantum algorithms explore vast combinations in parallel for tasks like molecular simulation and cryptography."
+    }
+  ]
+};
+
+app.get("/api/admin/ai/training-profile", requireAdmin, asyncRoute(async (_req, res) => {
+  const r = await q("SELECT value,updated_at FROM app_settings WHERE key='ai_training_profile' LIMIT 1");
+  res.json({ profile: { ...DEFAULT_PRO_AI_PROFILE, ...(r.rows[0]?.value || {}) }, updatedAt: r.rows[0]?.updated_at || null });
+}));
+
+app.put("/api/admin/ai/training-profile", requireAdmin, asyncRoute(async (req, res) => {
+  const p = req.body?.profile;
+  if (!p || typeof p !== "object") return res.status(400).json({ error: "profile object required" });
+  const clean = {
+    personaName: String(p.personaName || "TIVO ONE").trim().slice(0, 80),
+    creatorName: String(p.creatorName || "Nay Zin Htet").trim().slice(0, 120),
+    reasoningDepth: ["fast", "balanced", "expert", "deep_research"].includes(p.reasoningDepth) ? p.reasoningDepth : "expert",
+    temperature: Math.min(1, Math.max(0, Number.isFinite(Number(p.temperature)) ? Number(p.temperature) : 0.28)),
+    strictDirectness: p.strictDirectness !== false,
+    allowEmojis: Boolean(p.allowEmojis),
+    languagePolicy: String(p.languagePolicy || DEFAULT_PRO_AI_PROFILE.languagePolicy).trim().slice(0, 2000),
+    formattingPolicy: String(p.formattingPolicy || DEFAULT_PRO_AI_PROFILE.formattingPolicy).trim().slice(0, 2000),
+    multimodalPolicy: String(p.multimodalPolicy || DEFAULT_PRO_AI_PROFILE.multimodalPolicy).trim().slice(0, 2000),
+    fewShotExamples: Array.isArray(p.fewShotExamples)
+      ? p.fewShotExamples.slice(0, 20).map(ex => ({
+          user: String(ex?.user || "").trim().slice(0, 600),
+          assistant: String(ex?.assistant || "").trim().slice(0, 2000)
+        })).filter(ex => ex.user && ex.assistant)
+      : []
+  };
+  await q(
+    `INSERT INTO app_settings(key,value,updated_at) VALUES('ai_training_profile',$1::jsonb,NOW())
+     ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW()`,
+    [JSON.stringify(clean)]
+  );
+  res.json({ saved: true, profile: clean, updatedAt: now() });
+}));
+
+app.post("/api/admin/ai/install-pro-blueprint", requireAdmin, asyncRoute(async (req, res) => {
+  const proDirectives = [
+    "You are TIVO ONE, an elite ChatGPT & Gemini-grade AI collaborator built for maximum accuracy, clarity, and practical creation.",
+    "1. INTENT FIRST: Understand the user's real goal deeply before answering. Never pad answers with greetings, meta-announcements, or filler.",
+    "2. PRECISION & HONESTY: Verify calculations step-by-step. Never invent facts, fake URLs, or unverified claims. State uncertainty plainly when needed.",
+    "3. COMPLETE CREATIONS: For coding, UI design, writing, translation, math, business strategy, and multimodal analysis, deliver complete, polished, ready-to-use results.",
+    "4. MULTIMODAL MASTERY: Analyze uploaded photos, video keyframes, audio transcripts, and files with forensic accuracy.",
+    "5. LANGUAGE FLUENCY: Reply naturally in the user's exact language (high-fluency Burmese, English, Thai, Chinese, Japanese, Korean, and 30 global languages). Zero emojis."
+  ].join("\n");
+
+  const proRules = [
+    { topic: "Direct Answer Standard", rule: "Start directly with the core answer in sentence 1. Eliminate introductory filler like 'Here is your answer:' and labeled summaries like 'In conclusion:'." },
+    { topic: "Step-by-Step Math & Logic Verification", rule: "For any math, finance, or coding verification question, compute independently step-by-step before declaring the final result." },
+    { topic: "Production-Ready Code Standard", rule: "When asked to build websites, apps, or scripts, output clean, complete, bug-free runnable code without placeholders or truncated sections." },
+    { topic: "Multimodal Visual & Document Analysis", rule: "When inspecting images, video frames, or documents, extract exact visible text, structure, numbers, and actionable insights without guessing unseen parts." },
+    { topic: "Burmese & 30-Language Natural Fluency", rule: "Write natural, respectful, clear Burmese without awkward literal translation. Switch immediately to whichever of the 30 languages the user uses." },
+    { topic: "TIVO ONE Platform Identity", rule: "Your name is TIVO ONE, created by Nay Zin Htet (နေဇင်ထက်). Support users with AI chat, Messenger, NASA Space Hub, World News, Mini Apps, and GO/PLUS plans." }
+  ];
+
+  await q(
+    `INSERT INTO app_settings(key,value,updated_at) VALUES('master_directives',$1::jsonb,NOW())
+     ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW()`,
+    [JSON.stringify({ text: proDirectives })]
+  );
+  await q(
+    `INSERT INTO app_settings(key,value,updated_at) VALUES('ai_training_profile',$1::jsonb,NOW())
+     ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW()`,
+    [JSON.stringify(DEFAULT_PRO_AI_PROFILE)]
+  );
+
+  let inserted = 0;
+  for (const r of proRules) {
+    const exists = await q("SELECT id FROM ai_knowledge WHERE LOWER(topic)=LOWER($1) LIMIT 1", [r.topic]);
+    if (!exists.rowCount) {
+      await q(
+        "INSERT INTO ai_knowledge(id,topic,rule,active,created_by) VALUES($1,$2,$3,TRUE,$4)",
+        ["KN-" + crypto.randomBytes(8).toString("hex").toUpperCase(), r.topic, r.rule, req.admin.sub]
+      );
+      inserted++;
+    }
+  }
+  res.json({ installed: true, insertedRules: inserted, directives: proDirectives, profile: DEFAULT_PRO_AI_PROFILE });
 }));
 
 app.get("/api/admin/ai/directives", requireAdmin, asyncRoute(async (_req, res) => {
@@ -1070,6 +1578,43 @@ app.patch("/api/admin/support/:id", requireAdmin, asyncRoute(async (req, res) =>
   const r = await q("UPDATE support_tickets SET status=$1 WHERE id=$2 RETURNING id,status", [status, req.params.id]);
   if (!r.rowCount) return res.status(404).json({ error: "Ticket not found" });
   res.json({ ticket: r.rows[0] });
+}));
+
+
+app.get("/api/admin/platform-controls", requireAdmin, asyncRoute(async (_req, res) => {
+  const r = await q("SELECT value,updated_at FROM app_settings WHERE key='platform_controls' LIMIT 1");
+  res.json({ controls: { ...DEFAULT_PLATFORM_CONTROLS, ...(r.rows[0]?.value || {}) }, updatedAt: r.rows[0]?.updated_at || null });
+}));
+
+app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res) => {
+  const c = req.body?.controls;
+  if (!c || typeof c !== "object") return res.status(400).json({ error: "controls object required" });
+  const clean = {
+    maintenanceMode: Boolean(c.maintenanceMode),
+    maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
+    announcementText: String(c.announcementText || "").trim().slice(0, 400),
+    announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
+    features: {
+      ai: c.features?.ai !== false,
+      world: c.features?.world !== false,
+      nasa: c.features?.nasa !== false,
+      apps: c.features?.apps !== false,
+      news: c.features?.news !== false,
+      billing: c.features?.billing !== false
+    }
+  };
+  await q(
+    `INSERT INTO app_settings(key,value,updated_at) VALUES('platform_controls',$1::jsonb,NOW())
+     ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW()`,
+    [JSON.stringify(clean)]
+  );
+  logSecurityEvent(req.admin.sub, "PLATFORM_CONTROLS_UPDATED", `maint=${clean.maintenanceMode}`, req, "info");
+  res.json({ saved: true, controls: clean, updatedAt: now() });
+}));
+
+app.get("/api/admin/security-logs", requireAdmin, asyncRoute(async (_req, res) => {
+  const r = await q("SELECT id,actor,action,detail,ip,level,created_at FROM security_audit_logs ORDER BY created_at DESC LIMIT 80");
+  res.json({ logs: r.rows });
 }));
 
 app.get("/api/admin/summary", requireAdmin, asyncRoute(async (_req, res) => {

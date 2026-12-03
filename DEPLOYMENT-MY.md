@@ -1,42 +1,68 @@
-# TIVO ONE — Deployment setup (မြန်မာ)
+# TIVO ONE v14 — Deployment notes (မြန်မာ)
 
-ဒီ bundle မှာ Firebase Hosting နဲ့ Render API အတွက် deployment config ကို ကြိုတင်ထည့်ထားပါတယ်။ UI markup/design ကို မပြောင်းထားပါ။
+ဒီ bundle မှာ v14 UI/Features ကို မူလအတိုင်း ထိန်းသိမ်းထားပြီး NASA API ကို Backend-only proxy ဖြင့် ချိတ်ဆက်ထားသည်။ Firebase Hosting အတွက် `frontend/` ကို အသုံးပြုသည်။
 
-## လက်ရှိအခြေအနေ
-- Firebase Web App config ထည့်ပြီးသား။
-- Firebase Google provider ကို Console မှာ Enabled လုပ်ပြီးသား။
-- Frontend က Firebase Google/Email sign-in ပြီးနောက် `/api/auth/me` ကို ခေါ်ရန် ပြင်ဆင်ထားသည်။
-- Backend က Firebase Admin ID token စစ်ပြီး PostgreSQL ထဲမှာ Firebase UID တစ်ခုလျှင် user row တစ်ခုသာ ထားသည်။
-- Hosting/Backend ကို အကောင့်ပိုင်ရှင်၏ ခွင့်ပြုချက်မရှိဘဲ ဒီဖိုင်ကနေ deploy မလုပ်နိုင်ပါ။
+## အရေးကြီး — ရှိပြီးသား Production Database ကို ထိန်းသိမ်းရန်
 
-## 1) GitHub ထဲတင်ရန်
-Project folder `TIVO_ONE_PRODUCTION_STARTER` အတွင်းရှိ ဖိုင်အားလုံးကို GitHub repository root သို့ upload/push လုပ်ပါ။ `backend/.env` သို့မဟုတ် service-account JSON ကို မတင်ပါနှင့်။
+- `render.yaml` တွင် PostgreSQL database အသစ်ဖန်တီးမည့် `databases:` block မပါဝင်ပါ။
+- Render ရှိ လက်ရှိ `tivo-one-api` service ၏ `DATABASE_URL` ကို မပြောင်းပါနှင့်။
+- Blueprint ကို အသုံးပြုမည်ဆိုလျှင် service/environment diff ကို အရင်စစ်ပါ။ `DATABASE_URL` သည် လက်ရှိရှိပြီးသား Database connection ကိုသာ ဆက်သုံးရမည်။
+- Database အသစ်ဖန်တီးခြင်း၊ Database URL အစားထိုးခြင်း၊ Database delete လုပ်ခြင်း မလုပ်ပါနှင့်။
+- Backend startup တွင် `initDb()` သည် `CREATE TABLE IF NOT EXISTS` နှင့် `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` ကိုသာ အသုံးပြုသည်။ သို့သော် Production deploy မတိုင်မီ Database backup ရှိကြောင်း အတည်ပြုပါ။
 
-## 2) Backend + PostgreSQL (Render)
-1. Render Dashboard မှ **New → Blueprint** ကိုရွေးပြီး repository ကိုချိတ်ပါ။
-2. Repository root ထဲက `render.yaml` ကို Render ကဖတ်ပြီး API service နဲ့ PostgreSQL database ကို ပြင်ဆင်ပေးမည်။
-3. Blueprint setup က တောင်းသော secret values ဖြည့်ပါ။
-   - `FIREBASE_SERVICE_ACCOUNT_JSON`: Firebase Console → Project settings → Service accounts → Generate new private key မှ ရသော JSON တစ်ခုလုံး (server secret ဖြစ်၍ ဒီ Chat သို့ မပို့ပါနှင့်)။
-   - `RESEND_API_KEY`: Resend API key။
-   - `OTP_FROM_EMAIL`: Resend မှ verify လုပ်ထားသော sender ဥပမာ `TIVO ONE <verify@your-domain.com>`။
-   - `ADMIN_PASSWORD_HASH`: bcrypt hash; မူရင်း password ကို မသုံးပါနှင့်။
-4. Deploy ပြီး Render ကပေးသော API URL ကို မှတ်ထားပါ။ `https://...onrender.com` ပုံစံဖြစ်မည်။
-5. API health စစ်ရန် `https://YOUR-API-URL/api/health` ကိုဖွင့်ပါ။ `database: connected` ပြရမည်။
+## 1) Render Backend Environment
 
-## 3) Frontend ကို Backend နဲ့ ချိတ်ရန်
-`frontend/tivo-one.html` ထဲက အောက်ပါတန်ဖိုးကို Render API URL အမှန်ဖြင့် အစားထိုးပါ။
+လက်ရှိ Render service ထဲရှိ Environment ကို ထိန်းသိမ်းပြီး အောက်ပါအချက်များကို စစ်ဆေးပါ။
 
-```js
-window.TIVO_API_BASE = window.TIVO_API_BASE || 'https://YOUR-RENDER-SERVICE.onrender.com';
-```
+- `DATABASE_URL`: ရှိပြီးသား Production PostgreSQL URL အတိုင်းထားပါ။ မပြောင်းပါနှင့်။
+- `DATABASE_SSL=true`
+- `CORS_ORIGINS`: `https://tivo-one.web.app,https://tivo-one.firebaseapp.com` နှင့် လိုအပ်ပါက အသုံးပြုမည့် Preview domain ကို ထည့်ပါ။
+- `NASA_API_KEY`: NASA API Key အစစ်ကို Render Environment ထဲတွင်သာ ထည့်ပါ။ HTML, localStorage, GitHub သို့မဟုတ် Chat ထဲ မထည့်ပါနှင့်။
+- အခြား Firebase, Admin, Resend, OTP secrets များကို ရှိပြီးသားတန်ဖိုးအတိုင်း ထိန်းသိမ်းပါ။
 
-ပြီးလျှင် ပြောင်းထားသောဖိုင်ကို GitHub သို့ push လုပ်ပါ။
+## 2) NASA Proxy behavior
+
+- Browser က NASA API Key ကို မသိမ်းဆည်း၊ မပို့ပါ။
+- `api.nasa.gov` အပါအဝင် allowlist host များကို Backend `/api/nasa/proxy` မှတစ်ဆင့်သာ ခေါ်သည်။
+- NASA API Key မရှိလျှင် `/api/nasa/status` က `configured:false` ပြပြီး NASA API proxy က HTTP 503 ပြန်ပေးသည်။
+- Proxy သည် HTTPS နှင့် exact hostname allowlist ကိုသာ ခွင့်ပြုသည်။ Browser ကပေးသော `api_key` ကို ဖယ်ရှားပြီး Server Environment key ကိုသာ အသုံးပြုသည်။
+
+## 3) Deploy မတိုင်မီ စစ်ဆေးရန်
+
+1. Render service ရှိ `DATABASE_URL` နှင့် အခြား secrets များ မပြောင်းကြောင်း Environment diff ကို စစ်ပါ။
+2. Backend health: `/api/health` တွင် `database: connected` ဖြစ်ရမည်။
+3. NASA status: `/api/nasa/status` တွင် `configured:true`, `mode:"server_key"` ဖြစ်ရမည်။
+4. NASA APOD proxy ကို စမ်းပြီး JSON response ရရှိရမည်။
+5. Firebase Hosting ကို Preview Channel တွင် အရင်တင်ပြီး Login, AI, Admin, NASA အားလုံး စမ်းသပ်ပါ။
+6. စမ်းသပ်မှုအားလုံး အောင်မြင်ပြီးမှ Production deploy ကို ကိုယ်တိုင် အတည်ပြုပါ။
 
 ## 4) Firebase Hosting
-Project root မှ Firebase CLI login ပြီးနောက် `firebase deploy --only hosting` ကို run လုပ်ပါ။ `firebase.json` က `frontend/` ကို public folder အဖြစ် သုံးပြီး root URL ကို `tivo-one.html` သို့ route လုပ်ထားသည်။
 
-## အရေးကြီးသော ကန့်သတ်ချက်
-Render Free PostgreSQL သည် စမ်းသပ်ရန်သာဖြစ်ပြီး 30 ရက်အကြာ expire/delete ဖြစ်နိုင်သည်။ Production user data မထည့်မီ paid persistent database plan သို့ upgrade လုပ်ပါ။ Render free web service သည် idle ဖြစ်လျှင် sleep လုပ်နိုင်သည်။
+`firebase.json` သည် `frontend/` ကို public folder အဖြစ် သုံးပြီး root route ကို `tivo-one.html` သို့ rewrite လုပ်ထားသည်။ Production မတင်မီ Firebase Hosting Preview Channel ဖြင့် စမ်းသပ်ပါ။
 
-## မပို့သင့်သော Secret များ
-Firebase Service Account JSON, Resend API key, database password, admin password, OTP secret, JWT secret များကို Chat, HTML, GitHub ထဲ မထည့်ပါနှင့်။
+## Secret များ
+
+Firebase Service Account JSON, PostgreSQL password/URL, NASA API Key, Resend API Key, Admin password/hash, OTP/JWT secrets များကို Chat, HTML, GitHub ထဲ မထည့်ပါနှင့်။ `backend/.env` ကို commit မလုပ်ပါနှင့်။
+
+## 5) Preview Channel သတိပြုရန် — Production ကို သီးခြားမခွဲထားပါ
+
+Firebase Hosting Preview Channel သည် Hosting ဖိုင်များကိုသာ သီးခြား URL ဖြင့် ပြသသည်။ ဒီ bundle ၏ frontend တွင် `TIVO_API_BASE` ကို လက်ရှိ Production Render API (`https://tivo-one.onrender.com`) သို့ သတ်မှတ်ထားသောကြောင့် Preview URL မှ Login၊ AI, Billing, Admin စသည့် API လုပ်ဆောင်ချက်များသည် Production Backend/Database ကိုပင် ခေါ်နိုင်သည်။ Preview Channel ကို staging backend/database ဟု မယူဆပါနှင့်။ Firebase ၏ Preview Channel သည် သီးခြား backend/database ကို အလိုအလျောက် မဖန်တီးပါ။
+
+- Preview တွင် UI/static rendering ကိုသာ စစ်ဆေးပါ။
+- Preview မှ Admin write action၊ credit ပြောင်းခြင်း၊ order approve/reject၊ billing config save၊ push notification၊ user suspend၊ AI knowledge/directive ပြင်ခြင်းတို့ကို မစမ်းပါနှင့်။
+- End-to-end စမ်းသပ်မှုအတွက် သီးခြား Render staging service နှင့် သီးခြား staging PostgreSQL database လိုအပ်သည်။ မရှိသေးလျှင် Production ကို မထိဘဲ API mutation test မလုပ်ပါနှင့်။
+- Preview သည် Production resource များကို ခေါ်နိုင်ကြောင်း Firebase ကလည်း သတိပေးထားသည်။ See: https://firebase.google.com/docs/hosting/test-preview-deploy
+
+## 6) One-command local preflight
+
+Project root မှာ အောက်ပါ command တစ်ခုကို run လုပ်ပါ။
+
+```bash
+node scripts/preflight.mjs
+```
+
+ဤစစ်ဆေးမှုသည် backend syntax, HTML inline JavaScript syntax, Firebase JSON, Render database resource မရှိခြင်း၊ `.env.example` variable coverage နှင့် bundle ထဲ local `.env` မပါခြင်းတို့ကို စစ်သည်။ Network, Firebase Authentication, Render Environment, NASA key validity သို့မဟုတ် Production database schema ကို မစစ်နိုင်ပါ။
+
+## 7) npm audit warning
+
+`npm install` တွင် moderate vulnerabilities တွေ့ပါက `npm audit` ဖြင့် အသေးစိတ်ကြည့်နိုင်သည်။ `npm audit fix --force` ကို မသုံးပါနှင့်။ Firebase Admin dependency tree ကို major version ပြောင်းစေနိုင်ပြီး regression test မရှိဘဲ production အတွက် မသင့်တော်ပါ။ `npm install` အတွင်း blocked install scripts warning သည် dependency lifecycle scripts မ run ခဲ့ကြောင်းသာ ဖော်ပြသည်။ လက်ရှိအဆင့်တွင် package script များကို အလွယ်တကူ approve မလုပ်ပါနှင့်။
