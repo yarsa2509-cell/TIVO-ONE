@@ -380,6 +380,128 @@
   .toast.err { background: #dc2626; color: #ffffff; }
   .toast.warn { background: #d97706; color: #ffffff; }
 
+
+  /* ==================== v23.0 MESSENGER SUPPORT INBOX + LIVE SERVER TELEMETRY ==================== */
+  .msgr-admin-shell {
+    display: grid; grid-template-columns: 1fr; gap: 14px;
+    min-height: 540px; height: calc(100dvh - 210px); max-height: 760px;
+  }
+  @media (min-width: 860px) {
+    .msgr-admin-shell { grid-template-columns: 340px 1fr; }
+  }
+  .msgr-inbox-pane, .msgr-room-pane {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+    display: flex; flex-direction: column; overflow: hidden; min-height: 0;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  }
+  .msgr-inbox-head {
+    padding: 14px 15px 10px; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 9px; flex-shrink: 0;
+  }
+  .msgr-inbox-list { flex: 1; overflow-y: auto; padding: 6px; }
+  .msgr-row {
+    display: flex; align-items: center; gap: 11px; padding: 10px 11px; border-radius: 16px;
+    cursor: pointer; transition: background 0.14s; position: relative;
+  }
+  .msgr-row:hover { background: var(--surface-2); }
+  .msgr-row.active { background: rgba(37, 99, 235, 0.12); }
+  .msgr-av-wrap { position: relative; width: 46px; height: 46px; flex-shrink: 0; }
+  .msgr-av {
+    width: 46px; height: 46px; border-radius: 50%; overflow: hidden;
+    background: linear-gradient(135deg, #1d4ed8, #0f172a); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px;
+    border: 1.5px solid var(--border);
+  }
+  .msgr-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .msgr-online-dot {
+    position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px; border-radius: 50%;
+    background: #10b981; border: 2.2px solid var(--surface);
+  }
+  .msgr-row-body { flex: 1; min-width: 0; }
+  .msgr-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .msgr-row-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msgr-row-time { font-size: 10.5px; color: var(--muted); flex-shrink: 0; }
+  .msgr-row-prev { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .msgr-row.unread .msgr-row-prev { color: var(--ink); font-weight: 700; }
+  .msgr-unread-dot { width: 10px; height: 10px; border-radius: 50%; background: #2563eb; flex-shrink: 0; }
+
+  .msgr-room-head {
+    padding: 11px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; flex-shrink: 0; background: var(--surface);
+  }
+  .msgr-room-msgs {
+    flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    background: var(--bg);
+  }
+  .msgr-date-sep {
+    align-self: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.4px;
+    color: var(--muted); padding: 4px 11px; border-radius: 999px; margin: 8px 0 4px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .msgr-msg-line { display: flex; align-items: flex-end; gap: 8px; max-width: 84%; }
+  .msgr-msg-line.user { align-self: flex-start; }
+  .msgr-msg-line.admin { align-self: flex-end; flex-direction: row-reverse; }
+  .msgr-mini-av {
+    width: 28px; height: 28px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    background: #1d4ed8; color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; border: 1px solid var(--border);
+  }
+  .msgr-mini-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .msgr-bub {
+    padding: 9px 13px; border-radius: 18px; font-size: 13.2px; line-height: 1.48;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .msgr-msg-line.user .msgr-bub {
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-bottom-left-radius: 5px;
+  }
+  .msgr-msg-line.admin .msgr-bub {
+    background: #2563eb; color: #ffffff; border-bottom-right-radius: 5px;
+  }
+  .msgr-msg-time { font-size: 9.5px; opacity: 0.65; margin-top: 3px; text-align: right; }
+  .msgr-composer {
+    padding: 10px 12px; border-top: 1px solid var(--border); background: var(--surface);
+    display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+  }
+  .msgr-pill-in {
+    flex: 1; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--ink); font-family: inherit; font-size: 13px; outline: none;
+  }
+  .msgr-pill-in:focus { border-color: #2563eb; }
+  @media (max-width: 859px) {
+    .msgr-admin-shell.room-open .msgr-inbox-pane { display: none; }
+    .msgr-admin-shell:not(.room-open) .msgr-room-pane { display: none; }
+    .msgr-back-btn { display: inline-flex !important; }
+  }
+  .msgr-back-btn { display: none; }
+
+  /* Live Animated Server Telemetry Monitor */
+  .telem-card {
+    background: linear-gradient(145deg, #0b1120 0%, #111c36 60%, #090e1a 100%);
+    color: #f8fafc; border-radius: 22px; padding: 18px; margin-bottom: 18px;
+    border: 1px solid rgba(59, 130, 246, 0.34);
+    box-shadow: 0 18px 40px rgba(9, 14, 26, 0.25);
+  }
+  .telem-pulse {
+    width: 10px; height: 10px; border-radius: 50%; background: #10b981; display: inline-block;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: telemPulse 1.6s infinite;
+  }
+  @keyframes telemPulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.72); }
+    70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+  .telem-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 13px 0; }
+  @media (min-width: 720px) { .telem-grid { grid-template-columns: repeat(4, 1fr); } }
+  .telem-box {
+    background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 15px; padding: 11px 12px;
+  }
+  .telem-k { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; color: #93c5fd; text-transform: uppercase; }
+  .telem-v { font-size: 20px; font-weight: 900; margin-top: 3px; font-family: ui-monospace, monospace; }
+  .telem-bar-bg { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.12); margin-top: 7px; overflow: hidden; }
+  .telem-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8, #3b82f6); transition: width 0.5s ease; }
+  .telem-spark { width: 100%; height: 54px; display: block; margin-top: 6px; }
+
 </style>
 </head>
 <body>
@@ -514,6 +636,48 @@
     </div>
 
     <!-- Real Distribution Mix -->
+    
+    <!-- LIVE ANIMATED SERVER TELEMETRY MONITOR -->
+    <div class="telem-card" id="liveTelemCard">
+      <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:9px;">
+          <span class="telem-pulse"></span>
+          <div>
+            <div style="font-size:14.5px;font-weight:900;letter-spacing:-0.2px;">Live Production Server Telemetry</div>
+            <div style="font-size:11px;color:#94a3b8;" id="telemMetaSub">Connecting to Render + PostgreSQL cluster...</div>
+          </div>
+        </div>
+        <span class="mono" id="telemUptimePill" style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(52,211,153,0.35);">UPTIME --</span>
+      </div>
+      <div class="telem-grid">
+        <div class="telem-box">
+          <div class="telem-k">CPU Load</div>
+          <div class="telem-v" id="telemCpu">--%</div>
+          <div class="telem-bar-bg"><div class="telem-bar-fill" id="telemCpuBar" style="width:10%;"></div></div>
+        </div>
+        <div class="telem-box">
+          <div class="telem-k">Server RAM (RSS)</div>
+          <div class="telem-v" id="telemRam">-- MB</div>
+          <div class="telem-bar-bg"><div class="telem-bar-fill" id="telemRamBar" style="width:20%;background:linear-gradient(90deg,#34d399,#10b981);"></div></div>
+        </div>
+        <div class="telem-box">
+          <div class="telem-k">DB Ping Latency</div>
+          <div class="telem-v" id="telemDbMs">-- ms</div>
+          <div class="telem-bar-bg"><div class="telem-bar-fill" id="telemDbBar" style="width:15%;background:linear-gradient(90deg,#60a5fa,#818cf8);"></div></div>
+        </div>
+        <div class="telem-box">
+          <div class="telem-k">Live Traffic / Online</div>
+          <div class="telem-v" id="telemReqMin">0 / 0</div>
+          <div class="telem-bar-bg"><div class="telem-bar-fill" id="telemReqBar" style="width:18%;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#93c5fd;">
+        <span>REAL-TIME API &amp; DB RESPONSE WAVE (4s LIVE FEED)</span>
+        <span class="mono" id="telemClock">--:--:--</span>
+      </div>
+      <svg class="telem-spark" id="telemSparkSvg" viewBox="0 0 400 54" preserveAspectRatio="none"></svg>
+    </div>
+
     <div class="grid-2">
       <div class="card">
         <div class="card-hd"><h3 class="card-title">Order Status Mix</h3><span class="mono muted" id="ovMixTotal">0 orders</span></div>
@@ -541,7 +705,35 @@
       </div>
     </div>
 
-    <div class="kanban" id="supportKanban"></div>
+    <div class="msgr-admin-shell" id="admMsgrShell">
+      <div class="msgr-inbox-pane">
+        <div class="msgr-inbox-head">
+          <div class="row-between">
+            <strong style="font-size:16px;">Messages</strong>
+            <span class="badge b-ind" id="admMsgrCount">0 users</span>
+          </div>
+          <input class="input" id="admMsgrSearch" placeholder="Search user name or email..." style="padding:8px 12px;border-radius:999px;" oninput="renderAdminMessenger()">
+        </div>
+        <div class="msgr-inbox-list" id="admMsgrInboxList"></div>
+      </div>
+
+      <div class="msgr-room-pane" id="admMsgrRoomPane">
+        <div class="msgr-room-head" id="admMsgrRoomHead">
+          <div class="muted" style="font-size:13px;">Select a user conversation on the left</div>
+        </div>
+        <div class="msgr-room-msgs" id="admMsgrRoomMsgs">
+          <div class="empty-state" style="margin:auto;">Select any user to view their Messenger support chat and send text, photos, or voice notes.</div>
+        </div>
+        <div id="admRoomAttachBar" style="display:none;padding:7px 12px;background:var(--surface-2);border-top:1px solid var(--border);align-items:center;gap:9px;"></div>
+        <div class="msgr-composer" id="admMsgrComposer" style="display:none;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('admTicketImgIn').click()" title="Send Photo">Photo</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnAdmRoomMic" onclick="toggleAdmRoomVoice()" title="Record Voice">Voice</button>
+          <input class="msgr-pill-in" id="admRoomTextIn" placeholder="Message..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendAdmRoomMessage();}">
+          <button type="button" class="btn btn-blue btn-sm" onclick="sendAdmRoomMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+    <div id="supportKanban" style="display:none;"></div>
   </section>
 
   <!-- 3. USERS VIEW (REAL CUSTOMERS DIRECTORY — GRID / TABLE) -->
@@ -2275,6 +2467,288 @@ submitAdminDirectMsg = async function() {
     if (r.id) openTicketModal(r.id);
   } catch (e) { toast(e.message, 'err'); }
 };
+
+
+// ==================== v23.0 MESSENGER SUPPORT INBOX (1 USER = 1 THREAD) + LIVE TELEMETRY ====================
+let admActiveChatTid = null;
+let admRoomMedia = { mediaType: '', mediaData: '' };
+let admRoomRec = null, admRoomChunks = [], admRoomSec = 0, admRoomRecTmr = null;
+const telemLatHist = [];
+
+function fmtMsgrShortDate(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) {
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+function fmtMsgrSepHeader(ts) {
+  const d = new Date(ts || Date.now());
+  return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase() +
+    ' AT ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+function admUserAvatarHtml(t, cls = 'msgr-av') {
+  const name = t.display_name || (t.email ? t.email.split('@')[0] : t.user_id || 'U');
+  const ini = name.slice(0, 1).toUpperCase();
+  if (t.avatar_url && /^(https?:|data:image\/)/i.test(t.avatar_url)) {
+    return `<div class="${cls}"><img src="${esc(t.avatar_url)}" alt="${esc(name)}" onerror="this.remove()"></div>`;
+  }
+  return `<div class="${cls}">${esc(ini)}</div>`;
+}
+
+function renderAdminMessenger() {
+  const q = (document.getElementById('admMsgrSearch')?.value || '').trim().toLowerCase();
+  // Deduplicate defensively by user_id (strictly 1 row per user!)
+  const byUser = new Map();
+  (LIVE.tickets || []).forEach(t => {
+    if (!byUser.has(t.user_id)) byUser.set(t.user_id, t);
+  });
+  const list = [...byUser.values()].filter(t => {
+    if (!q) return true;
+    return `${t.display_name || ''} ${t.email || ''} ${t.user_id || ''} ${t.message || ''}`.toLowerCase().includes(q);
+  });
+
+  const cntEl = document.getElementById('admMsgrCount');
+  if (cntEl) cntEl.textContent = `${list.length} user${list.length === 1 ? '' : 's'}`;
+
+  const inbox = document.getElementById('admMsgrInboxList');
+  if (inbox) {
+    inbox.innerHTML = list.map(t => {
+      const name = t.display_name || (t.email ? t.email.split('@')[0] : t.user_id);
+      const msgs = Array.isArray(t.messages_json) ? t.messages_json : [];
+      const last = msgs[msgs.length - 1];
+      const prev = last
+        ? ((last.sender === 'admin' ? 'You: ' : '') + (last.text || (last.mediaType === 'image' ? 'Sent a photo' : 'Sent a voice message')))
+        : (t.message || 'Started a conversation');
+      const isAct = admActiveChatTid === t.id;
+      const isUnread = Boolean(t.unread_from_user) && !isAct;
+      return `
+        <div class="msgr-row ${isAct ? 'active' : ''} ${isUnread ? 'unread' : ''}" onclick="openAdminMsgrThread('${esc(t.id)}')">
+          <div class="msgr-av-wrap">
+            ${admUserAvatarHtml(t, 'msgr-av')}
+            ${t.is_online ? '<span class="msgr-online-dot"></span>' : ''}
+          </div>
+          <div class="msgr-row-body">
+            <div class="msgr-row-top">
+              <div class="msgr-row-name">${esc(name)}</div>
+              <div class="msgr-row-time">${esc(fmtMsgrShortDate(t.last_message_at || t.created_at))}</div>
+            </div>
+            <div class="msgr-row-prev">${esc(prev)}</div>
+          </div>
+          ${isUnread ? '<span class="msgr-unread-dot"></span>' : ''}
+        </div>`;
+    }).join('') || '<div class="empty-state" style="padding:26px;">No user support conversations yet.</div>';
+  }
+
+  if (admActiveChatTid) renderAdminMsgrRoom(admActiveChatTid);
+}
+
+function openAdminMsgrThread(tid) {
+  admActiveChatTid = tid;
+  document.getElementById('admMsgrShell')?.classList.add('room-open');
+  renderAdminMessenger();
+}
+function closeAdminMsgrMobile() {
+  document.getElementById('admMsgrShell')?.classList.remove('room-open');
+}
+
+function renderAdminMsgrRoom(tid) {
+  const t = (LIVE.tickets || []).find(x => x.id === tid);
+  if (!t) return;
+  const name = t.display_name || (t.email ? t.email.split('@')[0] : t.user_id);
+  const head = document.getElementById('admMsgrRoomHead');
+  if (head) {
+    head.innerHTML = `
+      <button type="button" class="btn btn-ghost btn-sm msgr-back-btn" onclick="closeAdminMsgrMobile()">Back</button>
+      <div class="msgr-av-wrap" style="width:40px;height:40px;">
+        ${admUserAvatarHtml(t, 'msgr-av').replace('class="msgr-av"', 'class="msgr-av" style="width:40px;height:40px;font-size:14px;"')}
+        ${t.is_online ? '<span class="msgr-online-dot" style="width:10px;height:10px;"></span>' : ''}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(name)}</div>
+        <div class="muted" style="font-size:11px;">${t.is_online ? '<span style="color:#10b981;font-weight:800;">Active now</span>' : esc(t.email || t.user_id)} · ${esc(t.active_plan || 'FREE')}</div>
+      </div>
+      <button type="button" class="btn btn-forest btn-sm" onclick="setTicketStatus('${esc(t.id)}','${t.status === 'resolved' ? 'in_progress' : 'resolved'}')">${t.status === 'resolved' ? 'Reopen' : 'Resolve'}</button>`;
+  }
+
+  const msgs = Array.isArray(t.messages_json) ? t.messages_json : [];
+  const box = document.getElementById('admMsgrRoomMsgs');
+  if (box) {
+    const wasBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
+    let htmlParts = [];
+    let lastBucket = 0;
+    msgs.forEach(m => {
+      const tsMs = new Date(m.time || Date.now()).getTime();
+      if (!lastBucket || (tsMs - lastBucket) > 20 * 60_000) {
+        htmlParts.push(`<div class="msgr-date-sep">${esc(fmtMsgrSepHeader(tsMs))}</div>`);
+        lastBucket = tsMs;
+      }
+      const isAdm = m.sender === 'admin';
+      const av = isAdm
+        ? `<div class="msgr-mini-av"><img src="/admin-logo.png" alt="Officer"></div>`
+        : admUserAvatarHtml(t, 'msgr-mini-av');
+      let inner = '';
+      if (m.mediaType === 'image' && m.mediaData) {
+        inner += `<img src="${m.mediaData}" onclick="openAdmImgLight(this.src)" style="max-width:240px;max-height:240px;border-radius:12px;display:block;margin-bottom:${m.text?'6px':'0'};cursor:zoom-in;object-fit:contain;">`;
+      }
+      if (m.mediaType === 'audio' && m.mediaData) {
+        inner += `<audio controls src="${m.mediaData}" style="width:210px;max-width:100%;height:34px;margin-bottom:${m.text?'6px':'0'};"></audio>`;
+      }
+      if (m.text) inner += `<div>${esc(m.text)}</div>`;
+      inner += `<div class="msgr-msg-time">${esc(new Date(tsMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</div>`;
+      htmlParts.push(`<div class="msgr-msg-line ${isAdm ? 'admin' : 'user'}">${av}<div class="msgr-bub">${inner}</div></div>`);
+    });
+    box.innerHTML = htmlParts.join('') || '<div class="empty-state" style="margin:auto;">No messages yet.</div>';
+    if (wasBottom) box.scrollTop = box.scrollHeight;
+  }
+  const comp = document.getElementById('admMsgrComposer');
+  if (comp) comp.style.display = 'flex';
+}
+
+function renderAdmRoomAttach() {
+  const bar = document.getElementById('admRoomAttachBar');
+  if (!bar) return;
+  if (!admRoomMedia.mediaData) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+  bar.style.display = 'flex';
+  if (admRoomMedia.mediaType === 'image') {
+    bar.innerHTML = `<img src="${admRoomMedia.mediaData}" style="width:42px;height:42px;border-radius:10px;object-fit:cover;"><span style="flex:1;font-size:12px;font-weight:700;">Photo ready to send</span><button type="button" class="btn btn-ghost btn-sm" onclick="admRoomMedia={mediaType:'',mediaData:''};renderAdmRoomAttach()">Remove</button>`;
+  } else {
+    bar.innerHTML = `<audio controls src="${admRoomMedia.mediaData}" style="flex:1;height:32px;"></audio><button type="button" class="btn btn-ghost btn-sm" onclick="admRoomMedia={mediaType:'',mediaData:''};renderAdmRoomAttach()">Remove</button>`;
+  }
+}
+
+// Wire photo picker cleanly to Messenger Room when room is active
+const _prevTicketPic23 = onAdmTicketPhotoPicked;
+onAdmTicketPhotoPicked = function(input) {
+  if (admActiveChatTid && document.getElementById('view-pipeline')?.classList.contains('active')) {
+    const f = input.files && input.files[0]; input.value = '';
+    if (!f) return;
+    readCompressedAdminPhoto(f, (dataUrl) => {
+      admRoomMedia = { mediaType: 'image', mediaData: dataUrl };
+      renderAdmRoomAttach();
+      toast('Photo attached — press Send', 'ok');
+    });
+    return;
+  }
+  return _prevTicketPic23(input);
+};
+
+async function toggleAdmRoomVoice() {
+  const btn = document.getElementById('btnAdmRoomMic');
+  if (admRoomRec && admRoomRec.state === 'recording') {
+    admRoomRec.stop();
+    clearInterval(admRoomRecTmr);
+    if (btn) { btn.textContent = 'Voice'; btn.classList.remove('btn-danger'); btn.classList.add('btn-ghost'); }
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    admRoomChunks = []; admRoomSec = 0;
+    admRoomRec = new MediaRecorder(stream);
+    admRoomRec.ondataavailable = e => { if (e.data && e.data.size > 0) admRoomChunks.push(e.data); };
+    admRoomRec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const rd = new FileReader();
+      rd.onloadend = () => { admRoomMedia = { mediaType: 'audio', mediaData: rd.result }; renderAdmRoomAttach(); toast('Voice note ready', 'ok'); };
+      rd.readAsDataURL(new Blob(admRoomChunks, { type: 'audio/webm' }));
+    };
+    admRoomRec.start();
+    if (btn) { btn.textContent = 'Stop 00:00'; btn.classList.remove('btn-ghost'); btn.classList.add('btn-danger'); }
+    clearInterval(admRoomRecTmr);
+    admRoomRecTmr = setInterval(() => {
+      admRoomSec++;
+      const mm = String(Math.floor(admRoomSec / 60)).padStart(2, '0');
+      const ss = String(admRoomSec % 60).padStart(2, '0');
+      if (btn) btn.textContent = `Stop ${mm}:${ss}`;
+    }, 1000);
+  } catch (_) { toast('Microphone permission required', 'err'); }
+}
+
+async function sendAdmRoomMessage() {
+  if (!admActiveChatTid) return;
+  const inp = document.getElementById('admRoomTextIn');
+  const reply = (inp ? inp.value : '').trim();
+  if (!reply && !admRoomMedia.mediaData) return;
+  if (inp) inp.value = '';
+  const payload = { status: 'in_progress', reply, mediaType: admRoomMedia.mediaType || '', mediaData: admRoomMedia.mediaData || '' };
+  admRoomMedia = { mediaType: '', mediaData: '' };
+  renderAdmRoomAttach();
+  try {
+    await api(`/api/admin/support/${encodeURIComponent(admActiveChatTid)}`, { method: 'PATCH', body: JSON.stringify(payload) });
+    await loadAllRealData(false);
+    renderAdminMessenger();
+    const box = document.getElementById('admMsgrRoomMsgs'); if (box) box.scrollTop = box.scrollHeight;
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+// Hook renderPipelineView to render Messenger Inbox seamlessly!
+const _origRenderPipe23 = renderPipelineView;
+renderPipelineView = function() {
+  if (typeof _origRenderPipe23 === 'function') _origRenderPipe23();
+  renderAdminMessenger();
+};
+
+// Direct Message User -> automatically switches to Support Messenger Room for that user!
+const _origSubmitDm23 = submitAdminDirectMsg;
+submitAdminDirectMsg = async function() {
+  await _origSubmitDm23();
+  if (LIVE.tickets && LIVE.tickets[0]) {
+    closeM('ticketModal');
+    switchView('pipeline');
+    openAdminMsgrThread(LIVE.tickets[0].id);
+  }
+};
+
+// ==================== LIVE ANIMATED SERVER TELEMETRY ENGINE (4s LIVE FEED) ====================
+function fmtUptime(sec) {
+  const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return d > 0 ? `${d}d ${h}h ${m}m` : `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+async function pollLiveTelemetry() {
+  if (!adminToken) return;
+  try {
+    const t = await api('/api/admin/telemetry');
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const setW = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = Math.min(100, Math.max(4, pct)) + '%'; };
+    setT('telemCpu', `${t.cpuPct}%`);
+    setW('telemCpuBar', t.cpuPct);
+    setT('telemRam', `${t.ramRssMb} MB`);
+    setW('telemRamBar', (t.ramRssMb / 512) * 100);
+    setT('telemDbMs', `${t.dbLatencyMs} ms`);
+    setW('telemDbBar', Math.min(100, (t.dbLatencyMs / 250) * 100));
+    setT('telemReqMin', `${t.reqPerMin}/m · ${t.onlineUsers}`);
+    setW('telemReqBar', Math.min(100, Math.max(12, t.reqPerMin * 2)));
+    setT('telemUptimePill', `UPTIME ${fmtUptime(t.uptimeSec || 0)}`);
+    setT('telemMetaSub', `Node ${t.nodeVersion} · DB Connections: ${t.dbConnections} · Total Requests: ${Number(t.totalReqs).toLocaleString()} · Errors: ${t.totalErrs}`);
+    setT('telemClock', new Date().toLocaleTimeString());
+
+    telemLatHist.push(Number(t.dbLatencyMs || 20));
+    if (telemLatHist.length > 28) telemLatHist.shift();
+    const svg = document.getElementById('telemSparkSvg');
+    if (svg && telemLatHist.length >= 2) {
+      const maxV = Math.max(80, ...telemLatHist);
+      const pts = telemLatHist.map((v, i) => {
+        const x = (i / (telemLatHist.length - 1)) * 400;
+        const y = 48 - (v / maxV) * 40;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      svg.innerHTML = `
+        <defs><linearGradient id="spG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>
+        <polygon points="0,54 ${pts} 400,54" fill="url(#spG)"/>
+        <polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+  } catch (_) {}
+}
+setInterval(pollLiveTelemetry, 4000);
+setInterval(() => {
+  if (adminToken && document.getElementById('view-pipeline')?.classList.contains('active')) {
+    api('/api/admin/support').then(r => { if (r && r.tickets) { LIVE.tickets = r.tickets; renderAdminMessenger(); } }).catch(() => {});
+  }
+}, 4000);
+setTimeout(pollLiveTelemetry, 1200);
 
 </script>
 </body>

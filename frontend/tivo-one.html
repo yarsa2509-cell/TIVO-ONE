@@ -2637,6 +2637,68 @@
     box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.28);
   }
 
+
+  /* ============================================================================
+     TIVO ONE v23.0 — GEMINI LIVE VOICE, SLEEK PRO MEMBERSHIP & MESSENGER SUPPORT
+     ============================================================================ */
+  /* Sleek Pro Membership Pill (Zero cheesy yellow crown) */
+  .plan-pill {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(147, 197, 253, 0.35) !important;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+  }
+  .set-row-ic.amber {
+    background: linear-gradient(135deg, #0f172a, #2563eb) !important;
+    color: #ffffff !important;
+  }
+
+  /* Gemini Live Glowing Animated Multi-Ring Orb */
+  .voice-sky-orb {
+    position: relative;
+    background: radial-gradient(circle at 32% 30%, #7dd3fc 0%, #2563eb 48%, #0f172a 100%) !important;
+    box-shadow: 0 0 60px rgba(56, 189, 248, 0.55), inset 0 0 28px rgba(255, 255, 255, 0.32) !important;
+  }
+  .voice-sky-orb::before, .voice-sky-orb::after {
+    content: ''; position: absolute; inset: -14px; border-radius: 50%;
+    border: 2px solid rgba(96, 165, 250, 0.38); pointer-events: none;
+    animation: geminiRing 2.6s ease-out infinite;
+  }
+  .voice-sky-orb::after { inset: -28px; animation-delay: 1.1s; border-color: rgba(56, 189, 248, 0.24); }
+  .voice-sky-orb.listening::before, .voice-sky-orb.speaking::before {
+    animation-duration: 1.1s; border-color: rgba(56, 189, 248, 0.85);
+  }
+  @keyframes geminiRing {
+    0% { transform: scale(0.92); opacity: 0.9; }
+    100% { transform: scale(1.22); opacity: 0; }
+  }
+
+  /* Messenger-style Support Date Separators & User Profile Avatar */
+  .sup-date-sep {
+    align-self: center; font-size: 10px; font-weight: 800; letter-spacing: 0.45px;
+    color: var(--muted); padding: 3px 10px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); margin: 8px 0 4px;
+  }
+  .sup-msg-row.me { gap: 7px; }
+  .sup-user-av {
+    width: 26px; height: 26px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    background: linear-gradient(135deg, #2563eb, #0f172a); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900;
+    border: 1px solid var(--border);
+  }
+  .sup-user-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* World Atlas History Timeline & Traditional Culture Cards */
+  .hist-era-card {
+    padding: 12px 14px; border-radius: 16px; background: var(--surface-2);
+    border: 1px solid var(--border); border-left: 3.5px solid #2563eb; margin-bottom: 9px;
+  }
+  .hist-era-tag {
+    display: inline-block; font-size: 10px; font-weight: 850; padding: 2px 8px;
+    border-radius: 999px; background: rgba(37, 99, 235, 0.14); color: #2563eb; margin-bottom: 5px;
+  }
+  body.dark-mode .hist-era-tag { color: #93c5fd; background: rgba(59, 130, 246, 0.2); }
+
 </style>
 </head>
 <body>
@@ -2695,7 +2757,7 @@
           <div class="auth-in-row">
             <div class="auth-in-pill">
               <span class="ico-mail-slot" style="color:#64748b;"></span>
-              <input id="lgEmail" type="email" placeholder="Gmail (example@gmail.com)" autocomplete="email" onkeydown="if(event.key==='Enter')document.getElementById('lgPass').focus()">
+              <input id="lgEmail" type="email" placeholder="Gmail" autocomplete="email" onkeydown="if(event.key==='Enter')document.getElementById('lgPass').focus()">
             </div>
           </div>
 
@@ -2726,7 +2788,7 @@
         <!-- Direct Instant Sign Up (Zero OTP) -->
         <div id="authPaneReg" style="display:none;">
           <div class="auth-in-row"><div class="auth-in-pill"><span class="ico-u-slot" style="color:#64748b;"></span><input id="rgName" placeholder="Full Name"></div></div>
-          <div class="auth-in-row"><div class="auth-in-pill"><span class="ico-mail-slot" style="color:#64748b;"></span><input id="rgEmail" type="email" placeholder="Email (example@gmail.com)" autocomplete="email"></div></div>
+          <div class="auth-in-row"><div class="auth-in-pill"><span class="ico-mail-slot" style="color:#64748b;"></span><input id="rgEmail" type="email" placeholder="Email" autocomplete="email"></div></div>
           <div class="grid-2" style="margin-bottom:9px;">
             <div class="auth-in-pill"><input id="rgDob" type="date" title="Birthday"></div>
             <div class="auth-in-pill"><input id="rgPhone" type="tel" placeholder="Phone"></div>
@@ -2975,6 +3037,7 @@
         <div style="padding:8px 13px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;">
           <div class="chip-row" id="worldDetailTabs">
             <button class="chip active" data-wtab="overview" onclick="setWorldDetailTab('overview',this)">Overview &amp; Map</button>
+            <button class="chip" data-wtab="history" onclick="setWorldDetailTab('history',this)">History &amp; Culture</button>
             <button class="chip" data-wtab="places" onclick="setWorldDetailTab('places',this)">Heritage &amp; Places</button>
             <button class="chip" data-wtab="cities" onclick="setWorldDetailTab('cities',this)">Cities &amp; GPS</button>
             <button class="chip" data-wtab="media" onclick="setWorldDetailTab('media',this)">Photos &amp; Video</button>
@@ -3507,11 +3570,33 @@
             <div><div style="font-weight:700;font-size:13px;" id="lblAiAutoSpeakSet">AI Auto-Speak (အသံထွက်ဖတ်ပြ)</div><div class="muted">AI အဖြေများကို အလိုအလျောက် အသံထွက်ဖတ်ပြမည်</div></div>
             <div class="switch" id="swAiAutoSpeak2" onclick="togglePref('ai','autoSpeak')"></div>
           </div>
+          <div class="grid-2" style="margin-top:9px;">
+            <div class="field" style="margin-bottom:0;">
+              <label class="label" id="lblAiVoicePersona">AI Voice (အသံရွေးချယ်ရန်)</label>
+              <select class="select" id="setAiVoicePersona" onchange="setUserVoicePersona(this.value)">
+                <option value="onyx">Orion — Male (Deep)</option>
+                <option value="echo">Atlas — Male (Warm)</option>
+                <option value="ash">Zephyr — Male (Crisp)</option>
+                <option value="nova">Nova — Female (Clear)</option>
+                <option value="coral">Lyra — Female (Warm)</option>
+                <option value="shimmer">Aria — Female (Bright)</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label class="label" id="lblAiVoiceSpeed">Voice Speed (အသံအမြန်နှုန်း)</label>
+              <select class="select" id="setAiVoiceSpeed" onchange="setUserVoiceSpeed(this.value)">
+                <option value="1.0">1.0x — Standard</option>
+                <option value="1.15">1.15x — Crisp (Default)</option>
+                <option value="1.28">1.28x — Fast</option>
+                <option value="0.92">0.92x — Calm</option>
+              </select>
+            </div>
+          </div>
 
           <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
             <div class="sec-title"><span>AI မှတ်ခိုင်းရန် (Teach AI About You)</span><span class="badge b-ok" id="aiMemCntBadge">0</span></div>
             <div class="muted" style="font-size:11.5px;margin-bottom:8px;">သင့်အမည်၊ အလုပ်၊ စိတ်ကြိုက်ပုံစံ သို့မဟုတ် ကိုးကားပုံများကို မှတ်ခိုင်းထားနိုင်သည် (သင့်အကောင့်တစ်ခုတည်းအတွက်သာ လုံခြုံစွာ သီးသန့်သိမ်းမည်)။</div>
-            <div class="field"><input class="input" id="aiMemTitleIn" placeholder="ခေါင်းစဉ် (ဥပမာ - ကျွန်ုပ်၏ အလုပ် / စိတ်ကြိုက်ပုံစံ)"></div>
+            <div class="field"><input class="input" id="aiMemTitleIn" placeholder="မှတ်ဉာဏ် ခေါင်းစဉ်"></div>
             <div class="field"><textarea class="textarea" id="aiMemContentIn" rows="2" placeholder="AI မှတ်ထားစေလိုသော အချက်အလက် ရေးပါ..."></textarea></div>
             <div style="display:flex;align-items:center;gap:7px;margin-bottom:9px;flex-wrap:wrap;">
               <input type="file" id="aiMemImgIn" accept="image/*" style="display:none" onchange="onAIMemPhotoPicked(this)">
@@ -3685,7 +3770,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">22.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">23.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -3990,7 +4075,7 @@
           <div class="pay-acct-box" id="mmkAcctBox"></div>
           <div class="field">
             <label class="label">Transaction ID / လုပ်ငန်းစဉ်နံပါတ် (အနည်းဆုံး ၈ လုံး)</label>
-            <input class="input mono" id="payTxRefIn" placeholder="ဥပမာ - 2026113048291048">
+            <input class="input mono" id="payTxRefIn" placeholder="Transaction ID">
           </div>
           <div class="field">
             <label class="label">ငွေလွှဲပြေစာ ဓာတ်ပုံ (Receipt Screenshot — အော်တိုအတည်ပြုရန်)</label>
@@ -4120,7 +4205,18 @@
 <div class="voice-orb-overlay" id="voiceOrbOverlay">
   <div class="row-between" style="width:100%;padding:calc(14px + var(--safe-t)) 18px 8px;">
     <button class="ico-btn" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);color:#fff;" onclick="closeVoiceOrbMode()" id="btnOrbBack"></button>
-    <span style="font-size:13px;font-weight:800;letter-spacing:0.4px;color:#e2e8f0;">TIVO ONE VOICE</span>
+    <div style="display:flex;align-items:center;gap:7px;">
+      <span style="width:8px;height:8px;border-radius:50%;background:#38bdf8;box-shadow:0 0 10px #38bdf8;"></span>
+      <span style="font-size:13.5px;font-weight:900;letter-spacing:0.4px;color:#f8fafc;">TIVO LIVE</span>
+      <select id="orbVoiceQuickSel" onchange="setUserVoicePersona(this.value)" style="background:rgba(255,255,255,0.12);color:#e2e8f0;border:1px solid rgba(255,255,255,0.22);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;outline:none;">
+        <option value="onyx" style="color:#000;">Orion (M)</option>
+        <option value="echo" style="color:#000;">Atlas (M)</option>
+        <option value="ash" style="color:#000;">Zephyr (M)</option>
+        <option value="nova" style="color:#000;">Nova (F)</option>
+        <option value="coral" style="color:#000;">Lyra (F)</option>
+        <option value="shimmer" style="color:#000;">Aria (F)</option>
+      </select>
+    </div>
     <button class="ico-btn" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);color:#fff;" onclick="toggleVoiceOrbMute()" id="btnOrbMuteTop"></button>
   </div>
   <div class="voice-orb-stage">
@@ -4340,7 +4436,7 @@ const ICONS = {
   chat:     '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
   studio:   '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>',
   nasa:     '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="4.2" transform="rotate(-28 12 12)"/><circle cx="18.5" cy="6.5" r="1.3" fill="currentColor"/>',
-  crown:    '<path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/><line x1="2" y1="21" x2="22" y2="21"/>',
+  crown:    '<polygon points="12 2 21 9 12 22 3 9 12 2"/><line x1="3" y1="9" x2="21" y2="9"/><polyline points="8.5 9 12 22 15.5 9"/>',
   card:     '<rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/>',
   brain:    '<path d="M9.5 2a3.5 3.5 0 0 0-3.4 2.7A3.5 3.5 0 0 0 3 8.1a3.5 3.5 0 0 0 1.4 2.8A3.5 3.5 0 0 0 6 17.5a3.5 3.5 0 0 0 3.5 3.5H11V2H9.5z"/><path d="M14.5 2a3.5 3.5 0 0 1 3.4 2.7A3.5 3.5 0 0 1 21 8.1a3.5 3.5 0 0 1-1.4 2.8A3.5 3.5 0 0 1 18 17.5a3.5 3.5 0 0 1-3.5 3.5H13V2h1.5z"/>',
   check:    '<polyline points="20 6 9 17 4 12"/>',
@@ -6579,56 +6675,60 @@ function togglePref(sec, key) {
 
 function renderSettings() {
   const me = getMe(); if (!me) return;
+  if (!me.prefs) me.prefs = { ai: {}, chat: {}, map: {}, news: {}, apps: {} };
+  if (!me.prefs.ai) me.prefs.ai = {};
+  if (!me.prefs.news) me.prefs.news = {};
+  if (!me.prefs.apps) me.prefs.apps = {};
+  if (!me.sounds) me.sounds = { notif: 'chime' };
+  if (!me.notifs) me.notifs = { master: true, chat: true };
   const p = me.prefs;
-  document.getElementById('setSubId').textContent = `${me.id} • ${me.email || ''}`;
-  document.getElementById('setAvPreview').innerHTML = avInner(me);
-  document.getElementById('setDispName').textContent = me.name;
-  document.getElementById('setDispId').textContent = 'USER ID: ' + me.id;
-  document.getElementById('setRegTime').textContent = 'Registered: ' + formatFullTimestamp(me.createdAt);
-  document.getElementById('setNameIn').value = me.name || '';
-  document.getElementById('setDobIn').value = me.birthday || '';
-  document.getElementById('setEmailIn').value = me.email || '';
-  document.getElementById('setPhoneIn').value = me.phone || '';
-  document.getElementById('setAddrIn').value = me.address || '';
-  document.getElementById('setNoteIn').value = me.note || '';
-  document.getElementById('setNotePriv').value = me.notePrivacy || 'public';
 
-  // AI settings
-  document.getElementById('setAiStyle').value = p.ai.style || 'detailed';
-  document.getElementById('swAiStream').classList.toggle('on', p.ai.streaming !== false);
-  document.getElementById('swAiCards').classList.toggle('on', p.ai.linkCards !== false);
-  document.getElementById('swAiHist').classList.toggle('on', p.ai.saveHistory !== false);
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const setSw = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('on', Boolean(on)); };
 
-  // Chat & Sound settings
-  document.getElementById('swChRead').classList.toggle('on', p.chat.readReceipts !== false);
-  document.getElementById('swChOnline').classList.toggle('on', p.chat.onlineStatus !== false);
-  document.getElementById('swChAutoDl').classList.toggle('on', p.chat.autoMedia !== false);
-  document.getElementById('selVoiceRing').value = me.sounds.voiceRing || 'crystal';
-  document.getElementById('selVideoRing').value = me.sounds.videoRing || 'aurora';
-  document.getElementById('selNotifTone').value = me.sounds.notif || 'chime';
+  setTxt('setSubId', `${me.id} • ${me.email || ''}`);
+  const avP = document.getElementById('setAvPreview'); if (avP) avP.innerHTML = avInner(me);
+  setTxt('setDispName', me.name || 'User');
+  setTxt('setDispId', 'USER ID: ' + me.id);
+  setTxt('setRegTime', 'Registered: ' + formatFullTimestamp(me.createdAt));
+  setVal('setNameIn', me.name || '');
+  setVal('setDobIn', me.birthday || '');
+  setVal('setEmailIn', me.email || '');
+  setVal('setPhoneIn', me.phone || '');
+  setVal('setAddrIn', me.address || '');
+  setVal('setNoteIn', me.note || '');
+  setVal('setNotePriv', me.notePrivacy || 'public');
 
-  // Map, News, Apps settings
-  document.getElementById('setMapType').value = p.map.type || 'h';
-  document.getElementById('setMapUnit').value = p.map.unit || 'km';
-  document.getElementById('swMapGps').classList.toggle('on', p.map.autoGps !== false);
-  document.getElementById('swMapWx').classList.toggle('on', p.map.showWeather !== false);
-  document.getElementById('setNewsCat').value = p.news.defaultCat || 'world';
-  document.getElementById('swNewsImg').classList.toggle('on', p.news.showPhotos !== false);
-  document.getElementById('swNewsAlert').classList.toggle('on', p.news.breakingAlerts !== false);
-  document.getElementById('setAppsMode').value = p.apps.launchMode || 'app';
-  document.getElementById('swAppsPop').classList.toggle('on', p.apps.showPopular !== false);
+  // AI settings (EVERY switch synced cleanly!)
+  setVal('setAiStyle', p.ai.style || 'detailed');
+  setSw('swAiStream', p.ai.streaming !== false);
+  setSw('swAiCards', p.ai.linkCards !== false);
+  setSw('swAiHist', p.ai.saveHistory !== false);
+  setSw('swAiMemory', p.ai.useMemory !== false);
+  setSw('swAiAutoSpeak', Boolean(p.ai.autoSpeak));
+  setSw('swAiAutoSpeak2', Boolean(p.ai.autoSpeak));
+  if (typeof window.syncVoicePrefSelects === 'function') window.syncVoicePrefSelects();
 
-  const blUsers = (me.blocked || []).map(id => st.users.find(u => u.id === id) || { id, name: id });
-  document.getElementById('blockedListWrap').innerHTML = blUsers.map(u => `<div class="row-between" style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span><b>${esc(u.name)}</b> <span class="mono muted">${u.id}</span></span><button class="btn btn-ok btn-sm" onclick="unblockUserId('${u.id}')">Unblock</button></div>`).join('') || `<div class="muted">Block ထားသူ မရှိပါ</div>`;
+  // Notification Sound, News & Mini Apps
+  setVal('selNotifTone', me.sounds.notif || 'chime');
+  setVal('setNewsCat', p.news.defaultCat || 'world');
+  setSw('swNewsImg', p.news.showPhotos !== false);
+  setSw('swNewsAlert', p.news.breakingAlerts !== false);
+  setVal('setAppsMode', p.apps.launchMode || 'app');
+  setSw('swAppsPop', p.apps.showPopular !== false);
 
-  document.getElementById('lang30Sel').value = curLangCode;
-  document.getElementById('swNM').classList.toggle('on', !!me.notifs.master);
-  document.getElementById('swNC').classList.toggle('on', !!me.notifs.chat);
-  document.getElementById('swDark').classList.toggle('on', document.body.classList.contains('dark-mode'));
+  // Language, Notifications, Motion & Display
+  setVal('lang30Sel', curLangCode);
+  setSw('swNM', Boolean(me.notifs.master));
+  setSw('swNC', Boolean(me.notifs.chat));
+  setSw('swAnim', localStorage.getItem('TIVO_ANIM_V10') !== 'off');
 
-  const curFs = localStorage.getItem('TIVO_FS_V10') || 'md', fKeys = ['sm','md','lg'];
-  document.querySelectorAll('#fsBtns button').forEach((b,i) => { b.className = `btn ${fKeys[i]===curFs?'btn-black':'btn-ghost'} btn-sm`; b.style.width='100%'; });
-  document.getElementById('setDevMeta').textContent = `${devInfo.langName} (${devInfo.locale}) | ${devInfo.tz} | ${curLoc.name}`;
+  const curFs = localStorage.getItem('TIVO_FS_V10') || 'md', fKeys = ['sm', 'md', 'lg'];
+  document.querySelectorAll('#fsBtns button').forEach((b, i) => {
+    b.className = `btn ${fKeys[i] === curFs ? 'btn-black' : 'btn-ghost'} btn-sm`;
+    b.style.width = '100%';
+  });
 }
 
 function saveSoundPref(k, v) { const me=getMe(); if(!me)return; me.sounds[k]=v; saveState(st); previewSound(k==='notif'?'notif':'ring', v); toast('Sound saved'); }
@@ -15212,9 +15312,7 @@ sendTivoAI = async function() {
     window.applyLanguageUI();
     window.renderAIHistoryList();
     if (supportPollTimer) clearInterval(supportPollTimer);
-    supportPollTimer = setInterval(() => {
-      if (document.getElementById('supportDrawer')?.classList.contains('open')) window.loadUserSupportTickets();
-    }, 15000);
+    /* v23: replaced by single canonical Messenger support sync */
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV20, 280));
@@ -15762,10 +15860,7 @@ sendTivoAI = async function() {
     window.renderSupportMessages();
     syncLiveSupportThread(true);
     clearInterval(v21SupPoll);
-    v21SupPoll = setInterval(() => {
-      if (document.getElementById('supportDrawer')?.classList.contains('open')) syncLiveSupportThread(false);
-      else clearInterval(v21SupPoll);
-    }, 4000);
+    /* v23: replaced by single canonical Messenger support sync */
   };
 
   // Override sendSupportMsg to use restored window._v21ActiveTicketId cleanly
@@ -16626,9 +16721,7 @@ sendTivoAI = async function() {
     window.renderSupportMessages();
   };
 
-  setInterval(() => {
-    if (document.getElementById('supportDrawer')?.classList.contains('open')) syncSupportMediaThreads(false);
-  }, 3500);
+  /* v23: replaced by single canonical Messenger support sync */
 
   // ---------------- 4. 100% COMPLETE FULL-APP 30-LANGUAGE TRANSLATOR ----------------
   // Maps ALL remaining static English labels/placeholders cleanly into Burmese, Thai, Chinese, Japanese, Korean, etc., and restores English cleanly!
@@ -16828,6 +16921,613 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV22, 320));
   else setTimeout(bootV22, 320);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v23.0 MASTER OFFICIAL ENGINE
+// ============================================================================
+(function initTivoV23Official() {
+  // ---------------- A. SINGLE CANONICAL DEDUPLICATED MESSENGER SUPPORT SYNC (ZERO DUPLICATES!) ----------------
+  let v23CanonThread = null;
+  let v23BotMessages = [];
+  let v23SupTimer = null;
+  let v23LastSrvCount = 0;
+
+  function fmtSupDateSep(ts) {
+    const d = new Date(ts || Date.now());
+    return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase() +
+      ' AT ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function userMiniAvHtml(me) {
+    const nm = (me && me.name) || 'U';
+    if (me && me.avatar && /^(https?:|data:image\/)/i.test(me.avatar)) {
+      return `<div class="sup-user-av"><img src="${esc(me.avatar)}" alt="${esc(nm)}" onerror="this.remove()"></div>`;
+    }
+    return `<div class="sup-user-av">${esc(nm.slice(0, 1).toUpperCase())}</div>`;
+  }
+
+  window.loadUserSupportTickets = async function(silent = true) {
+    const me = getMe(); if (!me) return;
+    try {
+      const d = await tivoMessengerRequest('/api/support/my-tickets');
+      const list = d.tickets || [];
+      v23CanonThread = list[0] || null;
+      if (v23CanonThread) window._v21ActiveTicketId = v23CanonThread.id;
+
+      // Render single canonical conversation card in Settings -> Help & Support
+      const box = document.getElementById('userSupportTicketsList');
+      if (box) {
+        if (!v23CanonThread) {
+          box.innerHTML = `<div class="muted" style="font-size:12px;">${curLangCode === 'my' ? 'တာဝန်ရှိသူနှင့် စကားပြောမှတ်တမ်း မရှိသေးပါ။' : 'No officer conversation yet.'}</div>`;
+        } else {
+          const msgs = Array.isArray(v23CanonThread.messages_json) ? v23CanonThread.messages_json : [];
+          const last = msgs[msgs.length - 1];
+          const prevTxt = last ? (last.text || (last.mediaType === 'image' ? '[Photo]' : '[Voice Note]')) : v23CanonThread.message;
+          box.innerHTML = `
+            <div class="sup-ticket-card" onclick="openSupportDrawer();switchSupportToLiveOfficer();" style="cursor:pointer;display:flex;align-items:center;gap:10px;">
+              <div class="sup-bot-av" style="width:40px;height:40px;"><img src="/admin-logo.png" alt="Officer"></div>
+              <div style="flex:1;min-width:0;">
+                <div class="row-between">
+                  <strong style="font-size:13px;">TIVO Official Officer</strong>
+                  <span class="mono muted" style="font-size:10px;">${esc(fmtSupDateSep(last ? last.time : v23CanonThread.created_at))}</span>
+                </div>
+                <div class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${esc(prevTxt || '')}</div>
+              </div>
+              <span class="badge ${v23CanonThread.status === 'resolved' ? 'b-ok' : 'b-ind'}">${msgs.length}</span>
+            </div>`;
+        }
+      }
+
+      // Check for new Officer message toast
+      const srvMsgs = (v23CanonThread && Array.isArray(v23CanonThread.messages_json)) ? v23CanonThread.messages_json : [];
+      const admCnt = srvMsgs.filter(m => m.sender === 'admin').length;
+      if (!silent && admCnt > v23LastSrvCount) {
+        toast(curLangCode === 'my' ? 'တာဝန်ရှိသူထံမှ စာအသစ် ဝင်ရောက်လာပါပြီ' : 'New reply from Support Officer', 'ok');
+      }
+      v23LastSrvCount = admCnt;
+
+      if (document.getElementById('supportDrawer')?.classList.contains('open')) {
+        window.renderSupportMessages();
+      }
+    } catch (_) {}
+  };
+
+  window.renderSupportMessages = function() {
+    const me = getMe(); if (!me) return;
+    if (!st.supportThreads) st.supportThreads = {};
+    if (!st.supportThreads[me.id]) {
+      st.supportThreads[me.id] = { escalated: false, status: 'OPEN', updatedAt: Date.now(), messages: [] };
+    }
+    const th = st.supportThreads[me.id];
+    const isOfficerMode = Boolean(th.escalated);
+
+    document.getElementById('btnSupModeBot')?.classList.toggle('active', !isOfficerMode);
+    document.getElementById('btnSupModeOfficer')?.classList.toggle('active', isOfficerMode);
+    const bdg = document.getElementById('supModeBadge');
+    const rst = document.getElementById('btnSupResetBot');
+    if (bdg) { bdg.textContent = isOfficerMode ? 'LIVE OFFICER' : 'APP BOT'; bdg.className = 'badge ' + (isOfficerMode ? 'b-ok' : 'b-ind'); }
+    if (rst) rst.style.display = isOfficerMode ? 'inline-flex' : 'none';
+
+    // Strict separation: Officer Mode renders ONLY canonical server messages (ZERO duplicates!). Bot Mode renders clean AI Bot messages!
+    let list = [];
+    if (isOfficerMode) {
+      list = (v23CanonThread && Array.isArray(v23CanonThread.messages_json)) ? v23CanonThread.messages_json : [];
+    } else {
+      if (!v23BotMessages.length) {
+        v23BotMessages = [{
+          id: 'BOT-WELCOME', sender: 'bot',
+          text: curLangCode === 'my'
+            ? 'မင်္ဂလာပါ။ TIVO ONE Support Bot ဖြစ်ပါသည်။ App အသုံးပြုပုံများကို မေးနိုင်သလို အပေါ်ရှိ "တာဝန်ရှိသူ (Live Officer)" ကို နှိပ်၍ စာ၊ ပုံ၊ အသံဖိုင်များဖြင့် တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။'
+            : 'Hello! I am TIVO ONE Support Bot. Ask any app question here, or tap "Live Officer" above to message our team directly with text, photos, or voice notes.',
+          time: Date.now()
+        }];
+      }
+      list = v23BotMessages;
+    }
+
+    const wrap = document.getElementById('supMessages');
+    if (!wrap) return;
+    const wasBottom = (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight) < 90;
+
+    if (isOfficerMode && !list.length) {
+      wrap.innerHTML = `<div class="sup-date-sep">${esc(fmtSupDateSep(Date.now()))}</div><div class="muted" style="text-align:center;padding:24px 16px;font-size:12.5px;">${curLangCode === 'my' ? 'တာဝန်ရှိသူနှင့် တိုက်ရိုက်စကားပြောခန်း အသင့်ဖြစ်နေပါပြီ။ စာ၊ ပုံ သို့မဟုတ် အသံဖိုင် ပေးပို့နိုင်ပါသည်။' : 'Direct Officer Messenger is ready. Send a message, photo, or voice note below.'}</div>`;
+      return;
+    }
+
+    let parts = [];
+    let lastBucket = 0;
+    list.forEach(m => {
+      const ts = new Date(m.time || Date.now()).getTime();
+      if (!lastBucket || (ts - lastBucket) > 20 * 60_000) {
+        parts.push(`<div class="sup-date-sep">${esc(fmtSupDateSep(ts))}</div>`);
+        lastBucket = ts;
+      }
+      const isMe = m.sender === 'user';
+      const isOfficer = m.sender === 'admin' || m.sender === 'officer';
+      const leftAv = !isMe ? `<div class="sup-bot-av"><img src="${isOfficer ? '/admin-logo.png' : '/bot-logo.png'}" alt="Support"></div>` : '';
+      const rightAv = isMe ? userMiniAvHtml(me) : '';
+      let body = isOfficer ? `<div class="sup-officer-tag">OFFICIAL OFFICER</div>` : '';
+      if (m.mediaType === 'image' && m.mediaData) {
+        body += `<div class="media-box" style="margin-bottom:${m.text ? '6px' : '0'};"><img class="chat-img" src="${m.mediaData}" onclick="openImageLightbox(this.src)" style="max-width:230px;max-height:230px;object-fit:contain;border-radius:12px;"></div>`;
+      }
+      if (m.mediaType === 'audio' && m.mediaData) {
+        body += `<div style="margin-bottom:${m.text ? '6px' : '0'};"><audio controls src="${m.mediaData}" style="width:210px;max-width:100%;height:34px;"></audio></div>`;
+      }
+      if (m.text) body += renderFormattedAI(m.text, true);
+      parts.push(`<div class="sup-msg-row ${isMe ? 'me' : 'them'}">${leftAv}<div class="bubble" style="max-width:80%;${isMe ? 'background:#2563eb;color:#ffffff;' : ''}">${body}<div class="msg-meta"><span>${fmtShortTime(ts)}</span></div></div>${rightAv}</div>`);
+    });
+    wrap.innerHTML = parts.join('');
+    if (wasBottom) wrap.scrollTop = wrap.scrollHeight;
+  };
+
+  window.openSupportDrawer = function() {
+    document.getElementById('supportDrawer')?.classList.add('open');
+    window.renderSupportMessages();
+    window.loadUserSupportTickets(true);
+    clearInterval(v23SupTimer);
+    v23SupTimer = setInterval(() => {
+      if (document.getElementById('supportDrawer')?.classList.contains('open')) window.loadUserSupportTickets(false);
+      else clearInterval(v23SupTimer);
+    }, 3500);
+  };
+
+  window.switchSupportToLiveOfficer = async function() {
+    const me = getMe(); if (!me) return toast('အကောင့်ဝင်ပါ', 'warn');
+    if (!st.supportThreads) st.supportThreads = {};
+    if (!st.supportThreads[me.id]) st.supportThreads[me.id] = { escalated: true, status: 'ESCALATED', updatedAt: Date.now(), messages: [] };
+    st.supportThreads[me.id].escalated = true;
+    saveState(st);
+    await window.loadUserSupportTickets(true);
+    window.renderSupportMessages();
+  };
+
+  window.resetSupportToBot = function() {
+    const me = getMe();
+    if (me && st.supportThreads && st.supportThreads[me.id]) {
+      st.supportThreads[me.id].escalated = false;
+      saveState(st);
+    }
+    window.renderSupportMessages();
+  };
+
+  window.sendSupportMsg = async function(mediaType = '', mediaData = '') {
+    const me = getMe(); if (!me) return toast('အကောင့်ဝင်ပါ', 'warn');
+    if (!st.supportThreads) st.supportThreads = {};
+    if (!st.supportThreads[me.id]) st.supportThreads[me.id] = { escalated: false, status: 'OPEN', updatedAt: Date.now(), messages: [] };
+    const th = st.supportThreads[me.id];
+    const inp = document.getElementById('supInput');
+    const txt = (inp ? inp.value : '').trim();
+    if (!txt && !mediaData) return;
+    if (inp) inp.value = '';
+
+    const wantsOfficer = /လူနဲ့|တာဝန်ခံ|တာဝန်ရှိသူ|တိုက်ရိုက်ဆက်|human|officer|agent|staff/i.test(txt);
+    if (wantsOfficer || th.escalated || mediaType === 'audio') {
+      th.escalated = true;
+      saveState(st);
+      try {
+        const res = await tivoMessengerRequest('/api/support/tickets', {
+          method: 'POST',
+          body: JSON.stringify({
+            subject: (txt || (mediaType === 'image' ? 'Photo Support' : 'Voice Support')).slice(0, 120),
+            message: txt,
+            mediaType,
+            mediaData
+          })
+        });
+        if (res && Array.isArray(res.messages)) {
+          v23CanonThread = { ...(v23CanonThread || {}), id: res.id, status: res.status, messages_json: res.messages };
+          window._v21ActiveTicketId = res.id;
+        }
+        window.renderSupportMessages();
+        const w = document.getElementById('supMessages'); if (w) w.scrollTop = w.scrollHeight;
+      } catch (e) {
+        toast('ပို့မရပါ: ' + e.message, 'err');
+      }
+      return;
+    }
+
+    // AI Support Bot mode
+    v23BotMessages.push({ id: 'BU-' + Date.now(), sender: 'user', text: txt, mediaType, mediaData, time: Date.now() });
+    window.renderSupportMessages();
+    try {
+      const res = await callTivoAI(
+        st,
+        v23BotMessages.slice(-6).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text || '[Photo]' })),
+        TIVO_SUPPORT_BOT_SYSTEM + '\nReply helpfully and concisely in the user language. Zero emojis.',
+        mediaType === 'image' ? mediaData : null
+      );
+      const replyTxt = (res.text || '').replace(/\[ESCALATE\]/gi, '').trim() || 'အကူအညီလိုအပ်သည်ကို ထပ်မံမေးနိုင်ပါသည်။';
+      v23BotMessages.push({ id: 'BB-' + Date.now(), sender: 'bot', text: replyTxt, time: Date.now() });
+    } catch (_) {
+      v23BotMessages.push({ id: 'BB-' + Date.now(), sender: 'bot', text: 'တာဝန်ရှိသူနှင့် တိုက်ရိုက်ဆက်သွယ်ရန် အပေါ်ရှိ "တာဝန်ရှိသူ (Live Officer)" ကို နှိပ်ပါ။', time: Date.now() });
+    }
+    window.renderSupportMessages();
+  };
+
+  // Sync user's real profile picture to PostgreSQL whenever they save profile or upload avatar!
+  const _origSaveProf23 = window.saveProfile;
+  window.saveProfile = function() {
+    if (typeof _origSaveProf23 === 'function') _origSaveProf23();
+    const me = getMe();
+    if (me) {
+      tivoMessengerRequest('/api/users/me/profile', {
+        method: 'PUT',
+        body: JSON.stringify({
+          displayName: me.name || '', phone: me.phone || '', birthday: me.birthday || '',
+          address: me.address || '', avatarUrl: me.avatar || '', note: me.note || '', notePrivacy: me.notePrivacy || 'public'
+        })
+      }).catch(() => {});
+    }
+  };
+
+  // ---------------- B. GEMINI LIVE VOICE — 6 DISTINCT VOICES (UNIQUE PER USER) + CRISP 1.15x SPEED ----------------
+  const AI_VOICE_PROFILES = {
+    onyx:    { label: 'Orion (Male)',   gender: 'male',   pitch: 0.84, rateMul: 1.00 },
+    echo:    { label: 'Atlas (Male)',   gender: 'male',   pitch: 0.94, rateMul: 1.02 },
+    ash:     { label: 'Zephyr (Male)',  gender: 'male',   pitch: 1.02, rateMul: 1.06 },
+    nova:    { label: 'Nova (Female)',  gender: 'female', pitch: 1.08, rateMul: 1.02 },
+    coral:   { label: 'Lyra (Female)',  gender: 'female', pitch: 1.15, rateMul: 1.00 },
+    shimmer: { label: 'Aria (Female)',  gender: 'female', pitch: 1.22, rateMul: 1.05 }
+  };
+  const VOICE_KEYS = Object.keys(AI_VOICE_PROFILES);
+
+  window.getUserAssignedVoice = function() {
+    const me = getMe();
+    if (me && me.prefs && me.prefs.ai && me.prefs.ai.voicePersona && AI_VOICE_PROFILES[me.prefs.ai.voicePersona]) {
+      return me.prefs.ai.voicePersona;
+    }
+    // Deterministically assign a unique voice per user ID so users don't all share the same single female voice!
+    const seed = String((me && me.id) || 'TIVO-DEFAULT');
+    let h = 0;
+    for (let i = 0; i < seed.length; i++) h = ((h << 5) - h) + seed.charCodeAt(i);
+    return VOICE_KEYS[Math.abs(h) % VOICE_KEYS.length];
+  };
+
+  window.getUserVoiceSpeed = function() {
+    const me = getMe();
+    const s = Number(me && me.prefs && me.prefs.ai && me.prefs.ai.voiceSpeed);
+    return Number.isFinite(s) && s >= 0.8 && s <= 1.5 ? s : 1.15;
+  };
+
+  window.syncVoicePrefSelects = function() {
+    const v = window.getUserAssignedVoice();
+    const sp = String(window.getUserVoiceSpeed());
+    const s1 = document.getElementById('setAiVoicePersona'); if (s1) s1.value = v;
+    const s2 = document.getElementById('orbVoiceQuickSel'); if (s2) s2.value = v;
+    const s3 = document.getElementById('setAiVoiceSpeed'); if (s3) s3.value = sp;
+  };
+
+  window.setUserVoicePersona = function(val) {
+    const me = getMe(); if (!me) return;
+    if (!me.prefs.ai) me.prefs.ai = {};
+    me.prefs.ai.voicePersona = AI_VOICE_PROFILES[val] ? val : 'onyx';
+    saveState(st);
+    window.syncVoicePrefSelects();
+    toast(`AI Voice: ${AI_VOICE_PROFILES[me.prefs.ai.voicePersona].label}`, 'ok');
+  };
+
+  window.setUserVoiceSpeed = function(val) {
+    const me = getMe(); if (!me) return;
+    if (!me.prefs.ai) me.prefs.ai = {};
+    me.prefs.ai.voiceSpeed = Number(val) || 1.15;
+    saveState(st);
+    window.syncVoicePrefSelects();
+    toast(`Voice Speed: ${me.prefs.ai.voiceSpeed}x`, 'ok');
+  };
+
+  // Override playTivoSpeechText to use user's unique voice persona & crisp speed (1.15x default — NEVER slow!)
+  window.playTivoSpeechText = async function(rawText, inOrb = false) {
+    const clean = String(rawText || '')
+      .replace(/\[GEN_IMAGE:[^\]]+\]/gi, '')
+      .replace(/```[\s\S]*?```/g, ' code ')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/[*#`_~>]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 1400);
+    if (!clean) return;
+    window.stopAllTivoAudio();
+
+    const voiceId = window.getUserAssignedVoice();
+    const vProf = AI_VOICE_PROFILES[voiceId] || AI_VOICE_PROFILES.onyx;
+    const baseSpeed = window.getUserVoiceSpeed();
+    const effectiveRate = Math.min(1.45, Math.max(0.88, Number((baseSpeed * vProf.rateMul).toFixed(2))));
+
+    const orb = document.getElementById('voiceSkyOrb');
+    const stBtn = document.getElementById('btnOrbStopAudio');
+    const repBtn = document.getElementById('btnOrbReplay');
+    const statusEl = document.getElementById('voiceOrbStatus');
+    if (inOrb && statusEl) statusEl.textContent = `${vProf.label} ပြန်လည်ပြောဆိုနေသည်...`;
+
+    // 1. Server Multilingual Neural TTS with distinct voice + crisp speed
+    try {
+      const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+      const fb = await getTivoFirebaseAuth();
+      if (apiBase && fb && fb.auth && fb.auth.currentUser) {
+        const idToken = await fb.auth.currentUser.getIdToken();
+        const r = await fetch(apiBase + '/api/ai/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+          body: JSON.stringify({ text: clean, voice: voiceId, speed: effectiveRate, lang: curLangCode || 'my' })
+        });
+        if (r.ok) {
+          const blob = await r.blob();
+          if (blob.size > 300) {
+            const url = URL.createObjectURL(blob);
+            const pl = document.getElementById('tivoVoicePlayer');
+            pl.src = url;
+            pl.playbackRate = effectiveRate;
+            // Apply subtle natural timbre distinction for male vs female voices when browser preservesPitch is supported
+            try { pl.preservesPitch = (vProf.gender === 'female'); } catch (_) {}
+            pl.onplay = () => {
+              orb?.classList.add('speaking');
+              if (stBtn) stBtn.style.display = 'inline-flex';
+              if (repBtn) repBtn.style.display = 'inline-flex';
+            };
+            pl.onended = () => {
+              orb?.classList.remove('speaking');
+              if (stBtn) stBtn.style.display = 'none';
+              if (inOrb && statusEl) statusEl.textContent = 'Orb ကို နှိပ်၍ ထပ်မံပြောနိုင်ပါသည်';
+            };
+            await pl.play();
+            return;
+          }
+        }
+      }
+    } catch (_) {}
+
+    // 2. Crisp Offline SpeechSynthesis with Male/Female Voice Selection & Distinct Pitch/Rate
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const voices = window.speechSynthesis.getVoices() || [];
+      const isMy = /[\u1000-\u109F]/.test(clean);
+      const wantLang = isMy ? 'my' : (curLangCode || 'en');
+      const langVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith(wantLang));
+      const pool = langVoices.length ? langVoices : voices;
+      const genderMatch = pool.find(v => vProf.gender === 'male'
+        ? /male|david|mark|alex|daniel|george|guy|andrew/i.test(v.name)
+        : /female|samantha|zira|karen|sara|aria|jenny|victoria/i.test(v.name)
+      ) || pool[VOICE_KEYS.indexOf(voiceId) % Math.max(1, pool.length)];
+
+      const u = new SpeechSynthesisUtterance(clean.slice(0, 600));
+      if (genderMatch) u.voice = genderMatch;
+      u.lang = isMy ? 'my-MM' : (curLangCode || 'en-US');
+      u.rate = effectiveRate;
+      u.pitch = vProf.pitch;
+      orb?.classList.add('speaking');
+      if (stBtn) stBtn.style.display = 'inline-flex';
+      if (repBtn) repBtn.style.display = 'inline-flex';
+      u.onend = u.onerror = () => {
+        orb?.classList.remove('speaking');
+        if (stBtn) stBtn.style.display = 'none';
+        if (inOrb && statusEl) statusEl.textContent = 'Orb ကို နှိပ်၍ ထပ်မံပြောနိုင်ပါသည်';
+      };
+      window.speechSynthesis.speak(u);
+    }
+  };
+
+  // ---------------- C. DEEP WORLD ATLAS (ANCIENT HISTORY, DYNASTIES, TRADITIONS & NATIVE MYANMAR SUPPORT) ----------------
+  const RICH_COUNTRY_PROFILES = {
+    MM: {
+      my: {
+        overview: 'မြန်မာနိုင်ငံ (ပြည်ထောင်စုသမ္မတမြန်မာနိုင်ငံတော်) သည် အရှေ့တောင်အာရှတွင် တည်ရှိပြီး နှစ်ထောင်ချီ ရှေးဟောင်းသမိုင်းကြောင်း၊ ဗုဒ္ဓဘာသာယဉ်ကျေးမှု အမွေအနှစ်များနှင့် တိုင်းရင်းသားလူမျိုးပေါင်း ၁၃၅ မျိုး စုပေါင်းနေထိုင်ရာ နိုင်ငံဖြစ်ပါသည်။',
+        eras: [
+          ['ဘီစီ ၂ ရာစု – အေဒီ ၉ ရာစု', 'ပျူခေတ် (Pyu City-States)', 'ဟန်လင်း၊ ဗိဿနိုးနှင့် သရေခေတ္တရာ ရှေးဟောင်းပျူမြို့ပြနိုင်ငံများသည် UNESCO ကမ္ဘာ့အမွေအနှစ်စာရင်းဝင်ဖြစ်ပြီး ဗုဒ္ဓဘာသာနှင့် မြန်မာအက္ခရာအခြေခံကို စတင်ထွန်းကားစေခဲ့သည်။'],
+          ['အေဒီ ၁၀၄၄ – ၁၂၈၇', 'ပုဂံခေတ် (Bagan Empire)', 'အနော်ရထာမင်းကြီး တည်ထောင်ခဲ့သော ပထမမြန်မာနိုင်ငံတော်ဖြစ်ပြီး စေတီပုထိုးပေါင်း ၂,၂၀၀ ကျော် တည်ရှိကာ ထေရဝါဒဗုဒ္ဓဘာသာနှင့် မြန်မာစာပေ အထွတ်အထိပ်သို့ ရောက်ရှိခဲ့သည်။'],
+          ['အေဒီ ၁၃၆၄ – ၁၇၅၂', 'အင်းဝနှင့် တောင်ငူခေတ်', 'ဘုရင့်နောင်မင်းတရားကြီး လက်ထက်တွင် အရှေ့တောင်အာရှ၌ အကျယ်ပြန့်ဆုံး ဒုတိယမြန်မာနိုင်ငံတော်ကို တည်ထောင်နိုင်ခဲ့ပြီး မြန်မာကဗျာစာပေ ထွန်းကားခဲ့သည်။'],
+          ['အေဒီ ၁၇၅၂ – ၁၈၈၅', 'ကုန်းဘောင်ခေတ် (Konbaung Dynasty)', 'အလောင်းဘုရား တည်ထောင်ခဲ့သော တတိယမြန်မာနိုင်ငံတော်ဖြစ်ပြီး မန္တလေးရတနာပုံနန်းတော်နှင့် ကမ္ဘာ့အကြီးဆုံးကျောက်စာစာအုပ် (ကုသိုလ်တော်ဘုရား) တို့ ထင်ရှားသည်။']
+        ],
+        traditions: [
+          ['ရိုးရာပွဲတော်များ', 'နှစ်သစ်ကူး သင်္ကြန်ရေသဘင်ပွဲတော်၊ သီတင်းကျွတ်မီးထွန်းပွဲတော်၊ တန်ဆောင်တိုင်မီးပုံးပျံပွဲတော်နှင့် ကဆုန်ညောင်ရေသွန်းပွဲတော်။'],
+          ['ရိုးရာဝတ်စားဆင်ယင်မှုနှင့် ဓလေ့', 'အမျိုးသား ပုဆိုးနှင့် တိုက်ပုံ၊ အမျိုးသမီး ထဘီနှင့် ရင်ဖုံးအင်္ကျီ၊ မြန်မာ့ရိုးရာ သနပ်ခါးလိမ်းခြယ်ခြင်းနှင့် သက်ကြီးရွယ်အိုများကို ရိုသေကန်တော့ခြင်း။'],
+          ['ရိုးရာအစားအစာများ', 'မုန့်ဟင်းခါး (အမျိုးသားအစားအစာ)၊ လက်ဖက်သုပ်၊ ရှမ်းခေါက်ဆွဲ၊ အုန်းနို့ခေါက်ဆွဲနှင့် မြန်မာ့ရိုးရာမုန့်များ။']
+        ]
+      },
+      en: {
+        overview: 'Myanmar (Republic of the Union of Myanmar) is a historic Southeast Asian nation renowned for millennia of ancient civilizations, UNESCO temple plains at Bagan, rich Theravada Buddhist heritage, and 135 ethnic groups.',
+        eras: [
+          ['2nd c. BCE – 9th c. CE', 'Pyu Ancient City-States', 'Halin, Beikthano, and Sri Ksetra (UNESCO World Heritage) formed the earliest urban Buddhist kingdoms in the Irrawaddy basin.'],
+          ['1044 – 1287 CE', 'Bagan Kingdom (First Myanmar Empire)', 'Founded by King Anawrahta, unifying the region and constructing over 2,200 monumental pagodas and temples on the Bagan plains.'],
+          ['1510 – 1752 CE', 'Taungoo Dynasty (Second Empire)', 'Under King Bayinnaung, it became the largest empire in Southeast Asian history, flourishing in classical Burmese literature and arts.'],
+          ['1752 – 1885 CE', 'Konbaung Dynasty (Third Empire)', 'Founded by King Alaungpaya, culminating in the Royal Palace of Mandalay and the Kuthodaw Pagoda marble-slab Tipitaka.']
+        ],
+        traditions: [
+          ['Traditional Festivals', 'Thingyan Water Festival (New Year), Thadingyut Festival of Lights, Tazaungdaing Hot-Air Balloon Festival, and Kason Banyan Tree Watering.'],
+          ['Dress & Cultural Customs', 'Longyi traditional wrap, Thanaka natural golden bark paste, Pagoda etiquette, and deep respect for elders and teachers.'],
+          ['National Cuisine', 'Mohinga (rich lemongrass fish-broth rice noodles), Laphet Thoke (fermented tea leaf salad), Shan Noodles, and Ohn No Khao Swe.']
+        ]
+      }
+    },
+    TH: {
+      my: {
+        overview: 'ထိုင်းနိုင်ငံသည် အရှေ့တောင်အာရှ၏ အဓိကခရီးသွားနှင့် ယဉ်ကျေးမှုဗဟိုချက်ဖြစ်ပြီး ဆူခိုထိုင်း၊ အယုဒ္ဓယနှင့် ချက္ကရီမင်းဆက်တို့၏ ရှေးဟောင်းသမိုင်းကြောင်း ကြွယ်ဝသည်။',
+        eras: [
+          ['၁၂၃၈ – ၁၄၃၈', 'ဆူခိုထိုင်းခေတ် (Sukhothai)', 'ထိုင်းအက္ခရာနှင့် ဗုဒ္ဓသာသနာအနုပညာ စတင်ထွန်းကားခဲ့သော ပထမထိုင်းနိုင်ငံတော်။'],
+          ['၁၃၅၁ – ၁၇၆၇', 'အယုဒ္ဓယခေတ် (Ayutthaya)', 'ကမ္ဘာ့ကုန်သွယ်ရေးဗဟိုချက်အဖြစ် နှစ် ၄၀၀ ကျော် တည်တံ့ခဲ့သော UNESCO ရှေးဟောင်းမြို့တော်။'],
+          ['၁၇၈၂ – ယနေ့', 'ရတနာကိုဆင် / ဘန်ကောက်ခေတ်', 'ချက္ကရီမင်းဆက်မှ ဘန်ကောက်မြို့တော်နှင့် မြဘုရားနန်းတော်ကို တည်ထောင်ခဲ့သည်။']
+        ],
+        traditions: [
+          ['ရိုးရာပွဲတော်များ', 'ဆုန်ကရန်ရေသဘင်ပွဲတော် (Songkran) နှင့် လွိုင်ကရာထောင် မီးမျှောပွဲတော် (Loy Krathong)။'],
+          ['ရိုးရာဓလေ့နှင့် အစားအစာ', 'လက်အုပ်ချီနှုတ်ဆက်ခြင်း (Wai)၊ မွေထိုင်းလက်ဝှေ့၊ တုန်ယမ်းဟင်းချိုနှင့် ဖတ်ထိုင်းခေါက်ဆွဲ။']
+        ]
+      }
+    },
+    JP: {
+      my: {
+        overview: 'ဂျပန်နိုင်ငံသည် ရှေးဟောင်းဆာမူရိုင်းယဉ်ကျေးမှုနှင့် ခေတ်မီနည်းပညာတို့ကို အချိုးကျပေါင်းစပ်ထားသော အရှေ့အာရှကျွန်းနိုင်ငံဖြစ်သည်။',
+        eras: [
+          ['၇၉၄ – ၁၁၈၅', 'ဟေးအန်ခေတ် (Heian Period)', 'ကျိုတိုမြို့တော်တွင် ဂျပန်စာပေ၊ ကဗျာနှင့် နန်းတွင်းအနုပညာများ အထွတ်အထိပ်ရောက်ခဲ့သည်။'],
+          ['၁၆၀၃ – ၁၈၆၈', 'အဲဒိုခေတ် (Edo / Tokugawa)', 'နှစ် ၂၅၀ ကျော် ငြိမ်းချမ်းရေးကာလအတွင်း ကာဘူကီပြဇာတ်၊ လက်ဖက်ရည်ပွဲနှင့် ဂျပန်လက်မှုပညာများ ထွန်းကားခဲ့သည်။'],
+          ['၁၈၆၈ – ယနေ့', 'မေဂျီပြုပြင်ပြောင်းလဲရေးနှင့် ခေတ်သစ်ဂျပန်', 'ကမ္ဘာ့ထိပ်တန်း စက်မှုနှင့် နည်းပညာအင်အားကြီးနိုင်ငံ ဖြစ်လာခဲ့သည်။']
+        ],
+        traditions: [
+          ['ရိုးရာယဉ်ကျေးမှု', 'ချယ်ရီပန်းကြည့်ပွဲ (Hanami)၊ လက်ဖက်ရည်ပွဲဓလေ့ (Sado)၊ ကီမိုနိုဝတ်စုံနှင့် ဦးညွှတ်နှုတ်ဆက်ခြင်း။'],
+          ['ရိုးရာအစားအစာ', 'ဆူရှီ၊ ရာမန်ခေါက်ဆွဲ၊ တမ်ပူရာနှင့် မတ်ချာလက်ဖက်စိမ်း။']
+        ]
+      }
+    }
+  };
+
+  let v23WorldCache = new Map();
+  let v23WorldLangOverride = '';
+
+  window.setWorldGuideLang = function(lang) {
+    v23WorldLangOverride = lang;
+    const curTitle = document.getElementById('worldHdrTitle')?.textContent || '';
+    const c = (window.WORLD_COUNTRIES || []).find(x => x.name === curTitle);
+    if (c) window.openWorldCountry(c.code);
+  };
+
+  // Enhance openWorldCountry to fetch localized summary + Ancient History + Traditional Culture!
+  const _origOpenCountry23 = window.openWorldCountry;
+  window.openWorldCountry = async function(code) {
+    const c = (window.WORLD_BY_CODE && window.WORLD_BY_CODE[code]) || (window.WORLD_COUNTRIES || []).find(x => x.code === code);
+    if (!c) return;
+    const useLang = v23WorldLangOverride || curLangCode || 'my';
+    const cacheKey = `${c.code}_${useLang}`;
+
+    // Run base opener immediately for instant UI response
+    if (typeof _origOpenCountry23 === 'function') _origOpenCountry23(code);
+
+    // Fetch enriched localized guide (with Ancient History & Culture!) from backend
+    let guide = v23WorldCache.get(cacheKey);
+    if (!guide) {
+      const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+      const curCode = (c.currencies && c.currencies[0] && c.currencies[0].code) || '';
+      if (apiBase) {
+        try {
+          const r = await fetch(`${apiBase}/api/world/country-guide?name=${encodeURIComponent(c.name)}&capital=${encodeURIComponent(c.capital)}&lat=${c.capLat}&lon=${c.capLon}&currency=${encodeURIComponent(curCode)}&lang=${encodeURIComponent(useLang)}`);
+          if (r.ok) { guide = await r.json(); v23WorldCache.set(cacheKey, guide); }
+        } catch (_) {}
+      }
+    }
+    window._v23ActiveCountry = c;
+    window._v23ActiveGuide = guide || null;
+
+    // Enhance Overview card with localized Wikipedia extract + language switcher pill
+    injectLocalizedOverviewAndHistory();
+  };
+
+  function injectLocalizedOverviewAndHistory() {
+    const c = window._v23ActiveCountry;
+    const g = window._v23ActiveGuide;
+    const box = document.getElementById('worldDetailScroll');
+    if (!c || !box) return;
+    const useLang = v23WorldLangOverride || curLangCode || 'my';
+    const activeTab = document.querySelector('#worldDetailTabs .chip.active')?.getAttribute('data-wtab') || 'overview';
+    const rich = RICH_COUNTRY_PROFILES[c.code] && (RICH_COUNTRY_PROFILES[c.code][useLang] || RICH_COUNTRY_PROFILES[c.code].my || RICH_COUNTRY_PROFILES[c.code].en);
+
+    if (activeTab === 'overview') {
+      // Inject localized summary + language switcher right into Official Overview card
+      const cards = box.querySelectorAll('.card');
+      const ovCard = cards[cards.length - 1];
+      if (ovCard && !ovCard.dataset.v23Loc) {
+        ovCard.dataset.v23Loc = '1';
+        const pEl = ovCard.querySelector('p');
+        const locText = (rich && rich.overview) || (g && g.summary && g.summary.extract) || '';
+        if (pEl && locText) pEl.textContent = locText;
+        const langBar = `
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;">
+            <button class="chip ${useLang==='my'?'active':''}" style="min-height:26px;padding:3px 10px;font-size:11px;" onclick="setWorldGuideLang('my')">မြန်မာ</button>
+            <button class="chip ${useLang==='en'?'active':''}" style="min-height:26px;padding:3px 10px;font-size:11px;" onclick="setWorldGuideLang('en')">English</button>
+            <button class="chip ${useLang==='th'?'active':''}" style="min-height:26px;padding:3px 10px;font-size:11px;" onclick="setWorldGuideLang('th')">ไทย</button>
+            <button class="chip ${useLang==='zh'?'active':''}" style="min-height:26px;padding:3px 10px;font-size:11px;" onclick="setWorldGuideLang('zh')">中文</button>
+            <button class="chip ${useLang==='ja'?'active':''}" style="min-height:26px;padding:3px 10px;font-size:11px;" onclick="setWorldGuideLang('ja')">日本語</button>
+          </div>`;
+        ovCard.insertAdjacentHTML('afterbegin', langBar);
+      }
+    } else if (activeTab === 'history') {
+      const isMy = useLang === 'my';
+      const wikiHist = (g && g.history) || [];
+      const wikiCult = (g && g.culture) || [];
+      let htmlOut = `
+        <div class="card">
+          <div class="sec-title">
+            <span>${isMy ? `${esc(c.name)} — ရှေးဟောင်းသမိုင်းကြောင်း` : `${esc(c.name)} — Ancient History & Dynasties`}</span>
+            <span class="badge b-ind">${isMy ? 'သမိုင်း' : 'HISTORY'}</span>
+          </div>
+          ${rich && rich.eras ? rich.eras.map(([yr, tit, desc]) => `
+            <div class="hist-era-card">
+              <span class="hist-era-tag">${esc(yr)}</span>
+              <div style="font-size:13.5px;font-weight:900;margin-bottom:3px;">${esc(tit)}</div>
+              <div style="font-size:12.5px;line-height:1.58;color:var(--text);">${esc(desc)}</div>
+            </div>`).join('') : ''}
+          ${wikiHist.map(h => `
+            <div class="landmark-card" style="margin-bottom:10px;">
+              ${h.image ? `<img src="${esc(h.image)}" loading="lazy" style="height:150px;" onclick="openImageLightbox('${esc(h.image).replace(/'/g,'')}')">` : ''}
+              <div class="landmark-body">
+                <strong style="font-size:14px;">${esc(h.title)}</strong>
+                <p style="font-size:12.5px;line-height:1.58;margin:4px 0 8px;">${esc(h.extract || '')}</p>
+                <a class="btn btn-ghost btn-sm" style="text-decoration:none;" href="${esc(h.url)}" target="_blank" rel="noopener">${isMy ? 'အပြည့်အစုံဖတ်မည်' : 'Read Full Article'}</a>
+              </div>
+            </div>`).join('')}
+          ${(!rich && !wikiHist.length) ? `<div class="muted" style="font-size:12.5px;margin-bottom:10px;">${isMy ? 'ရှေးဟောင်းသမိုင်း အချက်အလက်များ ဖတ်ယူနေပါသည်...' : 'Loading historical timeline...'}</div>` : ''}
+        </div>
+        <div class="card">
+          <div class="sec-title">
+            <span>${isMy ? `${esc(c.name)} — ရိုးရာဓလေ့၊ ပွဲတော်နှင့် အစားအစာ` : `${esc(c.name)} — Traditions, Customs & Cuisine`}</span>
+            <span class="badge b-ok">${isMy ? 'ရိုးရာဓလေ့' : 'CULTURE'}</span>
+          </div>
+          ${rich && rich.traditions ? rich.traditions.map(([tit, desc]) => `
+            <div class="hist-era-card" style="border-left-color:#10b981;">
+              <div style="font-size:13px;font-weight:900;margin-bottom:3px;">${esc(tit)}</div>
+              <div style="font-size:12.5px;line-height:1.58;">${esc(desc)}</div>
+            </div>`).join('') : ''}
+          ${wikiCult.map(ct => `
+            <div class="landmark-card" style="margin-bottom:10px;">
+              ${ct.image ? `<img src="${esc(ct.image)}" loading="lazy" style="height:145px;" onclick="openImageLightbox('${esc(ct.image).replace(/'/g,'')}')">` : ''}
+              <div class="landmark-body">
+                <strong style="font-size:14px;">${esc(ct.title)}</strong>
+                <p style="font-size:12.5px;line-height:1.58;margin:4px 0 0;">${esc(ct.extract || '')}</p>
+              </div>
+            </div>`).join('')}
+          <button class="btn btn-indigo btn-sm" style="width:100%;margin-top:6px;" onclick="askAiAboutCountry(${JSON.stringify(isMy ? `${c.name} နိုင်ငံ၏ ရှေးဟောင်းသမိုင်းကြောင်း၊ မင်းဆက်များ၊ ရိုးရာဓလေ့ထုံးတမ်းများ၊ ပွဲတော်များနှင့် ရိုးရာအစားအစာများကို မြန်မာဘာသာဖြင့် အသေးစိတ် ရှင်းပြပေးပါ။` : `Provide a detailed guide to the ancient history, dynasties, traditional customs, festivals, and cuisine of ${c.name}.`).replace(/"/g,'&quot;')})">${isMy ? 'TIVO AI ဖြင့် သမိုင်းနှင့် ရိုးရာအသေးစိတ် မေးမည်' : 'Ask TIVO AI for Full History & Traditions'}</button>
+        </div>`;
+      box.innerHTML = htmlOut;
+      box.scrollTop = 0;
+    }
+  }
+
+  const _origSetWTab23 = window.setWorldDetailTab;
+  window.setWorldDetailTab = function(tab, btn) {
+    if (tab === 'history') {
+      document.querySelectorAll('#worldDetailTabs .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      injectLocalizedOverviewAndHistory();
+      return;
+    }
+    if (typeof _origSetWTab23 === 'function') _origSetWTab23(tab, btn);
+    setTimeout(injectLocalizedOverviewAndHistory, 80);
+  };
+
+  // Localize History & Culture tab label cleanly
+  const _origApplyLang23 = window.applyLanguageUI;
+  window.applyLanguageUI = function() {
+    if (typeof _origApplyLang23 === 'function') _origApplyLang23();
+    const isMy = (curLangCode || 'my') === 'my';
+    const ht = document.querySelector('#worldDetailTabs .chip[data-wtab="history"]');
+    if (ht) ht.textContent = isMy ? 'သမိုင်းနှင့် ရိုးရာ' : 'History & Culture';
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 23.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = isMy ? 'ဗားရှင်း 23.0 • တရားဝင်အချက်အလက်နှင့် လုံခြုံရေး' : 'Version 23.0 • Official Information & Security';
+    window.syncVoicePrefSelects();
+  };
+
+  // ---------------- D. BOOT v23 ----------------
+  function bootV23() {
+    window.syncVoicePrefSelects();
+    window.renderSettings();
+    window.applyLanguageUI();
+    if (getMe()) window.loadUserSupportTickets(true);
+    setInterval(() => { if (getMe()) window.loadUserSupportTickets(false); }, 25000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV23, 350));
+  else setTimeout(bootV23, 350);
 })();
 
 </script>

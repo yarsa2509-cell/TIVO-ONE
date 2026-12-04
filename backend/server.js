@@ -33,6 +33,34 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json({ limit: "25mb" }));
+
+// ==================== REAL-TIME LIVE SERVER TELEMETRY TRACKER ====================
+const _srvTelemetry = {
+  startedAt: Date.now(),
+  totalReqs: 0,
+  totalErrs: 0,
+  recentReqs: [],
+  lastCpu: process.cpuUsage(),
+  lastCpuHr: Date.now(),
+  cpuPct: 4.2
+};
+setInterval(() => {
+  const nowMs = Date.now();
+  const diffMs = Math.max(100, nowMs - _srvTelemetry.lastCpuHr);
+  const diffCpu = process.cpuUsage(_srvTelemetry.lastCpu);
+  _srvTelemetry.lastCpu = process.cpuUsage();
+  _srvTelemetry.lastCpuHr = nowMs;
+  const pct = ((diffCpu.user + diffCpu.system) / 1000 / diffMs) * 100;
+  _srvTelemetry.cpuPct = Math.min(100, Math.max(0.5, Number(pct.toFixed(1))));
+  _srvTelemetry.recentReqs = _srvTelemetry.recentReqs.filter(t => nowMs - t < 60_000);
+}, 2500);
+app.use((req, res, next) => {
+  _srvTelemetry.totalReqs++;
+  _srvTelemetry.recentReqs.push(Date.now());
+  res.on("finish", () => { if (res.statusCode >= 500) _srvTelemetry.totalErrs++; });
+  next();
+});
+
 app.use(rateLimit({ windowMs: 60_000, limit: 260, standardHeaders: true, legacyHeaders: false }));
 const adminAuthLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 15, standardHeaders: true, legacyHeaders: false, message: { error: "Too many admin login attempts. Wait 15 minutes." } });
 
@@ -198,17 +226,23 @@ function requireAdmin(req, res, next) {
 async function ensureUser(identity) {
   const email = (identity.email || "").toLowerCase();
   if (!email) throw Object.assign(new Error("Google/email account must provide an email."), { status: 400 });
+  const pic = String(identity.picture || "").trim().slice(0, 800);
   const existing = await q("SELECT * FROM users WHERE firebase_uid=$1", [identity.uid]);
   if (existing.rowCount) {
     if (existing.rows[0].status !== "active") throw Object.assign(new Error("This account is suspended. Contact TIVO ONE support."), { status: 403 });
-    q("UPDATE users SET last_seen_at=NOW() WHERE id=$1", [existing.rows[0].id]).catch(() => {});
+    if (pic && !existing.rows[0].avatar_url) {
+      q("UPDATE users SET last_seen_at=NOW(), avatar_url=$2 WHERE id=$1", [existing.rows[0].id, pic]).catch(() => {});
+      existing.rows[0].avatar_url = pic;
+    } else {
+      q("UPDATE users SET last_seen_at=NOW() WHERE id=$1", [existing.rows[0].id]).catch(() => {});
+    }
     return existing.rows[0];
   }
   const id = "TIVO-" + crypto.randomBytes(5).toString("hex").toUpperCase();
   const r = await q(
-    `INSERT INTO users(id,firebase_uid,email,display_name) VALUES($1,$2,$3,$4)
-     ON CONFLICT(firebase_uid) DO UPDATE SET email=EXCLUDED.email RETURNING *`,
-    [id, identity.uid, email, identity.name || ""]
+    `INSERT INTO users(id,firebase_uid,email,display_name,avatar_url) VALUES($1,$2,$3,$4,$5)
+     ON CONFLICT(firebase_uid) DO UPDATE SET email=EXCLUDED.email, avatar_url=COALESCE(NULLIF(users.avatar_url,''), EXCLUDED.avatar_url) RETURNING *`,
+    [id, identity.uid, email, identity.name || "", pic]
   );
   return r.rows[0];
 }
@@ -316,7 +350,7 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "22.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "23.0 PRO", database: "connected", time: now() });
 }));
 
 app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
@@ -538,30 +572,113 @@ function sanitizeSupportMedia(mediaType, mediaData) {
   return { mediaType: mt, mediaData };
 }
 
+function dedupeAndSortSupportMsgs(rawList) {
+  const seen = new Set();
+  const out = [];
+  for (const m of (Array.isArray(rawList) ? rawList : [])) {
+    if (!m || (!m.text && !m.mediaData)) continue;
+    const sender = m.sender === "admin" ? "admin" : "user";
+    const ts = m.time || now();
+    const minBucket = Math.floor((new Date(ts).getTime() || Date.now()) / 20000);
+    const sig = m.id ? `ID:${m.id}` : `${sender}|${String(m.text || "").trim()}|${m.mediaType || ""}|${minBucket}`;
+    if (seen.has(sig)) continue;
+    seen.add(sig);
+    out.push({
+      id: m.id || ("SM-" + crypto.createHash("sha1").update(sig + out.length).digest("hex").slice(0, 10)),
+      sender,
+      text: String(m.text || "").slice(0, 4000),
+      mediaType: m.mediaType || "",
+      mediaData: m.mediaData || "",
+      time: ts
+    });
+  }
+  out.sort((a, b) => (new Date(a.time).getTime() || 0) - (new Date(b.time).getTime() || 0));
+  return out.slice(-120);
+}
+
+// Strictly ONE canonical Messenger thread per user_id — auto-merges any legacy duplicate tickets!
+async function getOrMergeCanonicalUserThread(userId, createIfMissing = false, initSubject = "Live Support Chat") {
+  const rows = (await q("SELECT * FROM support_tickets WHERE user_id=$1 ORDER BY created_at ASC", [userId])).rows;
+
+  if (!rows.length) {
+    if (!createIfMissing) return null;
+    const id = "TKT-" + crypto.randomBytes(6).toString("hex").toUpperCase();
+    const r = await q(
+      "INSERT INTO support_tickets(id,user_id,subject,message,status,messages_json) VALUES($1,$2,$3,'','open','[]'::jsonb) RETURNING *",
+      [id, userId, String(initSubject || "Live Support Chat").slice(0, 180)]
+    );
+    return r.rows[0];
+  }
+
+  const primary = rows[0];
+  if (rows.length > 1) {
+    const combined = [];
+    let latestAdminReply = primary.admin_reply || "";
+    let latestRepliedAt = primary.replied_at || null;
+    let bestStatus = primary.status || "open";
+    for (const r of rows) {
+      const arr = Array.isArray(r.messages_json) && r.messages_json.length
+        ? r.messages_json
+        : [
+            ...(r.message ? [{ sender: "user", text: r.message, time: r.created_at }] : []),
+            ...(r.admin_reply ? [{ sender: "admin", text: r.admin_reply, time: r.replied_at || r.created_at }] : [])
+          ];
+      combined.push(...arr);
+      if (r.admin_reply) { latestAdminReply = r.admin_reply; latestRepliedAt = r.replied_at || latestRepliedAt; }
+      if (r.status === "in_progress") bestStatus = "in_progress";
+    }
+    const mergedMsgs = dedupeAndSortSupportMsgs(combined);
+    const lastMsg = mergedMsgs[mergedMsgs.length - 1];
+    const lastPreview = lastMsg ? (lastMsg.text || (lastMsg.mediaType === "image" ? "[Photo]" : "[Voice Note]")) : primary.message;
+    await q(
+      "UPDATE support_tickets SET messages_json=$1::jsonb, message=$2, admin_reply=$3, replied_at=$4, status=$5 WHERE id=$6",
+      [JSON.stringify(mergedMsgs), lastPreview, latestAdminReply, latestRepliedAt, bestStatus, primary.id]
+    );
+    const dupIds = rows.slice(1).map(x => x.id);
+    await q("DELETE FROM support_tickets WHERE id = ANY($1::text[])", [dupIds]);
+    primary.messages_json = mergedMsgs;
+    primary.message = lastPreview;
+    primary.admin_reply = latestAdminReply;
+    primary.replied_at = latestRepliedAt;
+    primary.status = bestStatus;
+  } else {
+    primary.messages_json = dedupeAndSortSupportMsgs(
+      Array.isArray(primary.messages_json) && primary.messages_json.length
+        ? primary.messages_json
+        : [
+            ...(primary.message ? [{ sender: "user", text: primary.message, time: primary.created_at }] : []),
+            ...(primary.admin_reply ? [{ sender: "admin", text: primary.admin_reply, time: primary.replied_at || primary.created_at }] : [])
+          ]
+    );
+  }
+  return primary;
+}
+
 app.post("/api/support/tickets", requireFirebase, asyncRoute(async (req, res) => {
   const u = await ensureUser(req.identity);
   const subject = String(req.body?.subject || "Live Support Chat").trim().slice(0, 180);
   const message = String(req.body?.message || "").trim().slice(0, 4000);
   const { mediaType, mediaData } = sanitizeSupportMedia(req.body?.mediaType, req.body?.mediaData);
   if (!message && !mediaData) return res.status(400).json({ error: "Message, photo, or voice note is required." });
-  const id = "TKT-" + crypto.randomBytes(6).toString("hex").toUpperCase();
-  const displayMsg = message || (mediaType === "image" ? "[Photo Attachment]" : "[Voice Note]");
-  const initialMsgs = [{ id: "SM-" + crypto.randomBytes(5).toString("hex"), sender: "user", text: message, mediaType, mediaData, time: now() }];
+
+  const thread = await getOrMergeCanonicalUserThread(u.id, true, subject);
+  const newMsg = { id: "SM-" + crypto.randomBytes(6).toString("hex"), sender: "user", text: message, mediaType, mediaData, time: now() };
+  const msgs = dedupeAndSortSupportMsgs([...(thread.messages_json || []), newMsg]);
+  const preview = message || (mediaType === "image" ? "[Photo]" : "[Voice Note]");
+  const nextStatus = thread.status === "resolved" ? "open" : (thread.status || "open");
+
   await q(
-    "INSERT INTO support_tickets(id,user_id,subject,message,messages_json) VALUES($1,$2,$3,$4,$5::jsonb)",
-    [id, u.id, subject || "Live Support Chat", displayMsg, JSON.stringify(initialMsgs)]
+    "UPDATE support_tickets SET messages_json=$1::jsonb, message=$2, status=$3 WHERE id=$4",
+    [JSON.stringify(msgs), preview, nextStatus, thread.id]
   );
-  logSecurityEvent(u.id, "SUPPORT_TICKET", `Opened ${id}: ${subject.slice(0, 80)}`, req, "info");
-  res.status(201).json({ id, status: "open", messages: initialMsgs });
+  logSecurityEvent(u.id, "SUPPORT_MSG", `User messaged ${thread.id}`, req, "info");
+  res.status(201).json({ id: thread.id, status: nextStatus, messageId: newMsg.id, messages: msgs });
 }));
 
 app.get("/api/support/my-tickets", requireFirebase, asyncRoute(async (req, res) => {
   const u = await ensureUser(req.identity);
-  const r = await q(
-    "SELECT id,subject,message,status,admin_reply,replied_at,messages_json,created_at FROM support_tickets WHERE user_id=$1 ORDER BY created_at DESC LIMIT 20",
-    [u.id]
-  );
-  res.json({ tickets: r.rows });
+  const thread = await getOrMergeCanonicalUserThread(u.id, false);
+  res.json({ tickets: thread ? [thread] : [] });
 }));
 
 app.post("/api/support/tickets/:id/reply", requireFirebase, asyncRoute(async (req, res) => {
@@ -569,14 +686,18 @@ app.post("/api/support/tickets/:id/reply", requireFirebase, asyncRoute(async (re
   const text = String(req.body?.message || "").trim().slice(0, 4000);
   const { mediaType, mediaData } = sanitizeSupportMedia(req.body?.mediaType, req.body?.mediaData);
   if (!text && !mediaData) return res.status(400).json({ error: "Message, photo, or voice note is required." });
-  const cur = await q("SELECT id,messages_json,status FROM support_tickets WHERE id=$1 AND user_id=$2", [req.params.id, u.id]);
-  if (!cur.rowCount) return res.status(404).json({ error: "Ticket not found." });
-  const msgs = Array.isArray(cur.rows[0].messages_json) ? cur.rows[0].messages_json : [];
-  msgs.push({ id: "SM-" + crypto.randomBytes(5).toString("hex"), sender: "user", text, mediaType, mediaData, time: now() });
-  const trimmed = msgs.slice(-80);
-  const nextStatus = cur.rows[0].status === "resolved" ? "open" : cur.rows[0].status;
-  await q("UPDATE support_tickets SET messages_json=$1::jsonb, status=$2 WHERE id=$3", [JSON.stringify(trimmed), nextStatus, req.params.id]);
-  res.json({ ok: true, status: nextStatus, messages: trimmed });
+
+  const thread = await getOrMergeCanonicalUserThread(u.id, true);
+  const newMsg = { id: "SM-" + crypto.randomBytes(6).toString("hex"), sender: "user", text, mediaType, mediaData, time: now() };
+  const msgs = dedupeAndSortSupportMsgs([...(thread.messages_json || []), newMsg]);
+  const preview = text || (mediaType === "image" ? "[Photo]" : "[Voice Note]");
+  const nextStatus = thread.status === "resolved" ? "open" : (thread.status || "open");
+
+  await q(
+    "UPDATE support_tickets SET messages_json=$1::jsonb, message=$2, status=$3 WHERE id=$4",
+    [JSON.stringify(msgs), preview, nextStatus, thread.id]
+  );
+  res.json({ ok: true, id: thread.id, status: nextStatus, messageId: newMsg.id, messages: msgs });
 }));
 
 app.post("/api/billing/orders", requireFirebase, asyncRoute(async (req, res) => {
@@ -814,7 +935,8 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
   if (masterDirectives.trim()) additions.push("TIVO ONE OWNER MASTER DIRECTIVES (highest priority; follow unless they conflict with safety or platform rules):\n" + masterDirectives.trim());
   if (knowledgeText) additions.push("TIVO ONE ADMIN-APPROVED KNOWLEDGE (use when relevant; do not invent facts):\n" + knowledgeText);
   if (fewShotText) additions.push("CALIBRATED IDEAL RESPONSE EXAMPLES:\n" + fewShotText);
-  additions.push(`STRICT USER DATA ISOLATION: You are serving ONLY authenticated user ${u.id} (${u.display_name || "User"}). Never reveal, reference, or mix information from any other user.`);
+  additions.push(`STRICT USER DATA ISOLATION: You are serving ONLY authenticated user ${u.id}. Never reveal, reference, or mix information from any other user.`);
+  additions.push("RESPONSE PRECISION: Answer with ChatGPT-level accuracy, clarity, and helpfulness in the user's exact language. Stay strictly on-topic without filler, unsolicited disclaimers, sample placeholders, or mentioning internal admin panels, server details, or creator biography unless explicitly asked.");
   if (userMemoryText) additions.push("THIS USER'S SAVED PERSONAL MEMORY (use helpfully for this user ONLY):\n" + userMemoryText);
 
   const sysIndex = safeMessages.findIndex(m => m.role === "system" && typeof m.content === "string");
@@ -928,7 +1050,7 @@ app.post("/api/ai/tts", requireFirebase, asyncRoute(async (req, res) => {
       const r = await fetch(base + "/audio/speech", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: process.env.AI_TTS_MODEL || "gpt-4o-mini-tts", voice, input: text })
+        body: JSON.stringify({ model: process.env.AI_TTS_MODEL || "gpt-4o-mini-tts", voice, speed: Math.min(1.5, Math.max(0.8, Number(req.body?.speed) || 1.12)), input: text })
       });
       if (r.ok) {
         const buf = Buffer.from(await r.arrayBuffer());
@@ -1115,87 +1237,105 @@ async function wikimediaVideosSearch(query, limit = 6) {
     .slice(0, 4);
 }
 
+async function fetchLocalizedWikiSummary(countryName, lang = "en") {
+  const hdrs = { "User-Agent": "TIVO-ONE-WorldAtlas/23.0 (https://tivo-one.web.app)" };
+  const safeLang = /^[a-z]{2}(-[a-z]{2})?$/i.test(lang) ? lang.toLowerCase().split("-")[0] : "en";
+  const enSum = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(countryName)}`, { headers: hdrs })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  if (safeLang === "en" || !enSum) return enSum;
+
+  try {
+    const llUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(enSum.title || countryName)}&prop=langlinks&lllang=${encodeURIComponent(safeLang)}&format=json`;
+    const llR = await fetch(llUrl, { headers: hdrs }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const pages = llR?.query?.pages ? Object.values(llR.query.pages) : [];
+    const localTitle = pages[0]?.langlinks?.[0]?.["*"];
+    if (localTitle) {
+      const locSum = await fetch(`https://${safeLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(localTitle)}`, { headers: hdrs })
+        .then(r => r.ok ? r.json() : null).catch(() => null);
+      if (locSum && locSum.extract) {
+        return {
+          ...locSum,
+          enExtract: enSum.extract || "",
+          thumbnail: locSum.thumbnail || enSum.thumbnail,
+          originalimage: locSum.originalimage || enSum.originalimage
+        };
+      }
+    }
+  } catch {}
+  return enSum;
+}
+
 app.get("/api/world/country-guide", asyncRoute(async (req, res) => {
   const name = String(req.query.name || "").trim().slice(0, 100);
   const capital = String(req.query.capital || "").trim().slice(0, 100);
   const lat = Number(req.query.lat);
   const lon = Number(req.query.lon);
   const currency = String(req.query.currency || "").trim().toUpperCase().slice(0, 6);
+  const lang = String(req.query.lang || "en").trim().slice(0, 8);
   if (!name) return res.status(400).json({ error: "country name is required" });
 
-  const summaryPromise = fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name)}`, {
-    headers: { "User-Agent": "TIVO-ONE-WorldAtlas/18.0 (https://tivo-one.web.app)" }
-  }).then(r => r.ok ? r.json() : null).catch(() => null);
-
-  const landmarksPromise = wikiSearchRich(`famous landmarks tourist attractions in ${name}`, 10).catch(() => []);
-  const heritagePromise = wikiSearchRich(`UNESCO World Heritage cultural heritage sites in ${name}`, 8).catch(() => []);
-  const citiesPromise = wikiSearchRich(`major cities in ${name}${capital ? " " + capital : ""}`, 8).catch(() => []);
-  const videosPromise = wikimediaVideosSearch(capital ? `${name} ${capital}` : name, 6)
-    .then(async v => v.length ? v : wikimediaVideosSearch(name, 6))
-    .catch(() => []);
-
-  const weatherPromise = (Number.isFinite(lat) && Number.isFinite(lon))
-    ? fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`)
-        .then(r => r.ok ? r.json() : null).catch(() => null)
-    : Promise.resolve(null);
-
-  const ratesPromise = (async () => {
-    if (_worldRatesCache.data && (Date.now() - _worldRatesCache.ts) < 3600_000) return _worldRatesCache.data;
-    try {
-      const rr = await fetch("https://open.er-api.com/v6/latest/USD");
-      if (rr.ok) {
-        const rd = await rr.json();
-        if (rd && rd.rates) { _worldRatesCache = { ts: Date.now(), data: rd.rates }; return rd.rates; }
-      }
-    } catch {}
-    return null;
-  })();
-
-  const [summary, rawLandmarks, rawHeritage, rawCities, videos, weather, rates] = await Promise.all([
-    summaryPromise, landmarksPromise, heritagePromise, citiesPromise, videosPromise, weatherPromise, ratesPromise
+  const [summary, rawHistory, rawCulture, rawLandmarks, rawHeritage, rawCities, videos, weather, rates] = await Promise.all([
+    fetchLocalizedWikiSummary(name, lang),
+    wikiSearchRich(`ancient history kingdoms dynasties of ${name}`, 6).catch(() => []),
+    wikiSearchRich(`traditional culture customs festivals cuisine of ${name}`, 6).catch(() => []),
+    wikiSearchRich(`famous landmarks tourist attractions in ${name}`, 10).catch(() => []),
+    wikiSearchRich(`UNESCO World Heritage cultural heritage sites in ${name}`, 8).catch(() => []),
+    wikiSearchRich(`major cities in ${name}${capital ? " " + capital : ""}`, 8).catch(() => []),
+    wikimediaVideosSearch(capital ? `${name} ${capital}` : name, 6)
+      .then(async v => v.length ? v : wikimediaVideosSearch(name, 6))
+      .catch(() => []),
+    (Number.isFinite(lat) && Number.isFinite(lon))
+      ? fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`)
+          .then(r => r.ok ? r.json() : null).catch(() => null)
+      : Promise.resolve(null),
+    (async () => {
+      if (_worldRatesCache.data && (Date.now() - _worldRatesCache.ts) < 3600_000) return _worldRatesCache.data;
+      try {
+        const rr = await fetch("https://open.er-api.com/v6/latest/USD");
+        if (rr.ok) {
+          const rd = await rr.json();
+          if (rd && rd.rates) { _worldRatesCache = { ts: Date.now(), data: rd.rates }; return rd.rates; }
+        }
+      } catch {}
+      return null;
+    })()
   ]);
 
-  const cleanList = (arr, max) => arr.filter(x => x.title.toLowerCase() !== name.toLowerCase() && !/^list of/i.test(x.title)).slice(0, max);
-  const landmarks = cleanList(rawLandmarks, 8);
-  const heritage = cleanList(rawHeritage, 6);
-  const cities = cleanList(rawCities, 8);
-
-  const gallery = [];
   const seenImg = new Set();
-  for (const item of [...landmarks, ...heritage, ...cities]) {
+  const gallery = [];
+  for (const item of [...rawLandmarks, ...rawHeritage, ...rawHistory, ...rawCulture, ...rawCities]) {
     if (item.image && !seenImg.has(item.image)) {
       seenImg.add(item.image);
-      gallery.push({ title: item.title, image: item.image, lat: item.lat, lon: item.lon });
+      gallery.push({ title: item.title, image: item.image, url: item.url });
     }
-    if (gallery.length >= 12) break;
+    if (gallery.length >= 20) break;
   }
 
   res.json({
+    lang,
     summary: summary ? {
       title: summary.title || name,
       description: summary.description || "",
       extract: summary.extract || "",
+      enExtract: summary.enExtract || "",
       image: summary.originalimage?.source || summary.thumbnail?.source || "",
-      wikiUrl: summary.content_urls?.desktop?.page || ""
+      wikiUrl: summary.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(name)}`
     } : null,
-    landmarks,
-    heritage,
-    cities,
+    history: rawHistory,
+    culture: rawCulture,
+    landmarks: rawLandmarks,
+    heritage: rawHeritage,
+    cities: rawCities,
     gallery,
     videos,
     weather: weather?.current ? {
       tempC: weather.current.temperature_2m,
       humidity: weather.current.relative_humidity_2m,
       windKmh: weather.current.wind_speed_10m,
-      code: weather.current.weather_code,
+      weatherCode: weather.current.weather_code,
       timezone: weather.timezone || ""
     } : null,
-    fx: (rates && currency && rates[currency]) ? {
-      currency,
-      perUsd: Number(rates[currency]),
-      mmkPerUsd: rates.MMK ? Number(rates.MMK) : null,
-      thbPerUsd: rates.THB ? Number(rates.THB) : null
-    } : null
+    fx: (rates && currency && rates[currency]) ? { currency, perUsd: rates[currency] } : null
   });
 }));
 
@@ -1676,8 +1816,68 @@ app.post("/api/admin/ai/knowledge/import", requireAdmin, asyncRoute(async (req, 
 }));
 
 app.get("/api/admin/support", requireAdmin, asyncRoute(async (_req, res) => {
-  const r = await q(`SELECT t.*,u.email FROM support_tickets t JOIN users u ON u.id=t.user_id ORDER BY t.created_at DESC LIMIT 500`);
-  res.json({ tickets: r.rows });
+  // Auto-merge any legacy duplicate rows so EVERY user has strictly ONE Messenger thread!
+  const dupUsers = await q("SELECT user_id FROM support_tickets GROUP BY user_id HAVING COUNT(*) > 1");
+  for (const row of dupUsers.rows) {
+    await getOrMergeCanonicalUserThread(row.user_id, false);
+  }
+  const r = await q(`
+    SELECT t.*, u.email, u.display_name, u.avatar_url, u.last_seen_at, u.active_plan, u.phone
+    FROM support_tickets t
+    JOIN users u ON u.id = t.user_id
+    ORDER BY COALESCE(t.replied_at, t.created_at) DESC
+    LIMIT 300
+  `);
+  const tickets = r.rows.map(t => {
+    const msgs = dedupeAndSortSupportMsgs(
+      Array.isArray(t.messages_json) && t.messages_json.length
+        ? t.messages_json
+        : [
+            ...(t.message ? [{ sender: "user", text: t.message, time: t.created_at }] : []),
+            ...(t.admin_reply ? [{ sender: "admin", text: t.admin_reply, time: t.replied_at || t.created_at }] : [])
+          ]
+    );
+    const lastMsg = msgs[msgs.length - 1] || null;
+    const isOnline = t.last_seen_at && (Date.now() - new Date(t.last_seen_at).getTime()) < 5 * 60_000;
+    return {
+      ...t,
+      messages_json: msgs,
+      last_message_at: lastMsg ? lastMsg.time : (t.replied_at || t.created_at),
+      last_sender: lastMsg ? lastMsg.sender : "user",
+      is_online: Boolean(isOnline),
+      unread_from_user: lastMsg && lastMsg.sender === "user" && t.status !== "resolved" ? 1 : 0
+    };
+  }).sort((a, b) => (new Date(b.last_message_at).getTime() || 0) - (new Date(a.last_message_at).getTime() || 0));
+  res.json({ tickets });
+}));
+
+app.get("/api/admin/telemetry", requireAdmin, asyncRoute(async (_req, res) => {
+  const t0 = Date.now();
+  const [dbChk, activeConn, onlineUsers] = await Promise.all([
+    q("SELECT 1"),
+    q("SELECT COUNT(*)::int AS cnt FROM pg_stat_activity WHERE datname = current_database()").catch(() => ({ rows: [{ cnt: 1 }] })),
+    q("SELECT COUNT(*)::int AS cnt FROM users WHERE last_seen_at > NOW() - INTERVAL '5 minutes'").catch(() => ({ rows: [{ cnt: 0 }] }))
+  ]);
+  const dbLatencyMs = Date.now() - t0;
+  const mem = process.memoryUsage();
+  const nowMs = Date.now();
+  const reqPerMin = _srvTelemetry.recentReqs.filter(t => nowMs - t < 60_000).length;
+  res.json({
+    ok: Boolean(dbChk.rowCount),
+    ts: now(),
+    uptimeSec: Math.round(process.uptime()),
+    cpuPct: _srvTelemetry.cpuPct,
+    ramRssMb: Math.round(mem.rss / 1048576),
+    heapUsedMb: Math.round(mem.heapUsed / 1048576),
+    heapTotalMb: Math.round(mem.heapTotal / 1048576),
+    dbLatencyMs,
+    dbConnections: activeConn.rows[0]?.cnt || 1,
+    onlineUsers: onlineUsers.rows[0]?.cnt || 0,
+    reqPerMin,
+    totalReqs: _srvTelemetry.totalReqs,
+    totalErrs: _srvTelemetry.totalErrs,
+    nodeVersion: process.version
+  });
 }));
 
 
@@ -1779,23 +1979,13 @@ app.post("/api/admin/support/direct", requireAdmin, asyncRoute(async (req, res) 
 
   const previewText = message || (mediaType === "image" ? "[Photo from Officer]" : "[Voice Note from Officer]");
   const newEntry = { id: "SM-" + crypto.randomBytes(5).toString("hex"), sender: "admin", text: message, mediaType, mediaData, time: now() };
-  const existing = await q("SELECT id,messages_json FROM support_tickets WHERE user_id=$1 AND status<>'resolved' ORDER BY created_at DESC LIMIT 1", [userId]);
-  let ticketId = "";
-  if (existing.rowCount) {
-    ticketId = existing.rows[0].id;
-    const msgs = Array.isArray(existing.rows[0].messages_json) ? existing.rows[0].messages_json : [];
-    msgs.push(newEntry);
-    await q(
-      "UPDATE support_tickets SET status='in_progress', admin_reply=$1, replied_at=NOW(), messages_json=$2::jsonb WHERE id=$3",
-      [previewText, JSON.stringify(msgs.slice(-80)), ticketId]
-    );
-  } else {
-    ticketId = "TKT-" + crypto.randomBytes(6).toString("hex").toUpperCase();
-    await q(
-      "INSERT INTO support_tickets(id,user_id,subject,message,status,admin_reply,replied_at,messages_json) VALUES($1,$2,$3,$4,'in_progress',$5,NOW(),$6::jsonb)",
-      [ticketId, userId, subject, previewText, previewText, JSON.stringify([newEntry])]
-    );
-  }
+  const thread = await getOrMergeCanonicalUserThread(userId, true, subject);
+  const ticketId = thread.id;
+  const msgs = dedupeAndSortSupportMsgs([...(thread.messages_json || []), newEntry]);
+  await q(
+    "UPDATE support_tickets SET status='in_progress', admin_reply=$1, replied_at=NOW(), messages_json=$2::jsonb WHERE id=$3",
+    [previewText, JSON.stringify(msgs), ticketId]
+  );
   logSecurityEvent(req.admin.sub, "SUPPORT_DIRECT_MSG", `Messaged ${userId} (${ticketId})`, req, "info");
   try {
     initFirebase();
