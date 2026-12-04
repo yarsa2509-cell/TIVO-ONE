@@ -1,0 +1,111 @@
+name: Build Official TIVO ONE Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'App Version Name (e.g. 25.0.0)'
+        required: true
+        default: '25.0.0'
+      version_code:
+        description: 'Android Version Code (integer)'
+        required: true
+        default: '25'
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout TIVO ONE Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor Dependencies
+        run: npm install
+
+      - name: Generate Official Android Project
+        run: |
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure Official Permissions, Version & App Icon
+        env:
+          VER_NAME: ${{ github.event.inputs.version_name || '25.0.0' }}
+          VER_CODE: ${{ github.event.inputs.version_code || '25' }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const mp = "android/app/src/main/AndroidManifest.xml";
+            let mf = fs.readFileSync(mp, "utf8");
+            const perms = [
+              "android.permission.INTERNET",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.CAMERA",
+              "android.permission.ACCESS_FINE_LOCATION",
+              "android.permission.ACCESS_COARSE_LOCATION",
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.VIBRATE"
+            ];
+            const lines = perms.filter(p => !mf.includes(p)).map(p => `    <uses-permission android:name="${p}" />`).join("\n");
+            if (lines) mf = mf.replace("<application", lines + "\n    <application");
+            fs.writeFileSync(mp, mf);
+
+            const gp = "android/app/build.gradle";
+            let gd = fs.readFileSync(gp, "utf8");
+            gd = gd.replace(/versionCode\s+\d+/, "versionCode " + (parseInt(process.env.VER_CODE, 10) || 25));
+            gd = gd.replace(/versionName\s+"[^"]+"/, `versionName "${process.env.VER_NAME || "25.0.0"}"`);
+            fs.writeFileSync(gp, gd);
+          '
+          # Replace density mipmap icons safely (skip mipmap-anydpi-v26 to prevent AAPT2 duplicate resource errors)
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            d="android/app/src/main/res/mipmap-${density}"
+            if [ -d "$d" ]; then
+              rm -f "$d"/ic_launcher*.webp
+              cp frontend/app-logo.png "$d/ic_launcher.png"
+              cp frontend/app-logo.png "$d/ic_launcher_round.png"
+              cp frontend/app-logo.png "$d/ic_launcher_foreground.png"
+            fi
+          done
+
+      - name: Build Official Debug & Release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease
+
+      - name: Package & Name Final APK Files
+        env:
+          VER_NAME: ${{ github.event.inputs.version_name || '25.0.0' }}
+        run: |
+          mkdir -p dist-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/TIVO-ONE-v${VER_NAME}-installable.apk"
+          if [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk "dist-apk/TIVO-ONE-v${VER_NAME}-release-unsigned.apk"
+          fi
+          ls -lh dist-apk
+
+      - name: Upload Official TIVO ONE APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TIVO-ONE-Official-APK
+          path: dist-apk/*.apk
+          retention-days: 30
