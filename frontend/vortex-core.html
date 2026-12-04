@@ -2,6 +2,7 @@
 <html lang="my">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F5F4F0">
 <title>VORTEX CORE — TIVO ONE Admin Console</title>
@@ -546,6 +547,31 @@
     .msgr-admin-shell.room-open .msgr-room-pane { border-radius: 0; border: none; height: 100%; }
   }
 
+
+  /* ==================== v25.0 SLEEK MESSENGER CHAT ROOM POLISH (MATCHES REFERENCE) ==================== */
+  .msgr-room-msgs {
+    background: var(--bg) !important;
+    padding: 14px 12px !important;
+  }
+  .msgr-bub {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .msgr-msg-line.admin .msgr-bub {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+  }
+  .msgr-quick-bar {
+    display: flex; gap: 6px; overflow-x: auto; padding: 6px 12px;
+    border-top: 1px solid var(--border); background: var(--surface); scrollbar-width: none; flex-shrink: 0;
+  }
+  .msgr-quick-bar::-webkit-scrollbar { display: none; }
+  .msgr-q-chip {
+    flex: 0 0 auto; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--ink); font-size: 11px; font-weight: 750;
+    cursor: pointer; font-family: inherit;
+  }
+  .msgr-q-chip:hover { border-color: #2563eb; color: #2563eb; }
+
 </style>
 </head>
 <body>
@@ -825,6 +851,12 @@
           <div class="empty-state" style="margin:auto;">Select any user to view their Messenger support chat and send text, photos, or voice notes.</div>
         </div>
         <div id="admRoomAttachBar" style="display:none;padding:7px 12px;background:var(--surface-2);border-top:1px solid var(--border);align-items:center;gap:9px;"></div>
+        <div class="msgr-quick-bar" id="admMsgrQuickBar" style="display:none;">
+          <button type="button" class="msgr-q-chip" onclick="quickAdmReply('မင်္ဂလာပါ။ TIVO ONE တာဝန်ရှိသူဖြစ်ပါတယ်။ ဘာကူညီပေးရမလဲခင်ဗျာ?')">မင်္ဂလာပါ (Greeting)</button>
+          <button type="button" class="msgr-q-chip" onclick="quickAdmReply('သင့်ပြဿနာကို စစ်ဆေးဆောင်ရွက်ပေးနေပါပြီ။ ခဏစောင့်ပေးပါခင်ဗျာ။')">စစ်ဆေးနေပါပြီ</button>
+          <button type="button" class="msgr-q-chip" onclick="quickAdmReply('ငွေပေးချေမှု စစ်ဆေးအတည်ပြုပြီး Plan အသက်သွင်းပေးလိုက်ပါပြီ။')">Plan အတည်ပြုပြီး</button>
+          <button type="button" class="msgr-q-chip" onclick="quickAdmReply('အဆင်ပြေသွားပါပြီ။ ထပ်မံအကူအညီလိုအပ်ပါက အချိန်မရွေး ဆက်သွယ်နိုင်ပါသည်။')">ပြီးဆုံးကြောင်းပြန်</button>
+        </div>
         <div class="msgr-composer" id="admMsgrComposer" style="display:none;">
           <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('admTicketImgIn').click()" title="Send Photo">Photo</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btnAdmRoomMic" onclick="toggleAdmRoomVoice()" title="Record Voice">Voice</button>
@@ -1087,6 +1119,27 @@
       <div class="field">
         <label class="label">Maintenance Screen Message</label>
         <input class="input" id="pcMaintMsg" placeholder="TIVO ONE is undergoing brief maintenance...">
+      </div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);margin-bottom:12px;">
+        <div class="label" style="margin-bottom:8px;">In-App Update &amp; Official Android APK Release</div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div class="field" style="margin:0;">
+            <label class="label">Latest App Version (e.g. 25.0.0)</label>
+            <input class="input mono" id="pcLatestVer" placeholder="25.0.0" value="25.0.0">
+          </div>
+          <div class="row-between" style="padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
+            <div><strong style="font-size:12.5px;">Force Update Prompt</strong><div class="muted" style="font-size:10.5px;">Require users on older builds to update</div></div>
+            <div class="switch" id="pcSwForceUpd" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">Official APK Download URL (GitHub Release / Direct HTTPS APK Link)</label>
+          <input class="input mono" id="pcApkUrl" placeholder="https://github.com/yarsa2509-cell/TIVO-ONE/releases/latest/download/TIVO-ONE.apk">
+        </div>
+        <div class="field" style="margin-bottom:4px;">
+          <label class="label">What's New / Update Release Notes</label>
+          <input class="input" id="pcUpdateNotes" placeholder="Bug fixes, faster AI, real OS news alerts...">
+        </div>
       </div>
       <div class="label" style="margin-top:8px;">Active Platform Modules</div>
       <div class="grid-3" id="pcFeatureSwitches" style="margin-top:6px;">
@@ -2783,9 +2836,9 @@ async function sendAdmRoomMessage() {
   } catch (e) { toast(e.message, 'err'); }
 }
 
-// Hook renderPipelineView to render Messenger Inbox seamlessly!
-const _origRenderPipe23 = renderPipelineView;
-renderPipelineView = function() {
+// Hook renderPipeline to render Messenger Inbox seamlessly!
+const _origRenderPipe23 = renderPipeline;
+renderPipeline = function() {
   if (typeof _origRenderPipe23 === 'function') _origRenderPipe23();
   renderAdminMessenger();
 };
@@ -3311,6 +3364,103 @@ openUserModal = function(uid) {
 };
 
 setTimeout(applyAdminLanguage, 150);
+
+
+// ==================== v25.0 ADMIN: LIVE SUPPORT ALERT SOUND, QUICK REPLIES & IN-APP UPDATE CONTROLS ====================
+let admPrevUnreadCount = -1;
+
+function playAdminAlertChime() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = window._admAudioCtx || (window._admAudioCtx = new AC());
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const now = ctx.currentTime;
+    [784, 1046].forEach((freq, idx) => {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.09, now + idx * 0.11);
+      g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.16);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now + idx * 0.11); osc.stop(now + idx * 0.11 + 0.16);
+    });
+  } catch (_) {}
+}
+
+function quickAdmReply(txt) {
+  const inp = document.getElementById('admRoomTextIn');
+  if (!inp) return;
+  inp.value = txt;
+  sendAdmRoomMessage();
+}
+
+// Show Quick Reply bar whenever a chat room is open
+const _origRenderUserRoom25 = renderAdminMsgrUserRoom;
+renderAdminMsgrUserRoom = function(uid) {
+  _origRenderUserRoom25(uid);
+  const qb = document.getElementById('admMsgrQuickBar');
+  if (qb) qb.style.display = 'flex';
+};
+
+// Alert Admin with chime + toast when a new user support message arrives!
+const _origRenderPipe25 = renderPipeline;
+renderPipeline = function() {
+  _origRenderPipe25();
+  const unread = (LIVE.tickets || []).filter(t => t.unread_from_user).length;
+  if (admPrevUnreadCount >= 0 && unread > admPrevUnreadCount) {
+    playAdminAlertChime();
+    toast(admLang === 'my' ? 'အသုံးပြုသူထံမှ အကူအညီစာအသစ် ဝင်ရောက်လာပါပြီ' : 'New urgent user message received!', 'warn');
+  }
+  admPrevUnreadCount = unread;
+};
+
+// Sync In-App Update & APK controls inside System tab
+const _origRenderSys25 = renderSystemView;
+renderSystemView = function() {
+  _origRenderSys25();
+  const pc = LIVE.platformControls || {};
+  const setV = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+  setV('pcLatestVer', pc.latestAppVersion || '25.0.0');
+  setV('pcApkUrl', pc.apkDownloadUrl || '');
+  setV('pcUpdateNotes', pc.updateNotes || '');
+  document.getElementById('pcSwForceUpd')?.classList.toggle('on', Boolean(pc.forceUpdate));
+};
+
+savePlatformControls = async function() {
+  const controls = {
+    maintenanceMode: document.getElementById('pcSwMaint')?.classList.contains('on') || false,
+    announcementLevel: document.getElementById('pcAnnLevel')?.value || 'info',
+    announcementText: (document.getElementById('pcAnnText')?.value || '').trim(),
+    maintenanceMessage: (document.getElementById('pcMaintMsg')?.value || '').trim(),
+    latestAppVersion: (document.getElementById('pcLatestVer')?.value || '25.0.0').trim(),
+    apkDownloadUrl: (document.getElementById('pcApkUrl')?.value || '').trim(),
+    updateNotes: (document.getElementById('pcUpdateNotes')?.value || '').trim(),
+    forceUpdate: document.getElementById('pcSwForceUpd')?.classList.contains('on') || false,
+    features: {
+      ai: document.getElementById('pcF_ai')?.classList.contains('on') !== false,
+      world: document.getElementById('pcF_world')?.classList.contains('on') !== false,
+      nasa: document.getElementById('pcF_nasa')?.classList.contains('on') !== false,
+      apps: document.getElementById('pcF_apps')?.classList.contains('on') !== false,
+      news: document.getElementById('pcF_news')?.classList.contains('on') !== false,
+      billing: document.getElementById('pcF_billing')?.classList.contains('on') !== false
+    }
+  };
+  try {
+    await api('/api/admin/platform-controls', { method: 'PUT', body: JSON.stringify({ controls }) });
+    LIVE.platformControls = controls;
+    toast(admLang === 'my' ? 'စနစ်ထိန်းချုပ်မှုနှင့် App Update သိမ်းဆည်းပြီးပါပြီ' : 'Platform controls & update release synced live', 'ok');
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+};
+
+// Re-apply Admin language cleanly once data loads so every screen & Messenger list renders immediately
+const _origLoadAll25 = loadAllRealData;
+loadAllRealData = async function(showNotice = false) {
+  await _origLoadAll25(showNotice);
+  applyAdminLanguage();
+  renderAdminMessenger();
+};
 
 </script>
 </body>

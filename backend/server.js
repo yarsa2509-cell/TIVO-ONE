@@ -366,7 +366,7 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "24.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "25.0 PRO", database: "connected", time: now() });
 }));
 
 app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
@@ -897,6 +897,10 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
+  latestAppVersion: "25.0.0",
+  updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
+  apkDownloadUrl: "",
+  forceUpdate: false,
   features: { ai: true, world: true, nasa: true, apps: true, news: true, billing: true }
 };
 app.get("/api/system/public-config", asyncRoute(async (_req, res) => {
@@ -2198,11 +2202,17 @@ app.get("/api/admin/platform-controls", requireAdmin, asyncRoute(async (_req, re
 app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res) => {
   const c = req.body?.controls;
   if (!c || typeof c !== "object") return res.status(400).json({ error: "controls object required" });
+  const rawApk = String(c.apkDownloadUrl || "").trim().slice(0, 600);
+  const safeApk = /^https?:\/\//i.test(rawApk) ? rawApk : "";
   const clean = {
     maintenanceMode: Boolean(c.maintenanceMode),
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
+    latestAppVersion: String(c.latestAppVersion || "25.0.0").trim().slice(0, 24),
+    updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
+    apkDownloadUrl: safeApk,
+    forceUpdate: Boolean(c.forceUpdate),
     features: {
       ai: c.features?.ai !== false,
       world: c.features?.world !== false,

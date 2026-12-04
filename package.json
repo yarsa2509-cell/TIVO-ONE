@@ -1,0 +1,17 @@
+{
+  "name": "tivo-one-app",
+  "version": "25.0.0",
+  "private": true,
+  "description": "TIVO ONE Official Android & Web Super Platform",
+  "scripts": {
+    "preflight": "node scripts/preflight.mjs",
+    "apk:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

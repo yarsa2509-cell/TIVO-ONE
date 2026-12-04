@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /tivo-one.html
+Disallow: /vortex-core.html
+Disallow: /admin
+Disallow: /admin/
+
+Sitemap: https://tivo-one.web.app/sitemap.xml

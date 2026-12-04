@@ -5,7 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>TIVO ONE</title>
+<title>TIVO ONE — Official AI Assistant, 3D World Atlas, NASA Space Hub &amp; 1M+ Apps</title>
+<meta name="description" content="TIVO ONE is the official all-in-one AI super platform featuring Multimodal AI Chat &amp; Live Voice, 3D Satellite World Atlas for all countries, live NASA Open APIs, Breaking World News, and 1,000,000+ Official Mini Apps.">
+<meta name="keywords" content="TIVO ONE, TIVO ONE App, TIVO ONE AI, Myanmar AI App, World Atlas 3D, NASA Space Hub, Mini Apps, Official TIVO ONE">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="">
+<link rel="canonical" href="https://tivo-one.web.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TIVO ONE">
+<meta property="og:title" content="TIVO ONE — Official AI, 3D World Atlas, NASA &amp; 1M+ Apps">
+<meta property="og:description" content="Multimodal AI Assistant with Burmese &amp; 30-language live voice, 3D Satellite Earth World Atlas, live NASA space telemetry, global news, and official mini apps.">
+<meta property="og:url" content="https://tivo-one.web.app/">
+<meta property="og:image" content="https://tivo-one.web.app/app-logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TIVO ONE — Official AI Super Platform">
+<meta name="twitter:description" content="Multimodal AI, 3D World Atlas, NASA Space Hub, Global News &amp; 1M+ Apps.">
+<meta name="twitter:image" content="https://tivo-one.web.app/app-logo.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "TIVO ONE",
+  "alternateName": "TIVO ONE Official App",
+  "url": "https://tivo-one.web.app/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Android, iOS, Web",
+  "inLanguage": ["my", "en", "th", "zh", "ja", "ko"],
+  "image": "https://tivo-one.web.app/app-logo.png",
+  "description": "Official all-in-one platform uniting Multimodal AI, 3D Satellite World Atlas, live NASA space data, World News, and 1,000,000+ official apps."
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Myanmar:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2706,6 +2735,24 @@
 
 <div class="toast" id="toast"></div>
 
+
+<!-- ==================== OFFICIAL IN-APP UPDATE & APK DOWNLOAD MODAL ==================== -->
+<div class="modal-bg" id="appUpdateModal" style="z-index:9996;" onclick="if(event.target===this && !window._tivoForceUpd)closeModal('appUpdateModal')">
+  <div class="modal-card" style="max-width:390px;padding:22px 20px;text-align:center;">
+    <div style="width:62px;height:62px;border-radius:18px;overflow:hidden;margin:0 auto 12px;box-shadow:0 12px 28px rgba(37,99,235,0.32);">
+      <img src="/app-logo.png" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
+    </div>
+    <span class="badge b-ind" id="updVerBadge" style="margin-bottom:8px;">NEW UPDATE</span>
+    <h3 id="updModalTitle" style="font-size:18px;font-weight:900;margin:4px 0 6px;">TIVO ONE Update အသစ်ထွက်ရှိပါပြီ</h3>
+    <div class="muted" id="updModalNotes" style="font-size:12.5px;line-height:1.58;margin-bottom:15px;"></div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" class="btn btn-indigo" onclick="applyWebAppUpdateNow()" id="btnUpdWebNow">ယခု Update တင်မည် (Update Now)</button>
+      <button type="button" class="btn btn-black" id="btnUpdApkModal" style="display:none;" onclick="downloadOfficialApk()">Official Android APK ဒေါင်းလုဒ်ဆွဲမည်</button>
+      <button type="button" class="btn btn-ghost" id="btnUpdLater" onclick="closeModal('appUpdateModal')">နောက်မှတင်မည်</button>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== OFFICIAL ACCOUNT BLOCKED / TEMP-RESTRICTED GATE (SHOWS ADMIN REASON) ==================== -->
 <div class="maint-gate" id="accountBlockedGate" style="z-index:9997;background:rgba(9,13,24,0.92);backdrop-filter:blur(14px);">
   <div class="card" style="max-width:410px;width:92%;padding:22px 20px;border-radius:24px;text-align:center;box-shadow:0 28px 70px rgba(0,0,0,0.6);">
@@ -3669,7 +3716,11 @@
             </select>
           </div>
           <div class="toggle-row"><div><div style="font-weight:700;font-size:13px;">Show Photo Previews in News</div></div><div class="switch" id="swNewsImg" onclick="togglePref('news','showPhotos')"></div></div>
-          <div class="toggle-row"><div><div style="font-weight:700;font-size:13px;">Breaking News Alerts</div></div><div class="switch" id="swNewsAlert" onclick="togglePref('news','breakingAlerts')"></div></div>
+          <div class="toggle-row">
+            <div><div style="font-weight:700;font-size:13px;">Breaking News Alerts</div><div class="muted" style="font-size:11px;" id="subNewsOsAlert">သတင်းအသစ်တက်တိုင်း ဖုန်းထိပ်ဘားတွင် နိုတီကျလာမည်</div></div>
+            <div class="switch" id="swNewsAlert" onclick="toggleBreakingNewsAlerts()"></div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;" id="btnTestNewsOsNotif" onclick="testBreakingNewsOSNotification()">သတင်းနိုတီ စမ်းသပ်ပို့မည် (Test News Bar Alert)</button>
         </div>
 
         <!-- 6. MINI APPS SETTINGS -->
@@ -3694,11 +3745,16 @@
           <div class="toggle-row"><div><div style="font-weight:700;font-size:13px;">Note / Story Heart &amp; Chat Alerts</div></div><div class="switch" id="swNC" onclick="toggleNotif('chat')"></div></div>
           <div style="margin:9px 0;">
             <label class="label">Theme Color (အဖြူ / အမဲ / အပြာ)</label>
-            <div class="theme-3-grid" id="theme3Grid">
+            <div class="theme-3-grid" id="theme3Grid" style="grid-template-columns:repeat(4,1fr);">
+              <button class="theme-pill-btn" data-th="auto" onclick="applyPhoneAutoTheme()"><span class="sw-dot" style="background:linear-gradient(135deg,#fff 50%,#09090b 50%);"></span>Auto</button>
               <button class="theme-pill-btn" data-th="light" onclick="applyAppTheme('light')"><span class="sw-dot" style="background:#ffffff;"></span>White</button>
               <button class="theme-pill-btn" data-th="blue" onclick="applyAppTheme('blue')"><span class="sw-dot" style="background:#2563eb;"></span>Blue</button>
               <button class="theme-pill-btn" data-th="dark" onclick="applyAppTheme('dark')"><span class="sw-dot" style="background:#09090b;"></span>Black</button>
             </div>
+          </div>
+          <div class="toggle-row">
+            <div><div style="font-weight:700;font-size:13px;" id="lblDevVibrate">Phone Vibration Sync (ဖုန်းတုန်ခါမှု)</div><div class="muted" style="font-size:11px;">နိုတီဝင်ချိန်နှင့် ခလုတ်နှိပ်ချိန် ဖုန်းတုန်ခါမှု ချိတ်ဆက်မည်</div></div>
+            <div class="switch on" id="swDevVibrate" onclick="toggleDeviceVibration()"></div>
           </div>
           <div class="toggle-row"><div><div style="font-weight:700;font-size:13px;">Interactive Button &amp; Motion Effects</div></div><div class="switch" id="swMotion" onclick="toggleMotionSetting()"></div></div>
           <div class="toggle-row"><div><div style="font-weight:700;font-size:13px;">AI Auto-Speak Replies (အသံထွက်ဖတ်ပြ)</div></div><div class="switch" id="swAutoSpeak" onclick="togglePref('ai','autoSpeak')"></div></div>
@@ -3794,7 +3850,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">24.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">25.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -3803,6 +3859,11 @@
           <div style="padding:12px 14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;line-height:1.62;color:var(--text);" id="lblAboutOfficialDesc">
             TIVO ONE သည် အဆင့်မြင့် Multimodal AI၊ 3D ကမ္ဘာလုံးနှင့် နိုင်ငံအားလုံးအချက်အလက် (World Atlas)၊ NASA အာကာသတိုက်ရိုက်ဒေတာ၊ ကမ္ဘာ့သတင်းများနှင့် တရားဝင် Mini Apps ၁ သန်းကျော်ကို တစ်နေရာတည်းတွင် လုံခြုံစွာ အသုံးပြုနိုင်ရန် တည်ဆောက်ထားသော တရားဝင်ပလက်ဖောင်းဖြစ်ပါသည်။ အသုံးပြုသူတစ်ဦးချင်းစီ၏ စကားပြောမှတ်တမ်းနှင့် AI မှတ်ဉာဏ်များကို သီးသန့်ခွဲခြားကာကွယ်ထားပါသည်။
           </div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-indigo" style="flex:1;" id="btnCheckUpdateAbout" onclick="checkForAppUpdates(true)">Update စစ်ဆေးမည် (Check Update)</button>
+            <button type="button" class="btn btn-black" style="flex:1;display:none;" id="btnDownloadApkAbout" onclick="downloadOfficialApk()">Official APK ဒေါင်းလုဒ်</button>
+          </div>
+          <div class="muted mono" id="aboutUpdateStatusLbl" style="font-size:11px;text-align:center;margin-top:7px;">Up to date — v25.0.0</div>
           <div style="display:none;"><div id="aboutLiveServices"></div><div id="setDevMeta"></div><span id="aboutSyncStat"></span></div>
         </div>
 
@@ -18005,6 +18066,293 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV24, 380));
   else setTimeout(bootV24, 380);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v25.0 MASTER OFFICIAL ENGINE
+// 1) Real OS Status-Bar Notifications (Breaking News + Officer Replies + Billing)
+// 2) Phone Device Settings Sync (Auto OS Theme, Vibration, SW Tab Deep-Links)
+// 3) Urgent Support Auto-Escalation to Admin Messenger
+// 4) In-App Update Checker & Official Android APK Downloader
+// ============================================================================
+(function initTivoV25Official() {
+  const APP_CLIENT_VERSION = '25.0.0';
+  let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
+  let lastOfficerAlertedCount = -1;
+
+  function cmpSemver(a, b) {
+    const pa = String(a || '0').replace(/[^0-9.]/g, '').split('.').map(Number);
+    const pb = String(b || '0').replace(/[^0-9.]/g, '').split('.').map(Number);
+    for (let i = 0; i < 3; i++) {
+      const da = pa[i] || 0, db = pb[i] || 0;
+      if (da !== db) return da > db ? 1 : -1;
+    }
+    return 0;
+  }
+
+  window.tivoVibrate = function(pattern = [90, 45, 90]) {
+    if (localStorage.getItem('TIVO_DEV_VIBRATE_V25') === 'off') return;
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {}
+  };
+
+  window.toggleDeviceVibration = function() {
+    const off = localStorage.getItem('TIVO_DEV_VIBRATE_V25') === 'off';
+    localStorage.setItem('TIVO_DEV_VIBRATE_V25', off ? 'on' : 'off');
+    document.getElementById('swDevVibrate')?.classList.toggle('on', off);
+    if (off) window.tivoVibrate([60]);
+    toast(off ? 'ဖုန်းတုန်ခါမှု ဖွင့်ထားပါပြီ' : 'ဖုန်းတုန်ခါမှု ပိတ်ထားပါပြီ', 'ok');
+  };
+
+  // ---------------- 1. REAL OS STATUS-BAR NOTIFICATION DISPATCHER ----------------
+  window.sendRealStatusBarNotification = async function(title, body, tag = 'tivo-alert', tab = 'ai') {
+    const me = getMe();
+    if (me && me.notifs && me.notifs.master === false) return false;
+    window.tivoVibrate([130, 60, 130]);
+    // Always show crisp in-app heads-up banner too
+    if (typeof showHeadsUp === 'function') showHeadsUp(title, body, tab);
+
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    try {
+      const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.ready.catch(() => null) : null;
+      const opts = {
+        body: String(body || '').slice(0, 220),
+        icon: '/app-logo.png',
+        badge: '/app-logo.png',
+        tag: String(tag || 'tivo-alert'),
+        renotify: true,
+        vibrate: [140, 70, 140],
+        data: { url: '/tivo-one.html', tab }
+      };
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(String(title || 'TIVO ONE'), opts);
+        return true;
+      }
+      const n = new Notification(String(title || 'TIVO ONE'), opts);
+      n.onclick = () => { window.focus(); if (tab && typeof switchScreen === 'function') switchScreen(tab); n.close(); };
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  // ---------------- 2. BREAKING NEWS OS STATUS-BAR WATCHER ----------------
+  window.toggleBreakingNewsAlerts = async function() {
+    togglePref('news', 'breakingAlerts');
+    const me = getMe();
+    const enabled = me && me.prefs && me.prefs.news && me.prefs.news.breakingAlerts !== false;
+    if (enabled && 'Notification' in window && Notification.permission === 'default') {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          toast('သတင်းအသစ်တက်တိုင်း ဖုန်းထိပ်ဘားတွင် နိုတီကျလာပါမည်', 'ok');
+        }
+      } catch (_) {}
+    }
+  };
+
+  window.testBreakingNewsOSNotification = async function() {
+    if ('Notification' in window && Notification.permission !== 'granted') {
+      const perm = await Notification.requestPermission().catch(() => 'denied');
+      if (perm !== 'granted') return toast('ဖုန်း Chrome Settings တွင် Notification ခွင့်ပြုပေးပါ', 'warn');
+    }
+    const ok = await window.sendRealStatusBarNotification(
+      curLangCode === 'my' ? 'TIVO ONE — ကမ္ဘာ့သတင်း အသစ်' : 'TIVO ONE — Breaking World News',
+      curLangCode === 'my' ? 'သတင်းနိုတီစနစ် အောင်မြင်စွာ ချိတ်ဆက်ပြီးပါပြီ။ သတင်းအသစ်တက်တိုင်း ဖုန်းထိပ်ဘားတွင် ချက်ချင်းပြသပေးပါမည်။' : 'Breaking News status bar notifications are active!',
+      'tivo-news-test',
+      'news'
+    );
+    toast(ok ? 'ဖုန်းထိပ်ဘားသို့ သတင်းနိုတီ ပို့ပြီးပါပြီ' : 'In-App နိုတီ ပြသပြီးပါပြီ', 'ok');
+  };
+
+  async function pollBreakingNewsForOSAlert() {
+    const me = getMe();
+    if (!me || (me.notifs && me.notifs.master === false)) return;
+    if (me.prefs && me.prefs.news && me.prefs.news.breakingAlerts === false) return;
+    const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+    if (!apiBase) return;
+    try {
+      const cat = (me.prefs && me.prefs.news && me.prefs.news.defaultCat) || 'world';
+      const r = await fetch(`${apiBase}/api/news/world?category=${encodeURIComponent(cat)}&limit=5`);
+      if (!r.ok) return;
+      const d = await r.json();
+      const first = Array.isArray(d.articles) ? d.articles[0] : null;
+      if (!first || !first.title) return;
+      const sig = String(first.link || first.title).slice(0, 160);
+      const prevSig = localStorage.getItem('TIVO_SEEN_NEWS_V25') || '';
+      localStorage.setItem('TIVO_SEEN_NEWS_V25', sig);
+      // Only notify if we already saw an older headline before (never spam on first boot!)
+      if (prevSig && prevSig !== sig) {
+        await window.sendRealStatusBarNotification(
+          curLangCode === 'my' ? 'TIVO ONE — သတင်းအသစ်' : 'TIVO ONE — Breaking News',
+          `${first.title}${first.source ? ' · ' + first.source : ''}`,
+          'tivo-breaking-news',
+          'news'
+        );
+      }
+    } catch (_) {}
+  }
+
+  // ---------------- 3. REAL OS NOTIFICATION ON ADMIN OFFICER REPLIES + URGENT ESCALATION ----------------
+  const _origLoadSup25 = window.loadUserSupportTickets;
+  window.loadUserSupportTickets = async function(silent = true) {
+    if (typeof _origLoadSup25 === 'function') await _origLoadSup25(silent);
+    try {
+      const d = await tivoMessengerRequest('/api/support/my-tickets');
+      const thread = (d.tickets || [])[0];
+      const msgs = (thread && Array.isArray(thread.messages_json)) ? thread.messages_json : [];
+      const admMsgs = msgs.filter(m => m.sender === 'admin');
+      if (lastOfficerAlertedCount >= 0 && admMsgs.length > lastOfficerAlertedCount) {
+        const latest = admMsgs[admMsgs.length - 1];
+        const body = (latest && latest.text) || (latest && latest.mediaType === 'image' ? 'Sent a photo' : 'Sent a voice message');
+        await window.sendRealStatusBarNotification(
+          curLangCode === 'my' ? 'TIVO Support တာဝန်ရှိသူ' : 'TIVO Official Officer',
+          body,
+          'tivo-officer-reply',
+          'support'
+        );
+      }
+      lastOfficerAlertedCount = admMsgs.length;
+    } catch (_) {}
+  };
+
+  // Route urgent/critical messages immediately to Admin Officer Messenger!
+  const _origSendSup25 = window.sendSupportMsg;
+  window.sendSupportMsg = async function(mediaType = '', mediaData = '') {
+    const inp = document.getElementById('supInput');
+    const txt = (inp ? inp.value : '').trim();
+    const isUrgent = /အရေးကြီး|urgent|emergency|ပိုက်ဆံ|ငွေလွှဲ|block|hack|ပျက်|error|မဝင်ရ|ပြေစာ|တာဝန်ရှိသူ|admin/i.test(txt);
+    const me = getMe();
+    if (isUrgent && me) {
+      if (!st.supportThreads) st.supportThreads = {};
+      if (!st.supportThreads[me.id]) st.supportThreads[me.id] = { escalated: true, status: 'ESCALATED', updatedAt: Date.now(), messages: [] };
+      st.supportThreads[me.id].escalated = true;
+      saveState(st);
+    }
+    return typeof _origSendSup25 === 'function' ? _origSendSup25(mediaType, mediaData) : undefined;
+  };
+
+  // ---------------- 4. PHONE OS AUTO-THEME & SERVICE WORKER DEEP-LINK ----------------
+  const osDarkMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  window.applyPhoneAutoTheme = function() {
+    localStorage.setItem('TIVO_THEME_AUTO_V25', '1');
+    const wantDark = osDarkMedia ? osDarkMedia.matches : false;
+    if (typeof applyAppTheme === 'function') applyAppTheme(wantDark ? 'dark' : 'light');
+    document.querySelectorAll('#theme3Grid .theme-pill-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-th') === 'auto'));
+    toast(curLangCode === 'my' ? 'ဖုန်းစနစ် Theme နှင့် အလိုအလျောက် ချိတ်ဆက်ပြီးပါပြီ' : 'Synced with Phone OS Theme', 'ok');
+  };
+  const _origApplyTheme25 = window.applyAppTheme;
+  window.applyAppTheme = function(th) {
+    if (th !== 'auto') localStorage.setItem('TIVO_THEME_AUTO_V25', '0');
+    if (typeof _origApplyTheme25 === 'function') _origApplyTheme25(th);
+  };
+  if (osDarkMedia && osDarkMedia.addEventListener) {
+    osDarkMedia.addEventListener('change', (ev) => {
+      if (localStorage.getItem('TIVO_THEME_AUTO_V25') === '1' && typeof _origApplyTheme25 === 'function') {
+        _origApplyTheme25(ev.matches ? 'dark' : 'light');
+      }
+    });
+  }
+
+  // Handle Service Worker notification click deep-link (opens News or Support Drawer directly!)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      const tab = ev.data && ev.data.type === 'OPEN_TAB' ? ev.data.tab : '';
+      if (!tab) return;
+      if (tab === 'support' && typeof openSupportDrawer === 'function') openSupportDrawer();
+      else if (typeof switchScreen === 'function') switchScreen(tab);
+    });
+  }
+
+  // ---------------- 5. IN-APP UPDATE CHECKER & OFFICIAL ANDROID APK DOWNLOADER ----------------
+  window.checkForAppUpdates = async function(manual = false) {
+    const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+    if (!apiBase) return;
+    try {
+      const r = await fetch(apiBase + '/api/system/public-config');
+      if (!r.ok) return;
+      const d = await r.json();
+      const c = (d && d.controls) || {};
+      latestUpdateInfo = {
+        latestAppVersion: c.latestAppVersion || APP_CLIENT_VERSION,
+        updateNotes: c.updateNotes || '',
+        apkDownloadUrl: c.apkDownloadUrl || '',
+        forceUpdate: Boolean(c.forceUpdate)
+      };
+
+      const apkAbBtn = document.getElementById('btnDownloadApkAbout');
+      if (apkAbBtn) apkAbBtn.style.display = latestUpdateInfo.apkDownloadUrl ? 'inline-flex' : 'none';
+      const stLbl = document.getElementById('aboutUpdateStatusLbl');
+      const hasNewer = cmpSemver(latestUpdateInfo.latestAppVersion, APP_CLIENT_VERSION) > 0;
+
+      if (stLbl) {
+        stLbl.textContent = hasNewer
+          ? `Update available: v${latestUpdateInfo.latestAppVersion} (current v${APP_CLIENT_VERSION})`
+          : `Up to date — v${APP_CLIENT_VERSION}`;
+      }
+
+      if (hasNewer) {
+        window._tivoForceUpd = latestUpdateInfo.forceUpdate;
+        document.getElementById('updVerBadge').textContent = `VERSION ${latestUpdateInfo.latestAppVersion}`;
+        document.getElementById('updModalNotes').textContent = latestUpdateInfo.updateNotes || (curLangCode === 'my' ? 'လုပ်ဆောင်ချက်အသစ်များနှင့် အမြန်နှုန်းတိုးတက်မှုများ ပါဝင်ပါသည်။' : 'New features, security updates, and performance improvements.');
+        const apkM = document.getElementById('btnUpdApkModal');
+        if (apkM) apkM.style.display = latestUpdateInfo.apkDownloadUrl ? 'inline-flex' : 'none';
+        const laterBtn = document.getElementById('btnUpdLater');
+        if (laterBtn) laterBtn.style.display = latestUpdateInfo.forceUpdate ? 'none' : 'inline-flex';
+        openModal('appUpdateModal');
+      } else if (manual) {
+        toast(curLangCode === 'my' ? `နောက်ဆုံးဗားရှင်း (v${APP_CLIENT_VERSION}) ဖြစ်နေပါပြီ` : `You are on the latest version (v${APP_CLIENT_VERSION})`, 'ok');
+      }
+    } catch (_) {
+      if (manual) toast('Update စစ်ဆေး၍မရပါ — အင်တာနက် စစ်ပါ', 'warn');
+    }
+  };
+
+  window.applyWebAppUpdateNow = async function() {
+    toast(curLangCode === 'my' ? 'Update တင်နေပါသည်...' : 'Updating TIVO ONE...', 'ok');
+    try {
+      if ('caches' in window) {
+        const ks = await caches.keys();
+        await Promise.all(ks.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(reg => reg.update().catch(() => {})));
+      }
+    } catch (_) {}
+    location.replace(`${location.pathname}?v=${encodeURIComponent(latestUpdateInfo.latestAppVersion || Date.now())}`);
+  };
+
+  window.downloadOfficialApk = function() {
+    if (!latestUpdateInfo.apkDownloadUrl) return toast('Official APK link not published yet', 'warn');
+    window.open(latestUpdateInfo.apkDownloadUrl, '_blank', 'noopener');
+  };
+
+  // ---------------- 6. BOOT v25 ----------------
+  function bootV25() {
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 25.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 25.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 25.0 • Check Updates & Official Info';
+    document.getElementById('swDevVibrate')?.classList.toggle('on', localStorage.getItem('TIVO_DEV_VIBRATE_V25') !== 'off');
+    if (localStorage.getItem('TIVO_THEME_AUTO_V25') === '1') {
+      document.querySelectorAll('#theme3Grid .theme-pill-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-th') === 'auto'));
+    }
+
+    // Handle hash deep-link from notification tap (#tab=news or #tab=support)
+    if (location.hash.includes('tab=support') && typeof openSupportDrawer === 'function') setTimeout(openSupportDrawer, 500);
+    else if (location.hash.includes('tab=news') && typeof switchScreen === 'function') setTimeout(() => switchScreen('news'), 500);
+
+    // Register SW & start News OS Notification watcher + Update check
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    setTimeout(() => window.checkForAppUpdates(false), 1800);
+    setTimeout(pollBreakingNewsForOSAlert, 6000);
+    setInterval(pollBreakingNewsForOSAlert, 180000); // Every 3 minutes
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV25, 420));
+  else setTimeout(bootV25, 420);
 })();
 
 </script>

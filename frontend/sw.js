@@ -1,13 +1,23 @@
+const TIVO_SW_VERSION = "25.0.0";
+
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "TIVO ONE", body: "New alert", url: "/tivo-one.html" };
+  let data = { title: "TIVO ONE", body: "New alert", url: "/tivo-one.html", tag: "tivo-bg-push" };
   try {
     if (event.data) {
       const parsed = event.data.json();
@@ -38,12 +48,16 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const targetUrl = (event.notification.data && event.notification.data.url) || "/tivo-one.html";
+  const tab = (event.notification.data && event.notification.data.tab) || "";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
       for (const client of windowClients) {
-        if ("focus" in client) return client.focus();
+        if ("focus" in client) {
+          if (tab) client.postMessage({ type: "OPEN_TAB", tab });
+          return client.focus();
+        }
       }
-      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl + (tab ? ("#tab=" + tab) : ""));
     })
   );
 });

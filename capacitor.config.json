@@ -1,0 +1,21 @@
+{
+  "appId": "com.tivoone.app",
+  "appName": "TIVO ONE",
+  "webDir": "frontend",
+  "server": {
+    "url": "https://tivo-one.web.app/tivo-one.html",
+    "cleartext": false,
+    "allowNavigation": [
+      "tivo-one.web.app",
+      "tivo-one.firebaseapp.com",
+      "tivo-one.onrender.com",
+      "accounts.google.com",
+      "*.googleapis.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
