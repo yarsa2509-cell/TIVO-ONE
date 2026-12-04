@@ -316,7 +316,7 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "21.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "22.0 PRO", database: "connected", time: now() });
 }));
 
 app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
@@ -529,17 +529,29 @@ app.post("/api/devices/register", requireFirebase, asyncRoute(async (req, res) =
   res.status(201).json({ registered: true });
 }));
 
+function sanitizeSupportMedia(mediaType, mediaData) {
+  const mt = ["image", "audio"].includes(mediaType) ? mediaType : "";
+  if (!mt || typeof mediaData !== "string") return { mediaType: "", mediaData: "" };
+  const validPrefix = mt === "image" ? /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i : /^data:audio\/[a-z0-9.+-]+;base64,/i;
+  if (!validPrefix.test(mediaData)) return { mediaType: "", mediaData: "" };
+  if (mediaData.length > 7_000_000) throw Object.assign(new Error("Attachment exceeds 5MB limit."), { status: 413 });
+  return { mediaType: mt, mediaData };
+}
+
 app.post("/api/support/tickets", requireFirebase, asyncRoute(async (req, res) => {
   const u = await ensureUser(req.identity);
-  const { subject, message } = req.body || {};
-  if (!subject?.trim() || !message?.trim()) return res.status(400).json({ error: "Subject and message are required." });
+  const subject = String(req.body?.subject || "Live Support Chat").trim().slice(0, 180);
+  const message = String(req.body?.message || "").trim().slice(0, 4000);
+  const { mediaType, mediaData } = sanitizeSupportMedia(req.body?.mediaType, req.body?.mediaData);
+  if (!message && !mediaData) return res.status(400).json({ error: "Message, photo, or voice note is required." });
   const id = "TKT-" + crypto.randomBytes(6).toString("hex").toUpperCase();
-  const initialMsgs = [{ sender: "user", text: message.trim().slice(0, 4000), time: now() }];
+  const displayMsg = message || (mediaType === "image" ? "[Photo Attachment]" : "[Voice Note]");
+  const initialMsgs = [{ id: "SM-" + crypto.randomBytes(5).toString("hex"), sender: "user", text: message, mediaType, mediaData, time: now() }];
   await q(
     "INSERT INTO support_tickets(id,user_id,subject,message,messages_json) VALUES($1,$2,$3,$4,$5::jsonb)",
-    [id, u.id, subject.trim().slice(0, 180), message.trim().slice(0, 4000), JSON.stringify(initialMsgs)]
+    [id, u.id, subject || "Live Support Chat", displayMsg, JSON.stringify(initialMsgs)]
   );
-  logSecurityEvent(u.id, "SUPPORT_TICKET", `Opened ${id}: ${subject.trim().slice(0, 80)}`, req, "info");
+  logSecurityEvent(u.id, "SUPPORT_TICKET", `Opened ${id}: ${subject.slice(0, 80)}`, req, "info");
   res.status(201).json({ id, status: "open", messages: initialMsgs });
 }));
 
@@ -555,14 +567,16 @@ app.get("/api/support/my-tickets", requireFirebase, asyncRoute(async (req, res) 
 app.post("/api/support/tickets/:id/reply", requireFirebase, asyncRoute(async (req, res) => {
   const u = await ensureUser(req.identity);
   const text = String(req.body?.message || "").trim().slice(0, 4000);
-  if (!text) return res.status(400).json({ error: "Message text is required." });
+  const { mediaType, mediaData } = sanitizeSupportMedia(req.body?.mediaType, req.body?.mediaData);
+  if (!text && !mediaData) return res.status(400).json({ error: "Message, photo, or voice note is required." });
   const cur = await q("SELECT id,messages_json,status FROM support_tickets WHERE id=$1 AND user_id=$2", [req.params.id, u.id]);
   if (!cur.rowCount) return res.status(404).json({ error: "Ticket not found." });
   const msgs = Array.isArray(cur.rows[0].messages_json) ? cur.rows[0].messages_json : [];
-  msgs.push({ sender: "user", text, time: now() });
+  msgs.push({ id: "SM-" + crypto.randomBytes(5).toString("hex"), sender: "user", text, mediaType, mediaData, time: now() });
+  const trimmed = msgs.slice(-80);
   const nextStatus = cur.rows[0].status === "resolved" ? "open" : cur.rows[0].status;
-  await q("UPDATE support_tickets SET messages_json=$1::jsonb, status=$2 WHERE id=$3", [JSON.stringify(msgs), nextStatus, req.params.id]);
-  res.json({ ok: true, status: nextStatus, messages: msgs });
+  await q("UPDATE support_tickets SET messages_json=$1::jsonb, status=$2 WHERE id=$3", [JSON.stringify(trimmed), nextStatus, req.params.id]);
+  res.json({ ok: true, status: nextStatus, messages: trimmed });
 }));
 
 app.post("/api/billing/orders", requireFirebase, asyncRoute(async (req, res) => {
@@ -865,26 +879,84 @@ app.post("/api/ai/generate-image", requireFirebase, asyncRoute(async (req, res) 
   res.json({ url: item.url || (item.b64_json ? `data:image/png;base64,${item.b64_json}` : null), model: imageModel });
 }));
 
+function detectTtsLang(text, hint = "") {
+  if (/[က-႟]/.test(text)) return "my";
+  if (/[฀-๿]/.test(text)) return "th";
+  if (/[぀-ヿ]/.test(text)) return "ja";
+  if (/[가-힯]/.test(text)) return "ko";
+  if (/[一-鿿]/.test(text)) return "zh-CN";
+  if (/[؀-ۿ]/.test(text)) return "ar";
+  if (/[ऀ-ॿ]/.test(text)) return "hi";
+  if (/[Ѐ-ӿ]/.test(text)) return "ru";
+  const cleanHint = String(hint || "").trim().slice(0, 5);
+  return /^[a-z]{2}(-[A-Z]{2})?$/i.test(cleanHint) ? cleanHint : "en";
+}
+
+function splitTtsChunks(text, maxLen = 175) {
+  const words = String(text || "").replace(/\s+/g, " ").trim().split(" ");
+  const chunks = [];
+  let cur = "";
+  for (const w of words) {
+    if (w.length > maxLen) {
+      if (cur) { chunks.push(cur); cur = ""; }
+      for (let i = 0; i < w.length; i += maxLen) chunks.push(w.slice(i, i + maxLen));
+      continue;
+    }
+    if ((cur + " " + w).trim().length > maxLen) {
+      if (cur) chunks.push(cur);
+      cur = w;
+    } else {
+      cur = (cur + " " + w).trim();
+    }
+  }
+  if (cur) chunks.push(cur);
+  return chunks.slice(0, 12);
+}
+
 app.post("/api/ai/tts", requireFirebase, asyncRoute(async (req, res) => {
   await ensureUser(req.identity);
-  const text = String(req.body?.text || "").trim().slice(0, 4096);
+  const text = String(req.body?.text || "").trim().slice(0, 2200);
   const voice = String(req.body?.voice || "alloy").slice(0, 32);
+  const langHint = String(req.body?.lang || "");
   if (!text) return res.status(400).json({ error: "Text is required." });
+
+  // 1. Try configured OpenAI-compatible TTS first if available
   const key = process.env.AI_AUDIO_API_KEY || process.env.AI_API_KEY;
   const base = (process.env.AI_AUDIO_BASE_URL || process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
-  if (!key) return res.status(503).json({ error: userSafeAiError(503) });
-  const r = await fetch(base + "/audio/speech", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: process.env.AI_TTS_MODEL || "gpt-4o-mini-tts", voice, input: text })
-  });
-  if (!r.ok) {
-    const err = await r.json().catch(() => ({}));
-    console.error("TTS upstream error:", r.status, err.error?.message); return res.status(503).json({ error: userSafeAiError(r.status) });
+  if (key && /openai\.com/i.test(base)) {
+    try {
+      const r = await fetch(base + "/audio/speech", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: process.env.AI_TTS_MODEL || "gpt-4o-mini-tts", voice, input: text })
+      });
+      if (r.ok) {
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (buf.length > 500) {
+          res.setHeader("Content-Type", "audio/mpeg");
+          return res.send(buf);
+        }
+      }
+    } catch {}
   }
-  const buf = Buffer.from(await r.arrayBuffer());
-  res.setHeader("Content-Type", "audio/mpeg");
-  res.send(buf);
+
+  // 2. Universal Multilingual Neural Voice Fallback (Burmese + all 30 languages — always works!)
+  const tl = detectTtsLang(text, langHint);
+  const chunks = splitTtsChunks(text, 170);
+  const bufs = [];
+  for (const ch of chunks) {
+    const u = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(ch)}`;
+    const r2 = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Referer": "https://translate.google.com/" } });
+    if (r2.ok) {
+      const ab = await r2.arrayBuffer();
+      if (ab.byteLength > 200) bufs.push(Buffer.from(ab));
+    }
+  }
+  if (bufs.length) {
+    res.setHeader("Content-Type", "audio/mpeg");
+    return res.send(Buffer.concat(bufs));
+  }
+  return res.status(503).json({ error: userSafeAiError(503) });
 }));
 
 
@@ -1700,27 +1772,28 @@ app.post("/api/admin/support/direct", requireAdmin, asyncRoute(async (req, res) 
   const userId = String(req.body?.userId || "").trim();
   const subject = String(req.body?.subject || "Message from TIVO ONE Support").trim().slice(0, 180);
   const message = String(req.body?.message || "").trim().slice(0, 4000);
-  if (!userId || !message) return res.status(400).json({ error: "userId and message are required." });
+  const { mediaType, mediaData } = sanitizeSupportMedia(req.body?.mediaType, req.body?.mediaData);
+  if (!userId || (!message && !mediaData)) return res.status(400).json({ error: "userId and message/media are required." });
   const uRes = await q("SELECT id FROM users WHERE id=$1 LIMIT 1", [userId]);
   if (!uRes.rowCount) return res.status(404).json({ error: "User not found." });
 
-  // Append to latest active ticket if one exists, otherwise create a new ticket with the admin message
+  const previewText = message || (mediaType === "image" ? "[Photo from Officer]" : "[Voice Note from Officer]");
+  const newEntry = { id: "SM-" + crypto.randomBytes(5).toString("hex"), sender: "admin", text: message, mediaType, mediaData, time: now() };
   const existing = await q("SELECT id,messages_json FROM support_tickets WHERE user_id=$1 AND status<>'resolved' ORDER BY created_at DESC LIMIT 1", [userId]);
   let ticketId = "";
   if (existing.rowCount) {
     ticketId = existing.rows[0].id;
     const msgs = Array.isArray(existing.rows[0].messages_json) ? existing.rows[0].messages_json : [];
-    msgs.push({ sender: "admin", text: message, time: now() });
+    msgs.push(newEntry);
     await q(
       "UPDATE support_tickets SET status='in_progress', admin_reply=$1, replied_at=NOW(), messages_json=$2::jsonb WHERE id=$3",
-      [message, JSON.stringify(msgs), ticketId]
+      [previewText, JSON.stringify(msgs.slice(-80)), ticketId]
     );
   } else {
     ticketId = "TKT-" + crypto.randomBytes(6).toString("hex").toUpperCase();
-    const msgs = [{ sender: "admin", text: message, time: now() }];
     await q(
       "INSERT INTO support_tickets(id,user_id,subject,message,status,admin_reply,replied_at,messages_json) VALUES($1,$2,$3,$4,'in_progress',$5,NOW(),$6::jsonb)",
-      [ticketId, userId, subject, message, message, JSON.stringify(msgs)]
+      [ticketId, userId, subject, previewText, previewText, JSON.stringify([newEntry])]
     );
   }
   logSecurityEvent(req.admin.sub, "SUPPORT_DIRECT_MSG", `Messaged ${userId} (${ticketId})`, req, "info");
@@ -1732,7 +1805,7 @@ app.post("/api/admin/support/direct", requireAdmin, asyncRoute(async (req, res) 
       if (list.length) {
         admin.messaging().sendEachForMulticast({
           tokens: list,
-          notification: { title: "TIVO Support Officer", body: message.slice(0, 140) },
+          notification: { title: "TIVO Support Officer", body: previewText.slice(0, 140) },
           data: { type: "support_reply", ticketId }
         }).catch(() => {});
       }
@@ -1744,22 +1817,24 @@ app.post("/api/admin/support/direct", requireAdmin, asyncRoute(async (req, res) 
 app.patch("/api/admin/support/:id", requireAdmin, asyncRoute(async (req, res) => {
   const status = req.body?.status;
   const reply = typeof req.body?.reply === "string" ? req.body.reply.trim().slice(0, 4000) : "";
+  const { mediaType, mediaData } = sanitizeSupportMedia(req.body?.mediaType, req.body?.mediaData);
   if (status && !["open", "in_progress", "resolved"].includes(status)) return res.status(400).json({ error: "Invalid support status" });
   const cur = await q("SELECT id,user_id,status,messages_json,admin_reply FROM support_tickets WHERE id=$1", [req.params.id]);
   if (!cur.rowCount) return res.status(404).json({ error: "Ticket not found" });
   const row = cur.rows[0];
-  const nextStatus = status || (reply ? "in_progress" : row.status);
+  const hasContent = Boolean(reply || mediaData);
+  const nextStatus = status || (hasContent ? "in_progress" : row.status);
   const msgs = Array.isArray(row.messages_json) ? row.messages_json : [];
-  if (reply) msgs.push({ sender: "admin", text: reply, time: now() });
+  const previewText = reply || (mediaType === "image" ? "[Photo from Officer]" : (mediaType === "audio" ? "[Voice Note from Officer]" : ""));
+  if (hasContent) msgs.push({ id: "SM-" + crypto.randomBytes(5).toString("hex"), sender: "admin", text: reply, mediaType, mediaData, time: now() });
   const r = await q(
     `UPDATE support_tickets SET status=$1, admin_reply=CASE WHEN $2<>'' THEN $2 ELSE admin_reply END,
      replied_at=CASE WHEN $2<>'' THEN NOW() ELSE replied_at END, messages_json=$3::jsonb
      WHERE id=$4 RETURNING id,status,admin_reply,replied_at,messages_json`,
-    [nextStatus, reply, JSON.stringify(msgs), req.params.id]
+    [nextStatus, previewText, JSON.stringify(msgs.slice(-80)), req.params.id]
   );
-  if (reply) {
+  if (hasContent) {
     logSecurityEvent(req.admin.sub, "SUPPORT_REPLY", `Replied to ${req.params.id}`, req, "info");
-    // Fire best-effort FCM push to user's phone
     try {
       initFirebase();
       if (admin.apps.length) {
@@ -1768,7 +1843,7 @@ app.patch("/api/admin/support/:id", requireAdmin, asyncRoute(async (req, res) =>
         if (list.length) {
           admin.messaging().sendEachForMulticast({
             tokens: list,
-            notification: { title: "TIVO Support Officer", body: reply.slice(0, 140) },
+            notification: { title: "TIVO Support Officer", body: previewText.slice(0, 140) },
             data: { type: "support_reply", ticketId: row.id }
           }).catch(() => {});
         }

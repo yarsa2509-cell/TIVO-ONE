@@ -386,6 +386,18 @@
 
 <div class="toast" id="toast"></div>
 
+<input type="file" id="admTicketImgIn" accept="image/*" style="display:none" onchange="onAdmTicketPhotoPicked(this)">
+<input type="file" id="admDmImgIn" accept="image/*" style="display:none" onchange="onAdmDmPhotoPicked(this)">
+
+<!-- ==================== ADMIN PHOTO LIGHTBOX ==================== -->
+<div class="modal-bg" id="admImgLightModal" style="z-index:9998;" onclick="closeM('admImgLightModal')">
+  <div style="max-width:94vw;max-height:90dvh;display:flex;flex-direction:column;align-items:center;gap:10px;" onclick="event.stopPropagation()">
+    <img id="admImgLightEl" style="max-width:92vw;max-height:78dvh;object-fit:contain;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,0.75);background:#09090b;">
+    <button class="btn btn-dark btn-sm" onclick="closeM('admImgLightModal')">Close Preview</button>
+  </div>
+</div>
+
+
 <!-- ==================== SECURE ADMIN LOGIN GATE ==================== -->
 <div class="gate" id="loginGate">
   <div class="gate-card">
@@ -847,7 +859,12 @@
     </div>
     <div class="field"><label class="label">User ID (e.g. TIVO-XXXXXXXXXX)</label><input class="input mono" id="dmUserIdIn" placeholder="TIVO-..."></div>
     <div class="field"><label class="label">Subject</label><input class="input" id="dmSubjectIn" value="Official Message from TIVO ONE Support"></div>
-    <div class="field"><label class="label">Official Reply / Message</label><textarea class="textarea" id="dmMsgBodyIn" rows="4" placeholder="Write your message to this user (delivers directly to their Support Chat + Push)..."></textarea></div>
+    <div class="field"><label class="label">Official Reply / Message</label><textarea class="textarea" id="dmMsgBodyIn" rows="3" placeholder="Write your message to this user (delivers directly to their Support Chat + Push)..."></textarea></div>
+    <div id="admDmAttachPreview" style="display:none;margin-bottom:10px;padding:9px 11px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);"></div>
+    <div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('admDmImgIn').click()">+ Attach Photo</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnAdmDmMic" onclick="toggleAdmVoiceRec('dm')">+ Record Voice</button>
+    </div>
     <button class="btn btn-dark btn-full" onclick="submitAdminDirectMsg()">Send to User Support Chat</button>
   </div>
 </div>
@@ -2055,6 +2072,209 @@ setInterval(() => {
   if (document.querySelector('.modal-bg.open')) return;
   loadAllRealData(false).catch(() => {});
 }, 10000);
+
+
+// ==================== v22.0 ADMIN MESSENGER-STYLE 2-WAY SUPPORT (TEXT + PHOTO + VOICE) ====================
+let admTicketMedia = { mediaType: '', mediaData: '' };
+let admDmMedia = { mediaType: '', mediaData: '' };
+let admRec = null, admRecChunks = [], admRecTarget = '', admRecSec = 0, admRecTimer = null;
+
+function openAdmImgLight(src) {
+  if (!src) return;
+  const el = document.getElementById('admImgLightEl');
+  if (el) el.src = src;
+  openM('admImgLightModal');
+}
+
+function readCompressedAdminPhoto(file, cb) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const maxD = 1280;
+      const sc = Math.min(1, maxD / Math.max(im.width || 1, im.height || 1));
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(im.width * sc));
+      cv.height = Math.max(1, Math.round(im.height * sc));
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      cb(cv.toDataURL('image/jpeg', 0.86));
+    };
+    im.onerror = () => cb(rd.result);
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+
+function renderAdmAttachPreview(target) {
+  const isDm = target === 'dm';
+  const m = isDm ? admDmMedia : admTicketMedia;
+  const box = document.getElementById(isDm ? 'admDmAttachPreview' : 'admTicketAttachPreview');
+  if (!box) return;
+  if (!m.mediaType || !m.mediaData) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = 'flex';
+  box.style.alignItems = 'center';
+  box.style.gap = '10px';
+  const clearFn = isDm ? "admDmMedia={mediaType:'',mediaData:''};renderAdmAttachPreview('dm')" : "admTicketMedia={mediaType:'',mediaData:''};renderAdmAttachPreview('ticket')";
+  if (m.mediaType === 'image') {
+    box.innerHTML = `<img src="${m.mediaData}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;cursor:zoom-in;" onclick="openAdmImgLight(this.src)"><div style="flex:1;font-size:12px;font-weight:700;">Photo attached (ready to send)</div><button type="button" class="btn btn-ghost btn-sm" onclick="${clearFn}">Remove</button>`;
+  } else if (m.mediaType === 'audio') {
+    box.innerHTML = `<audio controls src="${m.mediaData}" style="flex:1;height:34px;"></audio><button type="button" class="btn btn-ghost btn-sm" onclick="${clearFn}">Remove</button>`;
+  }
+}
+
+function onAdmTicketPhotoPicked(input) {
+  const f = input.files && input.files[0]; input.value = '';
+  if (!f) return;
+  readCompressedAdminPhoto(f, (dataUrl) => {
+    admTicketMedia = { mediaType: 'image', mediaData: dataUrl };
+    renderAdmAttachPreview('ticket');
+    toast('Photo ready to send', 'ok');
+  });
+}
+
+function onAdmDmPhotoPicked(input) {
+  const f = input.files && input.files[0]; input.value = '';
+  if (!f) return;
+  readCompressedAdminPhoto(f, (dataUrl) => {
+    admDmMedia = { mediaType: 'image', mediaData: dataUrl };
+    renderAdmAttachPreview('dm');
+    toast('Photo ready to send', 'ok');
+  });
+}
+
+async function toggleAdmVoiceRec(target) {
+  const btn = document.getElementById(target === 'dm' ? 'btnAdmDmMic' : 'btnAdmTktMic');
+  if (admRec && admRec.state === 'recording') {
+    admRec.stop();
+    clearInterval(admRecTimer);
+    if (btn) { btn.textContent = '+ Record Voice'; btn.classList.remove('btn-danger'); btn.classList.add('btn-ghost'); }
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    admRecTarget = target;
+    admRecChunks = [];
+    admRecSec = 0;
+    admRec = new MediaRecorder(stream);
+    admRec.ondataavailable = (e) => { if (e.data && e.data.size > 0) admRecChunks.push(e.data); };
+    admRec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(admRecChunks, { type: 'audio/webm' });
+      const rd = new FileReader();
+      rd.onloadend = () => {
+        if (admRecTarget === 'dm') admDmMedia = { mediaType: 'audio', mediaData: rd.result };
+        else admTicketMedia = { mediaType: 'audio', mediaData: rd.result };
+        renderAdmAttachPreview(admRecTarget);
+        toast('Voice note recorded — tap Send', 'ok');
+      };
+      rd.readAsDataURL(blob);
+    };
+    admRec.start();
+    if (btn) { btn.textContent = 'Stop 00:00'; btn.classList.remove('btn-ghost'); btn.classList.add('btn-danger'); }
+    clearInterval(admRecTimer);
+    admRecTimer = setInterval(() => {
+      admRecSec++;
+      const mm = String(Math.floor(admRecSec / 60)).padStart(2, '0');
+      const ss = String(admRecSec % 60).padStart(2, '0');
+      if (btn) btn.textContent = `Stop ${mm}:${ss}`;
+    }, 1000);
+  } catch (e) {
+    toast('Microphone permission required', 'err');
+  }
+}
+
+// Upgraded Messenger-Style Support Ticket Modal (Renders Photos + Voice Notes + Composer)
+openTicketModal = function(tid) {
+  const t = LIVE.tickets.find(x => x.id === tid); if (!t) return;
+  admTicketMedia = { mediaType: '', mediaData: '' };
+  const thread = Array.isArray(t.messages_json) && t.messages_json.length
+    ? t.messages_json
+    : [{ sender: 'user', text: t.message, time: t.created_at }, ...(t.admin_reply ? [{ sender: 'admin', text: t.admin_reply, time: t.replied_at }] : [])];
+
+  document.getElementById('ticketModalBody').innerHTML = `
+    <div class="card-hd">
+      <div>
+        <h3 class="card-title">${esc(t.subject)}</h3>
+        <div class="mono muted" style="font-size:11.5px;">${esc(t.id)} · ${esc(t.email || t.user_id)} · ${fmtDateTime(t.created_at)}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeM('ticketModal')">Close</button>
+    </div>
+    <div class="invoice-paper" id="admTicketThreadBox" style="max-height:310px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;">
+      ${thread.map(m => {
+        const isAdm = m.sender === 'admin';
+        const imgHtml = (m.mediaType === 'image' && m.mediaData)
+          ? `<img src="${m.mediaData}" onclick="openAdmImgLight(this.src)" style="max-width:100%;max-height:220px;border-radius:11px;display:block;margin-bottom:${m.text?'6px':'0'};cursor:zoom-in;object-fit:contain;background:#09090b;">`
+          : '';
+        const audHtml = (m.mediaType === 'audio' && m.mediaData)
+          ? `<audio controls src="${m.mediaData}" style="width:220px;max-width:100%;height:34px;margin-bottom:${m.text?'6px':'0'};"></audio>`
+          : '';
+        return `
+          <div style="padding:10px 12px;border-radius:15px;background:${isAdm ? 'var(--ink)' : 'var(--surface)'};color:${isAdm ? 'var(--bg)' : 'var(--ink)'};border:1px solid var(--border);align-self:${isAdm ? 'flex-end' : 'flex-start'};max-width:88%;">
+            <div style="font-size:10px;opacity:0.72;font-weight:800;margin-bottom:4px;">${isAdm ? 'OFFICIAL OFFICER' : 'USER'} · ${fmtDateTime(m.time)}</div>
+            ${imgHtml}${audHtml}
+            ${m.text ? `<div style="font-size:13px;white-space:pre-wrap;line-height:1.5;">${esc(m.text)}</div>` : ''}
+          </div>`;
+      }).join('')}
+    </div>
+    <div id="admTicketAttachPreview" style="display:none;margin-bottom:8px;padding:8px 10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);"></div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('admTicketImgIn').click()">+ Photo</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnAdmTktMic" onclick="toggleAdmVoiceRec('ticket')">+ Record Voice</button>
+    </div>
+    <div class="field" style="margin-bottom:8px;">
+      <textarea class="textarea" id="inAdmTicketReply" rows="2" placeholder="Reply with text, photo, or voice... (Ctrl+Enter to send)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();sendAdminTicketReply('${esc(t.id)}');}"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-dark btn-sm" style="flex:1;" onclick="sendAdminTicketReply('${esc(t.id)}')">Send Official Reply</button>
+      <button class="btn btn-forest btn-sm" onclick="setTicketStatus('${esc(t.id)}','resolved')">Mark Resolved</button>
+      <button class="btn btn-ghost btn-sm" onclick="setTicketStatus('${esc(t.id)}','in_progress')">In Progress</button>
+    </div>`;
+  openM('ticketModal');
+  setTimeout(() => { const b = document.getElementById('admTicketThreadBox'); if (b) b.scrollTop = b.scrollHeight; }, 30);
+};
+
+sendAdminTicketReply = async function(tid) {
+  const reply = (document.getElementById('inAdmTicketReply')?.value || '').trim();
+  if (!reply && !admTicketMedia.mediaData) return toast('Enter a reply, attach a photo, or record voice', 'warn');
+  try {
+    await api(`/api/admin/support/${encodeURIComponent(tid)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        status: 'in_progress',
+        reply,
+        mediaType: admTicketMedia.mediaType || '',
+        mediaData: admTicketMedia.mediaData || ''
+      })
+    });
+    admTicketMedia = { mediaType: '', mediaData: '' };
+    toast('Delivered to user Support Chat + Push', 'ok');
+    await loadAllRealData(false);
+    openTicketModal(tid);
+  } catch (e) { toast(e.message, 'err'); }
+};
+
+submitAdminDirectMsg = async function() {
+  const userId = (document.getElementById('dmUserIdIn')?.value || '').trim();
+  const subject = (document.getElementById('dmSubjectIn')?.value || 'Official Message from TIVO ONE Support').trim();
+  const message = (document.getElementById('dmMsgBodyIn')?.value || '').trim();
+  if (!userId || (!message && !admDmMedia.mediaData)) return toast('Enter User ID and message/photo/voice', 'warn');
+  try {
+    const r = await api('/api/admin/support/direct', {
+      method: 'POST',
+      body: JSON.stringify({
+        userId, subject, message,
+        mediaType: admDmMedia.mediaType || '',
+        mediaData: admDmMedia.mediaData || ''
+      })
+    });
+    admDmMedia = { mediaType: '', mediaData: '' };
+    renderAdmAttachPreview('dm');
+    closeM('directMsgModal');
+    toast(`Delivered to ${userId} (${r.id})`, 'ok');
+    await loadAllRealData(false);
+    if (r.id) openTicketModal(r.id);
+  } catch (e) { toast(e.message, 'err'); }
+};
 
 </script>
 </body>
