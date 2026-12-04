@@ -81,6 +81,8 @@ async function initDb() {
   await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS note_privacy TEXT DEFAULT 'public'`);
   await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS prefs JSONB DEFAULT '{}'::jsonb`);
   await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ DEFAULT NOW()`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS ban_reason TEXT DEFAULT ''`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS ban_until TIMESTAMPTZ`);
 
   await q(`CREATE TABLE IF NOT EXISTS credit_ledger (
     id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), delta INTEGER NOT NULL,
@@ -229,7 +231,21 @@ async function ensureUser(identity) {
   const pic = String(identity.picture || "").trim().slice(0, 800);
   const existing = await q("SELECT * FROM users WHERE firebase_uid=$1", [identity.uid]);
   if (existing.rowCount) {
-    if (existing.rows[0].status !== "active") throw Object.assign(new Error("This account is suspended. Contact TIVO ONE support."), { status: 403 });
+    const row0 = existing.rows[0];
+    if (row0.status !== "active") {
+      if (row0.ban_until && new Date(row0.ban_until).getTime() <= Date.now()) {
+        await q("UPDATE users SET status='active', ban_reason='', ban_until=NULL WHERE id=$1", [row0.id]);
+        row0.status = "active"; row0.ban_reason = ""; row0.ban_until = null;
+      } else {
+        const reasonTxt = row0.ban_reason ? ` Reason: ${row0.ban_reason}` : "";
+        throw Object.assign(new Error(`Account is restricted.${reasonTxt}`), {
+          status: 403,
+          code: "ACCOUNT_BLOCKED",
+          banReason: row0.ban_reason || "",
+          banUntil: row0.ban_until || null
+        });
+      }
+    }
     if (pic && !existing.rows[0].avatar_url) {
       q("UPDATE users SET last_seen_at=NOW(), avatar_url=$2 WHERE id=$1", [existing.rows[0].id, pic]).catch(() => {});
       existing.rows[0].avatar_url = pic;
@@ -350,7 +366,7 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "23.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "24.0 PRO", database: "connected", time: now() });
 }));
 
 app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
@@ -770,6 +786,24 @@ app.post("/api/billing/orders", requireFirebase, asyncRoute(async (req, res) => 
   });
 }));
 
+
+app.get("/api/auth/ban-status", requireFirebase, asyncRoute(async (req, res) => {
+  const existing = await q("SELECT id,status,ban_reason,ban_until,display_name,email FROM users WHERE firebase_uid=$1 LIMIT 1", [req.identity.uid]);
+  if (!existing.rowCount) return res.json({ blocked: false, status: "active", banReason: "", banUntil: null });
+  const u = existing.rows[0];
+  if (u.status !== "active" && u.ban_until && new Date(u.ban_until).getTime() <= Date.now()) {
+    await q("UPDATE users SET status='active', ban_reason='', ban_until=NULL WHERE id=$1", [u.id]);
+    return res.json({ blocked: false, status: "active", banReason: "", banUntil: null });
+  }
+  res.json({
+    blocked: u.status !== "active",
+    status: u.status || "active",
+    banReason: u.ban_reason || "",
+    banUntil: u.ban_until || null,
+    temporary: Boolean(u.status !== "active" && u.ban_until)
+  });
+}));
+
 app.get("/api/billing/my-status", requireFirebase, asyncRoute(async (req, res) => {
   const u = await ensureUser(req.identity);
   const orders = await q(
@@ -939,19 +973,88 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
   additions.push("RESPONSE PRECISION: Answer with ChatGPT-level accuracy, clarity, and helpfulness in the user's exact language. Stay strictly on-topic without filler, unsolicited disclaimers, sample placeholders, or mentioning internal admin panels, server details, or creator biography unless explicitly asked.");
   if (userMemoryText) additions.push("THIS USER'S SAVED PERSONAL MEMORY (use helpfully for this user ONLY):\n" + userMemoryText);
 
-  const sysIndex = safeMessages.findIndex(m => m.role === "system" && typeof m.content === "string");
-  const addition = "\n\n" + additions.join("\n\n");
-  if (sysIndex >= 0) safeMessages[sysIndex].content += addition;
-  else safeMessages.unshift({ role: "system", content: "သင်သည် TIVO ONE AI ဖြစ်သည်။ မေးခွန်းကို အသေးစိတ်နားလည်ပြီး တိကျစွာဖြေပါ။ မလိုအပ်သော စာသားပိုနှင့် အီမိုဂျီများ လုံးဝမသုံးပါနှင့်။" + addition });
+  // Build ONE crisp, high-signal system prompt (prevents prompt bloat & Burmese repetition loops)
+  const cleanSystem = [
+    "You are TIVO ONE AI — a highly intelligent, fluent, accurate assistant.",
+    precisionMap[style] || precisionMap.balanced,
+    "BURMESE & MULTILINGUAL QUALITY: When answering in Burmese (မြန်မာ) or any language, write clear, natural, grammatically sound prose. NEVER repeat the same word or phrase consecutively.",
+    masterDirectives.trim() ? ("OWNER DIRECTIVES:
+" + masterDirectives.trim().slice(0, 1500)) : "",
+    knowledgeText ? ("VERIFIED KNOWLEDGE:
+" + knowledgeText.slice(0, 2200)) : "",
+    fewShotText ? ("EXAMPLES:
+" + fewShotText.slice(0, 1400)) : "",
+    `STRICT USER ISOLATION: Serve ONLY user ${u.id}. Never reveal internal system details, admin panels, or other users' data.`,
+    userMemoryText ? ("THIS USER'S SAVED PERSONAL MEMORY:
+" + userMemoryText.slice(0, 1500)) : ""
+  ].filter(Boolean).join("\n\n");
 
-  const response = await fetch(base + "/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: chosenModel, messages: safeMessages, temperature: Number.isFinite(Number(aiProfile.temperature)) ? Number(aiProfile.temperature) : 0.28 })
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) { console.error("AI upstream error:", response.status, data.error?.message); return res.status(503).json({ error: userSafeAiError(response.status) }); }
-  res.json({ provider, model: chosenModel, output: data.choices?.[0]?.message?.content || "", usage: data.usage || null });
+  const nonSystemMsgs = safeMessages.filter(m => m.role !== "system");
+  const finalMessages = [{ role: "system", content: cleanSystem }, ...nonSystemMsgs];
+
+  function hasRepetitionLoop(txt) {
+    if (!txt || txt.length < 60) return false;
+    return /(.{3,48}?)(?:[\s၊,.;\-]*){4,}/u.test(txt);
+  }
+  function cleanRepetitionLoop(txt) {
+    if (!txt) return "";
+    let out = String(txt);
+    out = out.replace(/(.{3,48}?)(?:[\s၊,.;\-]*){2,}/gu, "$1");
+    out = out.replace(/(?:၊|\s)+$/u, "").trim();
+    return out;
+  }
+
+  async function callUpstreamAI(msgs, temp, freqPen, presPen) {
+    const reqBody = {
+      model: chosenModel,
+      messages: msgs,
+      temperature: temp,
+      max_tokens: 2048,
+      frequency_penalty: freqPen,
+      presence_penalty: presPen
+    };
+    let r = await fetch(base + "/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify(reqBody)
+    });
+    let d = await r.json().catch(() => ({}));
+    if (!r.ok && r.status === 400) {
+      delete reqBody.frequency_penalty;
+      delete reqBody.presence_penalty;
+      r = await fetch(base + "/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify(reqBody)
+      });
+      d = await r.json().catch(() => ({}));
+    }
+    return { r, d };
+  }
+
+  const baseTemp = Math.max(0.45, Math.min(0.85, Number.isFinite(Number(aiProfile.temperature)) ? Number(aiProfile.temperature) : 0.6));
+  let { r: response, d: data } = await callUpstreamAI(finalMessages, baseTemp, 0.68, 0.38);
+  if (!response.ok) {
+    console.error("AI upstream error:", response.status, data.error?.message);
+    return res.status(503).json({ error: userSafeAiError(response.status) });
+  }
+  let outputText = String(data.choices?.[0]?.message?.content || "");
+
+  if (hasRepetitionLoop(outputText)) {
+    console.warn("Detected AI repetition loop — running anti-loop recovery retry...");
+    const retryMsgs = [
+      { role: "system", content: cleanSystem + "\n\nCRITICAL: Write a clear, concise, non-repetitive response. Never repeat any phrase." },
+      ...nonSystemMsgs
+    ];
+    const retryRes = await callUpstreamAI(retryMsgs, 0.72, 1.05, 0.65);
+    if (retryRes.r.ok && retryRes.d.choices?.[0]?.message?.content) {
+      const candidate = String(retryRes.d.choices[0].message.content);
+      if (!hasRepetitionLoop(candidate)) outputText = candidate;
+    }
+    outputText = cleanRepetitionLoop(outputText);
+  }
+
+  res.json({ provider, model: chosenModel, output: outputText, usage: data.usage || null });
 }));
 
 app.post("/api/ai/transcribe", requireFirebase, asyncRoute(async (req, res) => {
@@ -1613,16 +1716,21 @@ app.post("/api/admin/session", adminAuthLimiter, asyncRoute(async (req, res) => 
 }));
 
 app.get("/api/admin/users", requireAdmin, asyncRoute(async (_req, res) => {
-  const r = await q("SELECT id,email,display_name,phone,status,credits,created_at FROM users ORDER BY created_at DESC LIMIT 500");
+  await q("UPDATE users SET status='active', ban_reason='', ban_until=NULL WHERE status<>'active' AND ban_until IS NOT NULL AND ban_until <= NOW()").catch(() => {});
+  const r = await q(
+    `SELECT id,email,display_name,phone,status,credits,active_plan,avatar_url,ban_reason,ban_until,last_seen_at,created_at
+     FROM users ORDER BY COALESCE(last_seen_at, created_at) DESC LIMIT 500`
+  );
   res.json({ users: r.rows });
 }));
 
 app.get("/api/admin/users/search", requireAdmin, asyncRoute(async (req, res) => {
   const term = String(req.query.q || "").trim().slice(0, 100);
-  if (term.length < 2) return res.json({ users: [] });
+  if (term.length < 1) return res.json({ users: [] });
   const r = await q(
-    `SELECT id,email,display_name,phone,status,credits,created_at FROM users
-     WHERE id ILIKE $1 OR email ILIKE $1 OR display_name ILIKE $1 ORDER BY created_at DESC LIMIT 100`,
+    `SELECT id,email,display_name,phone,status,credits,active_plan,avatar_url,ban_reason,ban_until,last_seen_at,created_at
+     FROM users WHERE id ILIKE $1 OR email ILIKE $1 OR display_name ILIKE $1 OR phone ILIKE $1
+     ORDER BY COALESCE(last_seen_at, created_at) DESC LIMIT 100`,
     [`%${term}%`]
   );
   res.json({ users: r.rows });
@@ -1822,7 +1930,7 @@ app.get("/api/admin/support", requireAdmin, asyncRoute(async (_req, res) => {
     await getOrMergeCanonicalUserThread(row.user_id, false);
   }
   const r = await q(`
-    SELECT t.*, u.email, u.display_name, u.avatar_url, u.last_seen_at, u.active_plan, u.phone
+    SELECT t.*, u.email, u.display_name, u.avatar_url, u.last_seen_at, u.active_plan, u.phone, u.status AS user_status, u.ban_reason, u.ban_until
     FROM support_tickets t
     JOIN users u ON u.id = t.user_id
     ORDER BY COALESCE(t.replied_at, t.created_at) DESC
@@ -1948,9 +2056,47 @@ app.post("/api/admin/orders/:id/review", requireAdmin, asyncRoute(async (req, re
 app.patch("/api/admin/users/:id/status", requireAdmin, asyncRoute(async (req, res) => {
   const status = req.body?.status;
   if (!["active", "suspended"].includes(status)) return res.status(400).json({ error: "status must be active or suspended" });
-  const r = await q("UPDATE users SET status=$1 WHERE id=$2 RETURNING id,status", [status, req.params.id]);
+  const reason = status === "suspended" ? String(req.body?.reason || "").trim().slice(0, 500) : "";
+  const durH = status === "suspended" ? Number(req.body?.durationHours || 0) : 0;
+  const banUntil = (status === "suspended" && Number.isFinite(durH) && durH > 0)
+    ? new Date(Date.now() + Math.min(87600, durH) * 3600_000).toISOString()
+    : null;
+  const r = await q(
+    "UPDATE users SET status=$1, ban_reason=$2, ban_until=$3 WHERE id=$4 RETURNING id,status,ban_reason,ban_until",
+    [status, reason, banUntil, req.params.id]
+  );
   if (!r.rowCount) return res.status(404).json({ error: "User not found" });
+  logSecurityEvent(req.admin.sub, status === "suspended" ? (banUntil ? "USER_TEMP_BLOCK" : "USER_PERM_BLOCK") : "USER_UNBLOCK", `${req.params.id} ${reason}`, req, status === "suspended" ? "warn" : "info");
   res.json({ user: r.rows[0] });
+}));
+
+app.delete("/api/admin/users/:id", requireAdmin, asyncRoute(async (req, res) => {
+  const uid = req.params.id;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const chk = await client.query("SELECT id,email FROM users WHERE id=$1", [uid]);
+    if (!chk.rowCount) { await client.query("ROLLBACK"); return res.status(404).json({ error: "User not found" }); }
+    await client.query("DELETE FROM support_tickets WHERE user_id=$1", [uid]);
+    await client.query("DELETE FROM payment_orders WHERE user_id=$1", [uid]);
+    await client.query("DELETE FROM credit_ledger WHERE user_id=$1", [uid]);
+    await client.query("DELETE FROM user_devices WHERE user_id=$1", [uid]);
+    await client.query("DELETE FROM user_ai_memories WHERE user_id=$1", [uid]);
+    await client.query("DELETE FROM user_ai_sessions WHERE user_id=$1", [uid]);
+    await client.query("DELETE FROM users WHERE id=$1", [uid]);
+    await client.query("COMMIT");
+    logSecurityEvent(req.admin.sub, "USER_DELETED", `Cleaned user ${uid} (${chk.rows[0].email})`, req, "warn");
+    res.json({ deleted: true, id: uid });
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  } finally { client.release(); }
+}));
+
+app.delete("/api/admin/support/:id", requireAdmin, asyncRoute(async (req, res) => {
+  const r = await q("DELETE FROM support_tickets WHERE id=$1 RETURNING id", [req.params.id]);
+  if (!r.rowCount) return res.status(404).json({ error: "Conversation not found" });
+  res.json({ deleted: true, id: req.params.id });
 }));
 
 app.post("/api/admin/users/:id/credits", requireAdmin, asyncRoute(async (req, res) => {
@@ -2107,7 +2253,13 @@ app.post("/api/admin/push", requireAdmin, asyncRoute(async (req, res) => {
 app.use((err, _req, res, _next) => {
   const status = err.status || 500;
   console.error(err);
-  res.status(status).json({ error: status === 500 ? "Internal server error" : err.message });
+  const payload = { error: status === 500 ? "Internal server error" : err.message };
+  if (err.code === "ACCOUNT_BLOCKED") {
+    payload.code = "ACCOUNT_BLOCKED";
+    payload.banReason = err.banReason || "";
+    payload.banUntil = err.banUntil || null;
+  }
+  res.status(status).json(payload);
 });
 
 const port = Number(process.env.PORT || 3000);

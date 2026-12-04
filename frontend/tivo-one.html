@@ -2706,6 +2706,30 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- ==================== OFFICIAL ACCOUNT BLOCKED / TEMP-RESTRICTED GATE (SHOWS ADMIN REASON) ==================== -->
+<div class="maint-gate" id="accountBlockedGate" style="z-index:9997;background:rgba(9,13,24,0.92);backdrop-filter:blur(14px);">
+  <div class="card" style="max-width:410px;width:92%;padding:22px 20px;border-radius:24px;text-align:center;box-shadow:0 28px 70px rgba(0,0,0,0.6);">
+    <div style="width:54px;height:54px;border-radius:16px;margin:0 auto 12px;background:rgba(220,38,38,0.14);border:1px solid rgba(220,38,38,0.38);display:flex;align-items:center;justify-content:center;color:#dc2626;" id="blkGateIcon"></div>
+    <span class="badge b-err" id="blkGateBadge" style="margin-bottom:8px;">ACCOUNT RESTRICTED</span>
+    <h3 id="blkGateTitle" style="font-size:18px;font-weight:900;margin:6px 0 8px;">အကောင့် ပိတ်ပင်ထားပါသည်</h3>
+    <div id="blkGateSub" class="muted" style="font-size:12.5px;line-height:1.55;margin-bottom:13px;">စနစ်စီမံခန့်ခွဲသူမှ သင့်အကောင့်အသုံးပြုခွင့်ကို ကန့်သတ်ထားပါသည်။</div>
+    <div style="text-align:left;padding:12px 13px;border-radius:15px;background:var(--surface-2);border:1px solid rgba(220,38,38,0.28);margin-bottom:12px;">
+      <div style="font-size:10.5px;font-weight:850;color:#dc2626;letter-spacing:0.4px;margin-bottom:4px;" id="blkGateReasonLbl">အကြောင်းပြချက် (REASON)</div>
+      <div id="blkGateReasonTxt" style="font-size:13.5px;font-weight:750;line-height:1.55;white-space:pre-wrap;">--</div>
+    </div>
+    <div id="blkGateTimerBox" style="display:none;padding:10px 12px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.34);margin-bottom:14px;">
+      <div style="font-size:10.5px;font-weight:850;color:#b45309;" id="blkGateUntilLbl">ပြန်လည်အသုံးပြုနိုင်မည့်အချိန် (TEMPORARY BLOCK)</div>
+      <div class="mono" id="blkGateCountdown" style="font-size:16px;font-weight:900;color:#d97706;margin-top:3px;">--</div>
+      <div class="muted" id="blkGateExactDate" style="font-size:11px;margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-ghost" style="flex:1;" onclick="checkMyBanStatus(true)" id="btnBlkRecheck">ပြန်စစ်မည်</button>
+      <button type="button" class="btn btn-danger" style="flex:1;" onclick="doLogout(true)" id="btnBlkSignOut">အကောင့်ထွက်မည်</button>
+    </div>
+  </div>
+</div>
+
+
 <div class="heads-up" id="headsUpBanner" onclick="this.classList.remove('show')">
   <div class="hu-ico" id="huIco"></div>
   <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:800;" id="huTitle">TIVO ONE</div><div style="font-size:11.5px;color:#d4d4d8;" id="huBody"></div></div>
@@ -3770,7 +3794,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">23.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">24.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -4224,7 +4248,8 @@
     <div id="voiceOrbStatus" style="font-size:14.5px;font-weight:800;color:#f8fafc;margin-top:24px;text-align:center;max-width:340px;">Orb ကို နှိပ်၍ စကားပြောပါ</div>
     <div id="voiceOrbTranscript" style="font-size:12.8px;color:#cbd5e1;margin-top:9px;text-align:center;max-width:360px;line-height:1.55;min-height:42px;max-height:140px;overflow-y:auto;"></div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center;">
-      <button type="button" class="globe-hud-btn active" id="btnOrbSpeakNow" onclick="triggerVoiceOrbListen()" style="padding:7px 16px;font-size:12px;">စကားပြောမည် (Speak)</button>
+      <button type="button" class="globe-hud-btn active" id="btnOrbAutoTurn" onclick="toggleOrbAutoTurn()" style="padding:7px 14px;font-size:11.5px;background:#059669;border-color:#34d399;">Auto Live: ON</button>
+      <button type="button" class="globe-hud-btn active" id="btnOrbSpeakNow" onclick="triggerVoiceOrbListen()" style="padding:7px 16px;font-size:12px;">စကားပြောမည်</button>
       <button type="button" class="globe-hud-btn" id="btnOrbReplay" style="display:none;padding:7px 14px;font-size:12px;" onclick="replayLastOrbVoice()">အသံပြန်နားထောင်မည်</button>
       <button type="button" class="globe-hud-btn" id="btnOrbStopAudio" style="display:none;padding:7px 14px;font-size:12px;background:#dc2626;border-color:#f87171;" onclick="stopAllTivoAudio()">အသံရပ်မည်</button>
     </div>
@@ -4436,7 +4461,7 @@ const ICONS = {
   chat:     '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
   studio:   '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>',
   nasa:     '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="4.2" transform="rotate(-28 12 12)"/><circle cx="18.5" cy="6.5" r="1.3" fill="currentColor"/>',
-  crown:    '<polygon points="12 2 21 9 12 22 3 9 12 2"/><line x1="3" y1="9" x2="21" y2="9"/><polyline points="8.5 9 12 22 15.5 9"/>',
+  crown:    '<rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="11" y2="15"/>',
   card:     '<rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/>',
   brain:    '<path d="M9.5 2a3.5 3.5 0 0 0-3.4 2.7A3.5 3.5 0 0 0 3 8.1a3.5 3.5 0 0 0 1.4 2.8A3.5 3.5 0 0 0 6 17.5a3.5 3.5 0 0 0 3.5 3.5H11V2H9.5z"/><path d="M14.5 2a3.5 3.5 0 0 1 3.4 2.7A3.5 3.5 0 0 1 21 8.1a3.5 3.5 0 0 1-1.4 2.8A3.5 3.5 0 0 1 18 17.5a3.5 3.5 0 0 1-3.5 3.5H13V2h1.5z"/>',
   check:    '<polyline points="20 6 9 17 4 12"/>',
@@ -17528,6 +17553,458 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV23, 350));
   else setTimeout(bootV23, 350);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v24.0 MASTER ENGINE
+// 1) Hands-Free Auto-Turn Live Voice Conversation (Gemini Live Turn-Taking!)
+// 2) Account Blocked / Temp-Restricted Screen with Exact Admin Reason & Live Timer
+// 3) Client-Side Anti-Repetition Safety Guard
+// 4) Clean Authentic Payment Badge (Zero Diamond / Zero Crown)
+// ============================================================================
+(function initTivoV24Master() {
+  // ---------------- 1. HANDS-FREE AUTO-TURN LIVE CONVERSATION (SPEAK -> AUTO SEND -> AI SPEAKS -> AUTO LISTEN AGAIN) ----------------
+  let liveAutoTurn = true;
+  let liveConvOpen = false;
+  let liveIsSpeakingAI = false;
+  let liveSR = null;
+  let liveMR = null;
+  let liveChunks = [];
+  let liveVadCtx = null;
+  let liveVadInterval = null;
+  let liveListening = false;
+  let liveSpokenBuf = '';
+  let liveSilenceTimer = null;
+
+  function playLiveChime(freq = 660, dur = 0.08) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = window._tivoAudioCtx || (window._tivoAudioCtx = new AC());
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.07, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function stopLiveCaptureOnly() {
+    liveListening = false;
+    clearTimeout(liveSilenceTimer);
+    clearInterval(liveVadInterval);
+    if (liveVadCtx) { try { liveVadCtx.close(); } catch (_) {} liveVadCtx = null; }
+    if (liveSR) { try { liveSR.onend = null; liveSR.stop(); } catch (_) {} liveSR = null; }
+    if (liveMR && liveMR.state === 'recording') { try { liveMR.onstop = null; liveMR.stop(); } catch (_) {} }
+    liveMR = null;
+    document.getElementById('voiceSkyOrb')?.classList.remove('listening');
+    const bMic = document.getElementById('btnOrbMic');
+    if (bMic) { bMic.classList.remove('recording'); bMic.innerHTML = ico('mic', 20); }
+    const bSpk = document.getElementById('btnOrbSpeakNow');
+    if (bSpk) {
+      bSpk.textContent = curLangCode === 'my' ? 'စကားပြောမည်' : 'Speak';
+      bSpk.style.background = '#2563eb';
+    }
+  }
+
+  function setLiveListeningVisual(on) {
+    liveListening = on;
+    document.getElementById('voiceSkyOrb')?.classList.toggle('listening', on);
+    const bMic = document.getElementById('btnOrbMic');
+    if (bMic) {
+      bMic.classList.toggle('recording', on);
+      bMic.innerHTML = ico(on ? 'stop' : 'mic', 20);
+    }
+    const bSpk = document.getElementById('btnOrbSpeakNow');
+    if (bSpk) {
+      bSpk.textContent = on ? (curLangCode === 'my' ? 'ပို့မည်' : 'Send Now') : (curLangCode === 'my' ? 'စကားပြောမည်' : 'Speak');
+      bSpk.style.background = on ? '#dc2626' : '#2563eb';
+    }
+  }
+
+  window.toggleOrbAutoTurn = function() {
+    liveAutoTurn = !liveAutoTurn;
+    const b = document.getElementById('btnOrbAutoTurn');
+    if (b) {
+      b.textContent = liveAutoTurn ? 'Auto Live: ON' : 'Auto Live: OFF';
+      b.style.background = liveAutoTurn ? '#059669' : 'rgba(15,23,42,0.75)';
+      b.style.borderColor = liveAutoTurn ? '#34d399' : 'rgba(255,255,255,0.22)';
+    }
+    toast(liveAutoTurn ? 'အလိုအလျောက် အပြန်အလှန် စကားပြောစနစ် ဖွင့်ထားပါသည်' : 'Auto-Turn ခေတ္တပိတ်ထားပါသည်', 'ok');
+  };
+
+  async function beginLiveTurnListening() {
+    if (!liveConvOpen || liveIsSpeakingAI) return;
+    stopLiveCaptureOnly();
+    window.unlockMobileAudio();
+    liveSpokenBuf = '';
+    setLiveListeningVisual(true);
+    playLiveChime(740, 0.07);
+
+    const stEl = document.getElementById('voiceOrbStatus');
+    const trEl = document.getElementById('voiceOrbTranscript');
+    if (stEl) stEl.textContent = curLangCode === 'my' ? 'နားထောင်နေသည်... တိုက်ရိုက်ပြောပါ' : 'Listening... speak naturally';
+    if (trEl) trEl.textContent = '';
+
+    // 1. Primary: Native Browser SpeechRecognition with automatic silence commit (~1.35s after user stops speaking!)
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      try {
+        const rec = new SR();
+        liveSR = rec;
+        rec.lang = curLangCode === 'my' ? 'my-MM' : (curLangCode === 'en' ? 'en-US' : (curLangCode || 'my-MM'));
+        rec.interimResults = true;
+        rec.continuous = true;
+
+        const commitSpeech = () => {
+          clearTimeout(liveSilenceTimer);
+          const finalTxt = liveSpokenBuf.trim();
+          stopLiveCaptureOnly();
+          if (finalTxt && liveConvOpen) {
+            document.getElementById('voiceOrbTextIn').value = finalTxt;
+            window.sendFromVoiceOrb();
+          } else if (liveConvOpen && liveAutoTurn) {
+            if (stEl) stEl.textContent = curLangCode === 'my' ? 'Orb ကို နှိပ်၍ စကားပြောပါ' : 'Tap orb to speak';
+          }
+        };
+
+        rec.onresult = (ev) => {
+          let allTxt = '';
+          for (let i = 0; i < ev.results.length; i++) allTxt += ev.results[i][0].transcript + ' ';
+          liveSpokenBuf = allTxt.trim();
+          if (trEl) trEl.textContent = liveSpokenBuf;
+          // Auto-send 1.35 seconds after user finishes speaking!
+          clearTimeout(liveSilenceTimer);
+          if (liveSpokenBuf) liveSilenceTimer = setTimeout(commitSpeech, 1350);
+        };
+        rec.onend = () => {
+          if (liveSpokenBuf.trim() && liveListening) {
+            commitSpeech();
+          } else if (liveListening && liveConvOpen) {
+            setLiveListeningVisual(false);
+            if (stEl) stEl.textContent = curLangCode === 'my' ? 'Orb ကို နှိပ်၍ ထပ်မံပြောနိုင်ပါသည်' : 'Tap orb to speak';
+          }
+        };
+        rec.onerror = (ev) => {
+          if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+            stopLiveCaptureOnly();
+            if (stEl) stEl.textContent = curLangCode === 'my' ? 'မိုက်ခွင့်ပြုချက် ဖွင့်ပေးပါ' : 'Please allow microphone access';
+            return;
+          }
+          // Fallback to Whisper VAD recorder if SR fails on this device
+          stopLiveCaptureOnly();
+          startWhisperVadTurn();
+        };
+        rec.start();
+        return;
+      } catch (_) { stopLiveCaptureOnly(); }
+    }
+
+    // 2. Fallback: MediaRecorder + WebAudio Silence Detection (VAD) -> Server Whisper Transcription!
+    startWhisperVadTurn();
+  }
+
+  async function startWhisperVadTurn() {
+    if (!liveConvOpen || liveIsSpeakingAI) return;
+    const stEl = document.getElementById('voiceOrbStatus');
+    const trEl = document.getElementById('voiceOrbTranscript');
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined')) {
+      setLiveListeningVisual(false);
+      if (stEl) stEl.textContent = curLangCode === 'my' ? 'အောက်တွင် စာရိုက်၍ တိုက်ရိုက်ပြောနိုင်ပါသည်' : 'Type below to chat with voice';
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      liveChunks = [];
+      const mr = new MediaRecorder(stream);
+      liveMR = mr;
+      setLiveListeningVisual(true);
+      mr.ondataavailable = e => { if (e.data && e.data.size > 0) liveChunks.push(e.data); };
+      mr.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        clearInterval(liveVadInterval);
+        if (liveVadCtx) { try { liveVadCtx.close(); } catch (_) {} liveVadCtx = null; }
+        liveMR = null;
+        setLiveListeningVisual(false);
+        if (!liveConvOpen) return;
+        const blob = new Blob(liveChunks, { type: 'audio/webm' });
+        if (blob.size < 450) {
+          if (stEl) stEl.textContent = curLangCode === 'my' ? 'Orb ကို နှိပ်၍ ပြန်ပြောပါ' : 'Tap orb to speak again';
+          return;
+        }
+        if (stEl) stEl.textContent = curLangCode === 'my' ? 'အသံကို နားလည်ဖတ်ယူနေသည်...' : 'Understanding your voice...';
+        try {
+          const text = await window.transcribeAudioWithWhisper(st, blob, 'live_turn.webm');
+          if (text && text.trim()) {
+            if (trEl) trEl.textContent = text.trim();
+            document.getElementById('voiceOrbTextIn').value = text.trim();
+            await window.sendFromVoiceOrb();
+          } else if (liveConvOpen && liveAutoTurn) {
+            beginLiveTurnListening();
+          }
+        } catch (_) {
+          if (stEl) stEl.textContent = curLangCode === 'my' ? 'Orb ကို နှိပ်၍ ထပ်ပြောပါ' : 'Tap orb to try again';
+        }
+      };
+      mr.start();
+
+      // WebAudio Voice Activity / Silence Auto-Stop Detector (stops automatically 1.5s after user finishes talking!)
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          liveVadCtx = new AC();
+          const src = liveVadCtx.createMediaStreamSource(stream);
+          const an = liveVadCtx.createAnalyser();
+          an.fftSize = 512;
+          src.connect(an);
+          const dataArr = new Uint8Array(an.frequencyBinCount);
+          let heardSpeech = false;
+          let silentTicks = 0;
+          liveVadInterval = setInterval(() => {
+            if (!liveMR || liveMR.state !== 'recording') return clearInterval(liveVadInterval);
+            an.getByteTimeDomainData(dataArr);
+            let sum = 0;
+            for (let i = 0; i < dataArr.length; i++) { const v = (dataArr[i] - 128) / 128; sum += v * v; }
+            const rms = Math.sqrt(sum / dataArr.length);
+            if (rms > 0.025) { heardSpeech = true; silentTicks = 0; }
+            else if (heardSpeech) {
+              silentTicks++;
+              if (silentTicks >= 15) { // ~1.5s of silence after speaking -> auto send!
+                clearInterval(liveVadInterval);
+                try { liveMR.stop(); } catch (_) {}
+              }
+            }
+          }, 100);
+        }
+      } catch (_) {}
+    } catch (_) {
+      setLiveListeningVisual(false);
+      if (stEl) stEl.textContent = curLangCode === 'my' ? 'မိုက်ခွင့်ပြုချက် လိုအပ်ပါသည်' : 'Microphone permission required';
+    }
+  }
+
+  window.openVoiceOrbMode = function() {
+    window.unlockMobileAudio();
+    liveConvOpen = true;
+    liveIsSpeakingAI = false;
+    document.getElementById('voiceOrbOverlay')?.classList.add('open');
+    const sendBtn = document.getElementById('btnOrbSend');
+    if (sendBtn && !sendBtn.innerHTML.trim()) sendBtn.innerHTML = ico('send', 16);
+    if (typeof window.syncVoicePrefSelects === 'function') window.syncVoicePrefSelects();
+    // Immediately start direct live listening!
+    setTimeout(() => beginLiveTurnListening(), 180);
+  };
+
+  window.closeVoiceOrbMode = function() {
+    liveConvOpen = false;
+    liveIsSpeakingAI = false;
+    stopLiveCaptureOnly();
+    window.stopAllTivoAudio();
+    document.getElementById('voiceOrbOverlay')?.classList.remove('open');
+  };
+
+  window.triggerVoiceOrbListen = async function() {
+    window.unlockMobileAudio();
+    // If AI is currently speaking -> user taps orb to interrupt and speak immediately!
+    if (liveIsSpeakingAI) {
+      window.stopAllTivoAudio();
+      liveIsSpeakingAI = false;
+      beginLiveTurnListening();
+      return;
+    }
+    // If currently listening -> commit & send immediately!
+    if (liveListening) {
+      if (liveSpokenBuf.trim()) {
+        const txt = liveSpokenBuf.trim();
+        stopLiveCaptureOnly();
+        document.getElementById('voiceOrbTextIn').value = txt;
+        window.sendFromVoiceOrb();
+      } else if (liveMR && liveMR.state === 'recording') {
+        try { liveMR.stop(); } catch (_) {}
+      } else {
+        stopLiveCaptureOnly();
+        const stEl = document.getElementById('voiceOrbStatus');
+        if (stEl) stEl.textContent = curLangCode === 'my' ? 'Orb ကို နှိပ်၍ စကားပြောပါ' : 'Tap orb to speak';
+      }
+      return;
+    }
+    beginLiveTurnListening();
+  };
+
+  // Override sendFromVoiceOrb so after AI finishes speaking -> AUTOMATICALLY listens for user's next turn!
+  window.sendFromVoiceOrb = async function() {
+    window.unlockMobileAudio();
+    stopLiveCaptureOnly();
+    const inp = document.getElementById('voiceOrbTextIn');
+    const txt = (inp?.value || '').trim();
+    if (!txt) return;
+    inp.value = '';
+    liveIsSpeakingAI = true;
+
+    const stEl = document.getElementById('voiceOrbStatus');
+    const trEl = document.getElementById('voiceOrbTranscript');
+    if (stEl) stEl.textContent = curLangCode === 'my' ? 'TIVO ONE စဉ်းစားနေသည် — ခဏစောင့်ပါ...' : 'TIVO ONE is thinking...';
+    if (trEl) trEl.textContent = txt;
+
+    document.getElementById('aiInput').value = txt;
+    await sendTivoAI();
+    if (!liveConvOpen) { liveIsSpeakingAI = false; return; }
+
+    const sess = getCurAISession();
+    const last = sess && sess.messages && sess.messages[sess.messages.length - 1];
+    if (last && last.role === 'assistant') {
+      if (trEl) trEl.textContent = String(last.content || '').slice(0, 320);
+      await speakAndResumeLiveTurn(last.content);
+    } else {
+      liveIsSpeakingAI = false;
+      if (liveConvOpen && liveAutoTurn) setTimeout(beginLiveTurnListening, 500);
+    }
+  };
+
+  function speakAndResumeLiveTurn(answerText) {
+    return new Promise(async (resolve) => {
+      const onFinishSpeaking = () => {
+        liveIsSpeakingAI = false;
+        resolve();
+        // Hands-Free Auto-Turn: As soon as AI finishes talking, automatically listen for user again!
+        if (liveConvOpen && liveAutoTurn) {
+          setTimeout(() => { if (liveConvOpen && !liveIsSpeakingAI) beginLiveTurnListening(); }, 480);
+        } else if (liveConvOpen) {
+          const stEl = document.getElementById('voiceOrbStatus');
+          if (stEl) stEl.textContent = curLangCode === 'my' ? 'Orb ကို နှိပ်၍ ထပ်ပြောနိုင်ပါသည်' : 'Tap orb to speak again';
+        }
+      };
+
+      const pl = document.getElementById('tivoVoicePlayer');
+      const prevOnEnded = pl ? pl.onended : null;
+      await window.playTivoSpeechText(answerText, true);
+
+      // Watch whichever audio channel is active (<audio> OR speechSynthesis) for exact completion
+      if (pl && !pl.paused && pl.src) {
+        pl.onended = () => {
+          if (typeof prevOnEnded === 'function') prevOnEnded();
+          onFinishSpeaking();
+        };
+        pl.onerror = () => onFinishSpeaking();
+      } else if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+        const chk = setInterval(() => {
+          if (!window.speechSynthesis.speaking || !liveConvOpen) {
+            clearInterval(chk);
+            onFinishSpeaking();
+          }
+        }, 250);
+      } else {
+        onFinishSpeaking();
+      }
+    });
+  }
+
+  // ---------------- 2. ACCOUNT BLOCKED / TEMP-RESTRICTED GATE WITH ADMIN REASON & LIVE COUNTDOWN ----------------
+  let blkCountdownTmr = null;
+  let curBanInfo = null;
+
+  function renderAccountBlockedOverlay(info) {
+    const gate = document.getElementById('accountBlockedGate');
+    if (!gate) return;
+    if (!info || !info.blocked) {
+      gate.classList.remove('show');
+      clearInterval(blkCountdownTmr);
+      return;
+    }
+    curBanInfo = info;
+    const isMy = (curLangCode || 'my') === 'my';
+    const isTemp = Boolean(info.banUntil);
+    const ic = document.getElementById('blkGateIcon');
+    if (ic) ic.innerHTML = ico('lock', 26);
+    document.getElementById('blkGateBadge').textContent = isTemp
+      ? (isMy ? 'ယာယီ ပိတ်ပင်ထားသည်' : 'TEMPORARY BLOCK')
+      : (isMy ? 'အမြဲတမ်း ပိတ်ပင်ထားသည်' : 'ACCOUNT BLOCKED');
+    document.getElementById('blkGateTitle').textContent = isTemp
+      ? (isMy ? 'သင့်အကောင့်ကို ယာယီပိတ်ပင်ထားပါသည်' : 'Your account is temporarily restricted')
+      : (isMy ? 'သင့်အကောင့်ကို ပိတ်ပင်ထားပါသည်' : 'Your account has been restricted');
+    document.getElementById('blkGateSub').textContent = isTemp
+      ? (isMy ? 'သတ်မှတ်အချိန်ပြည့်ပါက အလိုအလျောက် ပြန်လည်အသုံးပြုနိုင်ပါမည်။' : 'Access will automatically resume once the timer ends.')
+      : (isMy ? 'စနစ်စီမံခန့်ခွဲသူမှ သင့်အကောင့်အသုံးပြုခွင့်ကို ပိတ်ပင်ထားပါသည်။' : 'An administrator has suspended access to this account.');
+    document.getElementById('blkGateReasonLbl').textContent = isMy ? 'ပိတ်ပင်ရသည့် အကြောင်းပြချက်' : 'REASON';
+    document.getElementById('blkGateReasonTxt').textContent = info.banReason || (isMy ? 'စနစ်စည်းကမ်းချိုးဖောက်မှုကြောင့် ပိတ်ပင်ထားပါသည်။' : 'Policy violation.');
+
+    const tBox = document.getElementById('blkGateTimerBox');
+    clearInterval(blkCountdownTmr);
+    if (isTemp && tBox) {
+      tBox.style.display = 'block';
+      const targetMs = new Date(info.banUntil).getTime();
+      document.getElementById('blkGateExactDate').textContent = new Date(targetMs).toLocaleString();
+      const tick = () => {
+        const diff = targetMs - Date.now();
+        if (diff <= 0) {
+          clearInterval(blkCountdownTmr);
+          window.checkMyBanStatus(true);
+          return;
+        }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        document.getElementById('blkGateCountdown').textContent =
+          (d > 0 ? `${d}d ` : '') + `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      };
+      tick();
+      blkCountdownTmr = setInterval(tick, 1000);
+    } else if (tBox) {
+      tBox.style.display = 'none';
+    }
+    gate.classList.add('show');
+  }
+
+  window.checkMyBanStatus = async function(showToastOnOk = false) {
+    try {
+      const d = await tivoMessengerRequest('/api/auth/ban-status');
+      renderAccountBlockedOverlay(d);
+      if (showToastOnOk && d && !d.blocked) {
+        toast(curLangCode === 'my' ? 'သင့်အကောင့် ပုံမှန်ပြန်လည်အသုံးပြုနိုင်ပါပြီ' : 'Your account is active!', 'ok');
+      }
+    } catch (_) {}
+  };
+
+  // ---------------- 3. CLIENT-SIDE ANTI-REPETITION SAFETY GUARD ----------------
+  const _origRenderFmt24 = window.renderFormattedAI;
+  window.renderFormattedAI = function(raw, allowCards) {
+    let cleaned = String(raw || '');
+    if (cleaned.length > 80) {
+      cleaned = cleaned.replace(/(.{3,48}?)(?:[\s၊,.;\-]*\1){3,}/gu, '$1');
+    }
+    return typeof _origRenderFmt24 === 'function' ? _origRenderFmt24(cleaned, allowCards) : cleaned;
+  };
+
+  // ---------------- 4. CLEAN AUTHENTIC GO / PLUS HEADER PILL (NO DIAMOND, NO CROWN) ----------------
+  const _origRefPlan24 = window.refreshPlanIndicators;
+  window.refreshPlanIndicators = function() {
+    if (typeof _origRefPlan24 === 'function') _origRefPlan24();
+    const me = getMe();
+    const pCode = me ? getUserActivePlan(me) : 'FREE';
+    const hdrPill = document.getElementById('hdrPlanPill');
+    if (hdrPill) {
+      hdrPill.textContent = pCode === 'FREE' ? 'GO+' : pCode;
+    }
+  };
+
+  // ---------------- 5. BOOT v24 ----------------
+  function bootV24() {
+    window.refreshPlanIndicators();
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 24.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 24.0 • တရားဝင်အချက်အလက်နှင့် လုံခြုံရေး' : 'Version 24.0 • Official Information & Security';
+    if (getMe()) window.checkMyBanStatus(false);
+    setInterval(() => { if (getMe()) window.checkMyBanStatus(false); }, 20000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV24, 380));
+  else setTimeout(bootV24, 380);
 })();
 
 </script>

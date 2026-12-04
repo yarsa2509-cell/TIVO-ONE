@@ -502,11 +502,109 @@
   .telem-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8, #3b82f6); transition: width 0.5s ease; }
   .telem-spark { width: 100%; height: 54px; display: block; margin-top: 6px; }
 
+
+  /* ==================== v24.0 MESSENGER 2-SCREEN POLISH + ACTIVE STRIP + LONG-PRESS ==================== */
+  .msgr-active-strip {
+    display: flex; gap: 11px; overflow-x: auto; padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--border); scrollbar-width: none; flex-shrink: 0;
+  }
+  .msgr-active-strip::-webkit-scrollbar { display: none; }
+  .msgr-act-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    width: 56px; flex-shrink: 0; cursor: pointer;
+  }
+  .msgr-act-lbl {
+    font-size: 10.5px; font-weight: 700; color: var(--muted);
+    max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+  }
+  .msgr-row { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .msgr-row-menu-btn {
+    border: none; background: transparent; color: var(--muted); font-weight: 900; font-size: 15px;
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .msgr-row-menu-btn:hover { background: var(--border); color: var(--ink); }
+  .msgr-ban-tag {
+    display: inline-block; font-size: 9px; font-weight: 900; padding: 1px 6px;
+    border-radius: 999px; background: rgba(220, 38, 38, 0.14); color: #dc2626; margin-left: 5px;
+  }
+  .msgr-ban-tag.temp { background: rgba(217, 119, 6, 0.16); color: #b45309; }
+  .act-sheet-btn {
+    width: 100%; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--ink); font-family: inherit; font-size: 13px;
+    font-weight: 800; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .act-sheet-btn:hover { border-color: var(--ink); }
+  .act-sheet-btn.warn { color: #b45309; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); }
+  .act-sheet-btn.danger { color: #dc2626; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.08); }
+  .act-sheet-btn.ok { color: #059669; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.08); }
+  @media (max-width: 859px) {
+    .msgr-admin-shell.room-open {
+      position: fixed; inset: 0; z-index: 320; height: 100dvh; max-height: 100dvh;
+      margin: 0; border-radius: 0; background: var(--bg);
+    }
+    .msgr-admin-shell.room-open .msgr-room-pane { border-radius: 0; border: none; height: 100%; }
+  }
+
 </style>
 </head>
 <body>
 
 <div class="toast" id="toast"></div>
+
+<!-- ==================== MESSENGER LONG-PRESS ACCOUNT ACTION SHEET ==================== -->
+<div class="modal-bg" id="admUserActSheet" onclick="if(event.target===this)closeM('admUserActSheet')">
+  <div class="modal-box" style="max-width:390px;padding:18px;">
+    <div id="actSheetHeader" style="display:flex;align-items:center;gap:11px;padding-bottom:13px;border-bottom:1px solid var(--border);margin-bottom:12px;"></div>
+    <div id="actSheetBtns" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<!-- ==================== BLOCK / TEMPORARY BLOCK WITH REASON MODAL ==================== -->
+<div class="modal-bg" id="admBlockModal" onclick="if(event.target===this)closeM('admBlockModal')">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="card-hd">
+      <div>
+        <h3 class="card-title" id="blkModalTitle">Block User Account</h3>
+        <div class="mono muted" id="blkModalSub" style="font-size:11.5px;"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeM('admBlockModal')">Close</button>
+    </div>
+    <div id="blkDurWrap" class="field" style="display:none;">
+      <label class="label" id="lblBlkDur">Temporary Block Duration</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;" id="blkQuickChips">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="pickBlkHours(1,this)">1h</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="pickBlkHours(6,this)">6h</button>
+        <button type="button" class="btn btn-dark btn-sm" onclick="pickBlkHours(24,this)">24h</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="pickBlkHours(72,this)">3d</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="pickBlkHours(168,this)">7d</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="pickBlkHours(720,this)">30d</button>
+      </div>
+      <input class="input mono" id="blkHoursIn" type="number" min="1" max="87600" value="24" placeholder="Hours">
+    </div>
+    <div class="field">
+      <label class="label" id="lblBlkReason">Reason Shown to User (User ဘက်တွင် ပြသမည့် အကြောင်းပြချက်)</label>
+      <textarea class="textarea" id="blkReasonIn" rows="3" placeholder="Enter the exact reason for blocking this account..."></textarea>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeM('admBlockModal')" id="btnBlkCancel">Cancel</button>
+      <button type="button" class="btn btn-danger" style="flex:1.4;" onclick="confirmAdminBlock()" id="btnBlkSubmit">Confirm Block</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CLEAN DELETE USER / CHAT CONFIRM MODAL ==================== -->
+<div class="modal-bg" id="admDelConfirmModal" onclick="if(event.target===this)closeM('admDelConfirmModal')">
+  <div class="modal-box" style="max-width:390px;">
+    <h3 class="card-title" id="delConfTitle" style="margin-bottom:8px;">Confirm Action</h3>
+    <div class="muted" id="delConfBody" style="font-size:13px;line-height:1.55;margin-bottom:16px;"></div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeM('admDelConfirmModal')" id="btnDelCancel">Cancel</button>
+      <button type="button" class="btn btn-danger" style="flex:1;" onclick="runAdmDelConfirm()" id="btnDelOk">Delete</button>
+    </div>
+  </div>
+</div>
+
 
 <input type="file" id="admTicketImgIn" accept="image/*" style="display:none" onchange="onAdmTicketPhotoPicked(this)">
 <input type="file" id="admDmImgIn" accept="image/*" style="display:none" onchange="onAdmDmPhotoPicked(this)">
@@ -560,6 +658,7 @@
     </nav>
     <div class="top-actions">
       <span class="live-pill" id="liveHealthPill"><span class="live-dot" id="liveHealthDot"></span><span id="liveHealthTxt">Live DB</span></span>
+      <button class="btn btn-ghost btn-sm" id="btnAdmLangToggle" onclick="toggleAdminLang()" style="padding:5px 11px;font-size:11.5px;font-weight:850;border-radius:999px;">မြန်မာ</button>
       <button class="ico-circle" id="btnRefreshAll" onclick="loadAllRealData(true)" title="Refresh Production Data"></button>
       <button class="ico-circle" id="btnThemeToggle" onclick="toggleAdminTheme()" title="Light / Dark"></button>
       <button class="ico-circle" id="btnLogoutTop" onclick="doAdminLogout()" title="Log Out"></button>
@@ -714,6 +813,7 @@
           </div>
           <input class="input" id="admMsgrSearch" placeholder="Search user name or email..." style="padding:8px 12px;border-radius:999px;" oninput="renderAdminMessenger()">
         </div>
+        <div class="msgr-active-strip" id="admMsgrActiveStrip"></div>
         <div class="msgr-inbox-list" id="admMsgrInboxList"></div>
       </div>
 
@@ -2749,6 +2849,468 @@ setInterval(() => {
   }
 }, 4000);
 setTimeout(pollLiveTelemetry, 1200);
+
+
+// ==================== v24.0 ADMIN: MESSENGER SEARCH ALL USERS + LONG-PRESS BLOCK/TEMP-BLOCK/DELETE + MY/EN I18N ====================
+let admLang = localStorage.getItem('VORTEX_ADMIN_LANG_V24') || 'my';
+let admActiveChatUid = null;
+let admBlockTargetUid = null;
+let admBlockIsTemp = false;
+let admDelCallback = null;
+let admPressTimer = null;
+
+const ADM_DICT = {
+  my: {
+    langBtn: 'EN',
+    nav: { overview: 'ခြုံငုံကြည့်ရန်', pipeline: 'စကားပြောခန်း', users: 'အသုံးပြုသူများ', finance: 'ငွေစာရင်း', brain: 'AI ဦးနှောက်', system: 'စနစ်ထိန်းချုပ်' },
+    ovTitle: 'စနစ်ခြုံငုံ\nအခြေအနေ', supTitle: 'Messenger\nအကူအညီစင်တာ', usrTitle: 'မှတ်ပုံတင်ထားသော\nအသုံးပြုသူများ',
+    finTitle: 'ငွေပေးချေမှုနှင့်\nGO / PLUS', brnTitle: 'AI လေ့ကျင့်ရေး\nစတူဒီယို', sysTitle: 'ဆာဗာနှင့်\nစနစ်ထိန်းချုပ်မှု',
+    msgHdr: 'စကားပြောခန်းများ', searchPh: 'User ID, Gmail သို့မဟုတ် အမည်ဖြင့် ရှာပါ...',
+    holdHint: 'အကောင့်ဖိထားလျှင် Block / ယာယီ Block / ဖျက်နိုင်သည်',
+    selectChat: 'စကားပြောလိုသော အသုံးပြုသူကို ရွေးချယ်ပါ (ID / Gmail ဖြင့် ရှာနိုင်သည်)',
+    msgPh: 'စာရေးပါ...', btnPhoto: 'ပုံ', btnVoice: 'အသံ', btnSend: 'ပို့မည်', btnBack: 'နောက်သို့',
+    btnManage: 'စီမံမည်', btnResolve: 'ပြီးဆုံး', btnReopen: 'ပြန်ဖွင့်', activeNow: 'အွန်လိုင်းရှိနေသည်',
+    actOpen: 'စကားပြောခန်း ဖွင့်မည်', actTempBlk: 'ယာယီ Block လုပ်မည် (အချိန်သတ်မှတ်)', actPermBlk: 'အမြဲတမ်း Block လုပ်မည်',
+    actUnblk: 'Block ပြန်ဖြုတ်မည်', actClearChat: 'ချတ်မှတ်တမ်း ရှင်းမည်', actDelUser: 'အကောင့် ဖျက်ရှင်းမည်',
+    blkPermTitle: 'အမြဲတမ်း Block လုပ်မည်', blkTempTitle: 'ယာယီ Block လုပ်မည်',
+    blkDurLbl: 'ပိတ်ပင်မည့် အချိန် (နာရီ)', blkReasonLbl: 'အသုံးပြုသူဘက်တွင် ပြသမည့် အကြောင်းပြချက်',
+    blkReasonPh: 'ပိတ်ပင်ရသည့် အကြောင်းပြချက် ရေးပါ...', blkConfirm: 'Block အတည်ပြုမည်', cancel: 'ပယ်ဖျက်',
+    delUsrTitle: 'အကောင့် ဖျက်ရှင်းမည်လား?', delUsrBody: 'ဤအသုံးပြုသူ၏ အကောင့်ကို စာရင်းမှ သန့်ရှင်းစွာ ဖျက်သိမ်းပါမည်။ အခြားအသုံးပြုသူနှင့် စနစ်များ မပြောင်းလဲပါ။',
+    delChatTitle: 'ချတ်မှတ်တမ်း ရှင်းမည်လား?', delChatBody: 'ဤစကားပြောခန်းမှတ်တမ်းကိုသာ ရှင်းလင်းမည်ဖြစ်ပြီး အသုံးပြုသူအကောင့် မပျက်စီးပါ။',
+    delOk: 'ဖျက်ရှင်းမည်',
+    telemTitle: 'တိုက်ရိုက် ဆာဗာလည်ပတ်မှု စောင့်ကြည့်စနစ်',
+    directBtn: '+ တိုက်ရိုက်စာပို့မည်', pushBtn: '+ Push အသိပေးချက်ပို့မည်'
+  },
+  en: {
+    langBtn: 'မြန်မာ',
+    nav: { overview: 'Overview', pipeline: 'Messenger', users: 'Users', finance: 'Finance', brain: 'AI Brain', system: 'System' },
+    ovTitle: 'Operations\nOverview', supTitle: 'Messenger\nSupport Hub', usrTitle: 'Registered\nUsers',
+    finTitle: 'Finance &\nSubscriptions', brnTitle: 'AI Brain &\nTraining', sysTitle: 'System &\nPlatform Controls',
+    msgHdr: 'Messages', searchPh: 'Search by User ID, Gmail, or name...',
+    holdHint: 'Press & hold any user to Block, Temp-Block, or Delete',
+    selectChat: 'Select any user or search by User ID / Gmail to message directly',
+    msgPh: 'Message...', btnPhoto: 'Photo', btnVoice: 'Voice', btnSend: 'Send', btnBack: 'Back',
+    btnManage: 'Manage', btnResolve: 'Resolve', btnReopen: 'Reopen', activeNow: 'Active now',
+    actOpen: 'Open Messenger Chat', actTempBlk: 'Temporary Block (Set Duration)', actPermBlk: 'Permanent Block',
+    actUnblk: 'Unblock Account', actClearChat: 'Clear Conversation', actDelUser: 'Delete User Account (Clean)',
+    blkPermTitle: 'Permanent Block User', blkTempTitle: 'Temporary Block User',
+    blkDurLbl: 'Block Duration (Hours)', blkReasonLbl: 'Reason Displayed to User',
+    blkReasonPh: 'Enter the exact reason shown to the user...', blkConfirm: 'Confirm Block', cancel: 'Cancel',
+    delUsrTitle: 'Delete User Account?', delUsrBody: 'Cleanly remove this user record without changing any other accounts or settings.',
+    delChatTitle: 'Clear Conversation?', delChatBody: 'Clears this chat thread cleanly while keeping the user account intact.',
+    delOk: 'Delete',
+    telemTitle: 'Live Production Server Telemetry',
+    directBtn: '+ Direct Message User', pushBtn: '+ Send Push Broadcast'
+  }
+};
+function Tadm(k) { return (ADM_DICT[admLang] && ADM_DICT[admLang][k]) || ADM_DICT.en[k] || k; }
+
+function applyAdminLanguage() {
+  const d = ADM_DICT[admLang] || ADM_DICT.en;
+  const lb = document.getElementById('btnAdmLangToggle');
+  if (lb) lb.textContent = d.langBtn;
+  document.querySelectorAll('#topNav .nav-pill').forEach(btn => {
+    const v = btn.getAttribute('data-v');
+    const bdg = btn.querySelector('.nav-badge');
+    const bdgHtml = bdg ? ' ' + bdg.outerHTML : '';
+    if (d.nav[v]) btn.innerHTML = esc(d.nav[v]) + bdgHtml;
+  });
+  const setH = (sel, txt) => { const el = document.querySelector(sel); if (el) el.innerHTML = esc(txt).replace(/\n/g, '<br>'); };
+  setH('#view-overview .page-title', d.ovTitle);
+  setH('#view-pipeline .page-title', d.supTitle);
+  setH('#view-users .page-title', d.usrTitle);
+  setH('#view-finance .page-title', d.finTitle);
+  setH('#view-brain .page-title', d.brnTitle);
+  setH('#view-system .page-title', d.sysTitle);
+  const mh = document.querySelector('#admMsgrShell .msgr-inbox-head strong');
+  if (mh) mh.textContent = d.msgHdr;
+  const ms = document.getElementById('admMsgrSearch');
+  if (ms) ms.placeholder = d.searchPh;
+  const ri = document.getElementById('admRoomTextIn');
+  if (ri) ri.placeholder = d.msgPh;
+  const tp = document.querySelector('#liveTelemCard div[style*="font-size:14.5px"]');
+  if (tp) tp.textContent = d.telemTitle;
+  const pBtns = document.querySelectorAll('#view-pipeline .page-head button');
+  if (pBtns[0]) pBtns[0].textContent = d.directBtn;
+  if (pBtns[1]) pBtns[1].textContent = d.pushBtn;
+  const compBtns = document.querySelectorAll('#admMsgrComposer button');
+  if (compBtns[0]) compBtns[0].textContent = d.btnPhoto;
+  if (compBtns[1] && !admRoomRec) compBtns[1].textContent = d.btnVoice;
+  if (compBtns[2]) compBtns[2].textContent = d.btnSend;
+  renderAdminMessenger();
+}
+
+function toggleAdminLang() {
+  admLang = (admLang === 'my') ? 'en' : 'my';
+  localStorage.setItem('VORTEX_ADMIN_LANG_V24', admLang);
+  applyAdminLanguage();
+  toast(admLang === 'my' ? 'မြန်မာဘာသာသို့ ပြောင်းပြီးပါပြီ' : 'Switched to English', 'ok');
+}
+
+// Build unified contact list: Existing Messenger Threads + ALL Registered Users (so searching ID/Gmail ALWAYS finds them!)
+function buildUnifiedMessengerContacts() {
+  const byUid = new Map();
+  (LIVE.tickets || []).forEach(t => {
+    if (!byUid.has(t.user_id)) {
+      byUid.set(t.user_id, {
+        userId: t.user_id, ticketId: t.id, ticket: t,
+        name: t.display_name || (t.email ? t.email.split('@')[0] : t.user_id),
+        email: t.email || '', phone: t.phone || '', avatar_url: t.avatar_url || '',
+        status: t.user_status || 'active', ban_reason: t.ban_reason || '', ban_until: t.ban_until || null,
+        active_plan: t.active_plan || 'FREE', is_online: Boolean(t.is_online),
+        last_message_at: t.last_message_at || t.created_at,
+        unread: Boolean(t.unread_from_user),
+        messages: Array.isArray(t.messages_json) ? t.messages_json : []
+      });
+    }
+  });
+  (LIVE.users || []).forEach(u => {
+    const isOn = u.last_seen_at && (Date.now() - new Date(u.last_seen_at).getTime()) < 5 * 60_000;
+    if (byUid.has(u.id)) {
+      const ex = byUid.get(u.id);
+      ex.status = u.status || ex.status;
+      ex.ban_reason = u.ban_reason || ex.ban_reason;
+      ex.ban_until = u.ban_until || ex.ban_until;
+      ex.avatar_url = u.avatar_url || ex.avatar_url;
+      ex.name = u.display_name || ex.name;
+      ex.is_online = ex.is_online || Boolean(isOn);
+    } else {
+      byUid.set(u.id, {
+        userId: u.id, ticketId: null, ticket: null,
+        name: u.display_name || (u.email ? u.email.split('@')[0] : u.id),
+        email: u.email || '', phone: u.phone || '', avatar_url: u.avatar_url || '',
+        status: u.status || 'active', ban_reason: u.ban_reason || '', ban_until: u.ban_until || null,
+        active_plan: u.active_plan || 'FREE', is_online: Boolean(isOn),
+        last_message_at: u.last_seen_at || u.created_at,
+        unread: false, messages: []
+      });
+    }
+  });
+  return [...byUid.values()].sort((a, b) => {
+    const aHas = a.messages.length ? 1 : 0, bHas = b.messages.length ? 1 : 0;
+    if (aHas !== bHas) return bHas - aHas;
+    return (new Date(b.last_message_at).getTime() || 0) - (new Date(a.last_message_at).getTime() || 0);
+  });
+}
+
+// Long-press helper for touch & desktop mouse
+window.admStartRowPress = function(uid) {
+  clearTimeout(admPressTimer);
+  admPressTimer = setTimeout(() => {
+    admPressTimer = null;
+    openAdmUserActionSheet(uid);
+  }, 520);
+};
+window.admCancelRowPress = function() {
+  if (admPressTimer) { clearTimeout(admPressTimer); admPressTimer = null; }
+};
+
+function renderAdminMessenger() {
+  const q = (document.getElementById('admMsgrSearch')?.value || '').trim().toLowerCase();
+  const allContacts = buildUnifiedMessengerContacts();
+
+  // Top Messenger Active / Recent Avatar Strip
+  const strip = document.getElementById('admMsgrActiveStrip');
+  if (strip) {
+    strip.innerHTML = allContacts.slice(0, 14).map(c => `
+      <div class="msgr-act-item" onclick="openAdminMsgrUser('${esc(c.userId)}')" oncontextmenu="event.preventDefault();openAdmUserActionSheet('${esc(c.userId)}')">
+        <div class="msgr-av-wrap" style="width:46px;height:46px;">
+          ${admUserAvatarHtml({ display_name: c.name, email: c.email, avatar_url: c.avatar_url }, 'msgr-av')}
+          ${c.is_online ? '<span class="msgr-online-dot"></span>' : ''}
+        </div>
+        <div class="msgr-act-lbl">${esc(c.name)}</div>
+      </div>`).join('');
+  }
+
+  // If no search term: show users who have chats first, plus all registered users below
+  const filtered = allContacts.filter(c => {
+    if (!q) return true;
+    return `${c.userId} ${c.email} ${c.name} ${c.phone}`.toLowerCase().includes(q);
+  });
+
+  const cntEl = document.getElementById('admMsgrCount');
+  if (cntEl) cntEl.textContent = `${filtered.length}`;
+
+  const inbox = document.getElementById('admMsgrInboxList');
+  if (inbox) {
+    inbox.innerHTML = `<div class="muted" style="font-size:10.5px;padding:4px 10px 7px;">${esc(Tadm('holdHint'))}</div>` +
+      (filtered.map(c => {
+        const last = c.messages[c.messages.length - 1];
+        const prev = last
+          ? ((last.sender === 'admin' ? (admLang === 'my' ? 'သင်: ' : 'You: ') : '') + (last.text || (last.mediaType === 'image' ? 'Photo' : 'Voice')))
+          : `${c.email || c.userId}`;
+        const isAct = admActiveChatUid === c.userId;
+        const isBlocked = c.status !== 'active';
+        const isTemp = isBlocked && c.ban_until;
+        const banBadge = isBlocked ? `<span class="msgr-ban-tag ${isTemp ? 'temp' : ''}">${isTemp ? (admLang === 'my' ? 'ယာယီ BL' : 'TEMP BL') : 'BLOCKED'}</span>` : '';
+        return `
+          <div class="msgr-row ${isAct ? 'active' : ''} ${c.unread && !isAct ? 'unread' : ''}"
+            onclick="openAdminMsgrUser('${esc(c.userId)}')"
+            oncontextmenu="event.preventDefault();openAdmUserActionSheet('${esc(c.userId)}')"
+            onpointerdown="admStartRowPress('${esc(c.userId)}')"
+            onpointerup="admCancelRowPress()" onpointerleave="admCancelRowPress()" onpointercancel="admCancelRowPress()">
+            <div class="msgr-av-wrap">
+              ${admUserAvatarHtml({ display_name: c.name, email: c.email, avatar_url: c.avatar_url }, 'msgr-av')}
+              ${c.is_online ? '<span class="msgr-online-dot"></span>' : ''}
+            </div>
+            <div class="msgr-row-body">
+              <div class="msgr-row-top">
+                <div class="msgr-row-name">${esc(c.name)}${banBadge}</div>
+                <div class="msgr-row-time">${esc(fmtMsgrShortDate(c.last_message_at))}</div>
+              </div>
+              <div class="msgr-row-prev">${esc(prev)}</div>
+            </div>
+            ${c.unread && !isAct ? '<span class="msgr-unread-dot"></span>' : ''}
+            <button type="button" class="msgr-row-menu-btn" onclick="event.stopPropagation();openAdmUserActionSheet('${esc(c.userId)}')" title="Manage">⋮</button>
+          </div>`;
+      }).join('') || `<div class="empty-state" style="padding:26px;">${esc(Tadm('selectChat'))}</div>`);
+  }
+
+  if (admActiveChatUid) renderAdminMsgrUserRoom(admActiveChatUid);
+}
+
+function openAdminMsgrUser(uid) {
+  admActiveChatUid = uid;
+  const c = buildUnifiedMessengerContacts().find(x => x.userId === uid);
+  admActiveChatTid = c ? c.ticketId : null;
+  document.getElementById('admMsgrShell')?.classList.add('room-open');
+  renderAdminMessenger();
+}
+
+function openAdminMsgrThread(tid) {
+  const t = (LIVE.tickets || []).find(x => x.id === tid);
+  if (t) openAdminMsgrUser(t.user_id);
+}
+
+function renderAdminMsgrUserRoom(uid) {
+  const c = buildUnifiedMessengerContacts().find(x => x.userId === uid);
+  if (!c) return;
+  admActiveChatTid = c.ticketId;
+
+  const head = document.getElementById('admMsgrRoomHead');
+  if (head) {
+    const isBlocked = c.status !== 'active';
+    const subStatus = isBlocked
+      ? `<span style="color:#dc2626;font-weight:800;">${c.ban_until ? (admLang === 'my' ? 'ယာယီပိတ်ပင်ထားသည်' : 'Temp Blocked') : (admLang === 'my' ? 'ပိတ်ပင်ထားသည်' : 'Blocked')}</span>`
+      : (c.is_online ? `<span style="color:#10b981;font-weight:800;">${esc(Tadm('activeNow'))}</span>` : esc(c.email || c.userId));
+    head.innerHTML = `
+      <button type="button" class="btn btn-ghost btn-sm msgr-back-btn" onclick="closeAdminMsgrMobile()">${esc(Tadm('btnBack'))}</button>
+      <div class="msgr-av-wrap" style="width:40px;height:40px;">
+        ${admUserAvatarHtml({ display_name: c.name, email: c.email, avatar_url: c.avatar_url }, 'msgr-av').replace('class="msgr-av"', 'class="msgr-av" style="width:40px;height:40px;font-size:14px;"')}
+        ${c.is_online ? '<span class="msgr-online-dot" style="width:10px;height:10px;"></span>' : ''}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</div>
+        <div class="muted" style="font-size:11px;">${subStatus} · <span class="mono">${esc(c.userId)}</span></div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="openAdmUserActionSheet('${esc(c.userId)}')">${esc(Tadm('btnManage'))}</button>`;
+  }
+
+  const box = document.getElementById('admMsgrRoomMsgs');
+  if (box) {
+    const wasBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 85;
+    let htmlParts = [];
+    let lastBucket = 0;
+    c.messages.forEach(m => {
+      const tsMs = new Date(m.time || Date.now()).getTime();
+      if (!lastBucket || (tsMs - lastBucket) > 20 * 60_000) {
+        htmlParts.push(`<div class="msgr-date-sep">${esc(fmtMsgrSepHeader(tsMs))}</div>`);
+        lastBucket = tsMs;
+      }
+      const isAdm = m.sender === 'admin';
+      const av = isAdm
+        ? `<div class="msgr-mini-av"><img src="/admin-logo.png" alt="Officer"></div>`
+        : admUserAvatarHtml({ display_name: c.name, email: c.email, avatar_url: c.avatar_url }, 'msgr-mini-av');
+      let inner = '';
+      if (m.mediaType === 'image' && m.mediaData) {
+        inner += `<img src="${m.mediaData}" onclick="openAdmImgLight(this.src)" style="max-width:240px;max-height:240px;border-radius:12px;display:block;margin-bottom:${m.text?'6px':'0'};cursor:zoom-in;object-fit:contain;">`;
+      }
+      if (m.mediaType === 'audio' && m.mediaData) {
+        inner += `<audio controls src="${m.mediaData}" style="width:210px;max-width:100%;height:34px;margin-bottom:${m.text?'6px':'0'};"></audio>`;
+      }
+      if (m.text) inner += `<div>${esc(m.text)}</div>`;
+      inner += `<div class="msgr-msg-time">${esc(new Date(tsMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</div>`;
+      htmlParts.push(`<div class="msgr-msg-line ${isAdm ? 'admin' : 'user'}">${av}<div class="msgr-bub">${inner}</div></div>`);
+    });
+    box.innerHTML = htmlParts.join('') || `<div class="empty-state" style="margin:auto;">${admLang === 'my' ? 'စကားပြောခန်းအသစ် — စာ၊ ပုံ သို့မဟုတ် အသံဖိုင် ပေးပို့နိုင်ပါသည်။' : 'New conversation — send text, photos, or voice notes below.'}</div>`;
+    if (wasBottom) box.scrollTop = box.scrollHeight;
+  }
+  const comp = document.getElementById('admMsgrComposer');
+  if (comp) comp.style.display = 'flex';
+}
+
+// Sending inside Messenger Room works for BOTH existing threads AND brand-new searched users!
+sendAdmRoomMessage = async function() {
+  if (!admActiveChatUid) return;
+  const inp = document.getElementById('admRoomTextIn');
+  const reply = (inp ? inp.value : '').trim();
+  if (!reply && !admRoomMedia.mediaData) return;
+  if (inp) inp.value = '';
+  const mType = admRoomMedia.mediaType || '';
+  const mData = admRoomMedia.mediaData || '';
+  admRoomMedia = { mediaType: '', mediaData: '' };
+  renderAdmRoomAttach();
+
+  try {
+    if (admActiveChatTid) {
+      await api(`/api/admin/support/${encodeURIComponent(admActiveChatTid)}`, {
+        method: 'PATCH', body: JSON.stringify({ status: 'in_progress', reply, mediaType: mType, mediaData: mData })
+      });
+    } else {
+      const r = await api('/api/admin/support/direct', {
+        method: 'POST', body: JSON.stringify({ userId: admActiveChatUid, subject: 'Official Support', message: reply, mediaType: mType, mediaData: mData })
+      });
+      if (r && r.id) admActiveChatTid = r.id;
+    }
+    await loadAllRealData(false);
+    renderAdminMessenger();
+    const box = document.getElementById('admMsgrRoomMsgs'); if (box) box.scrollTop = box.scrollHeight;
+  } catch (e) { toast(e.message, 'err'); }
+};
+
+// ==================== LONG-PRESS ACTION SHEET (PERMANENT BLOCK, TEMP BLOCK + REASON, UNBLOCK, CLEAR CHAT, DELETE USER) ====================
+function openAdmUserActionSheet(uid) {
+  const c = buildUnifiedMessengerContacts().find(x => x.userId === uid);
+  if (!c) return;
+  const isBlocked = c.status !== 'active';
+  const hdr = document.getElementById('actSheetHeader');
+  if (hdr) {
+    hdr.innerHTML = `
+      ${admUserAvatarHtml({ display_name: c.name, email: c.email, avatar_url: c.avatar_url }, 'msgr-av')}
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:15px;font-weight:900;">${esc(c.name)}</div>
+        <div class="mono muted" style="font-size:11px;">${esc(c.userId)} · ${esc(c.email)}</div>
+        ${isBlocked && c.ban_reason ? `<div style="font-size:11px;color:#dc2626;margin-top:2px;">Reason: ${esc(c.ban_reason)}</div>` : ''}
+      </div>`;
+  }
+  const btns = document.getElementById('actSheetBtns');
+  if (btns) {
+    btns.innerHTML = `
+      <button type="button" class="act-sheet-btn" onclick="closeM('admUserActSheet');openAdminMsgrUser('${esc(c.userId)}')"><span>${esc(Tadm('actOpen'))}</span><span>→</span></button>
+      ${isBlocked
+        ? `<button type="button" class="act-sheet-btn ok" onclick="closeM('admUserActSheet');unblockAdminUser('${esc(c.userId)}')"><span>${esc(Tadm('actUnblk'))}</span><span>OK</span></button>`
+        : `
+          <button type="button" class="act-sheet-btn warn" onclick="closeM('admUserActSheet');openAdminBlockModal('${esc(c.userId)}', true)"><span>${esc(Tadm('actTempBlk'))}</span><span>TEMP</span></button>
+          <button type="button" class="act-sheet-btn danger" onclick="closeM('admUserActSheet');openAdminBlockModal('${esc(c.userId)}', false)"><span>${esc(Tadm('actPermBlk'))}</span><span>PERM</span></button>
+        `}
+      ${c.ticketId ? `<button type="button" class="act-sheet-btn" onclick="closeM('admUserActSheet');confirmClearAdmChat('${esc(c.ticketId)}')"><span>${esc(Tadm('actClearChat'))}</span><span>CLR</span></button>` : ''}
+      <button type="button" class="act-sheet-btn danger" onclick="closeM('admUserActSheet');confirmDeleteAdmUser('${esc(c.userId)}','${esc(c.name)}')"><span>${esc(Tadm('actDelUser'))}</span><span>DEL</span></button>
+      <button type="button" class="btn btn-ghost" style="margin-top:4px;" onclick="closeM('admUserActSheet')">${esc(Tadm('cancel'))}</button>`;
+  }
+  openM('admUserActSheet');
+}
+
+function openAdminBlockModal(uid, isTemp) {
+  const c = buildUnifiedMessengerContacts().find(x => x.userId === uid);
+  admBlockTargetUid = uid;
+  admBlockIsTemp = Boolean(isTemp);
+  document.getElementById('blkModalTitle').textContent = isTemp ? Tadm('blkTempTitle') : Tadm('blkPermTitle');
+  document.getElementById('blkModalSub').textContent = c ? `${c.name} · ${c.userId} · ${c.email}` : uid;
+  document.getElementById('blkDurWrap').style.display = isTemp ? 'block' : 'none';
+  document.getElementById('lblBlkDur').textContent = Tadm('blkDurLbl');
+  document.getElementById('lblBlkReason').textContent = Tadm('blkReasonLbl');
+  document.getElementById('blkReasonIn').placeholder = Tadm('blkReasonPh');
+  document.getElementById('blkReasonIn').value = '';
+  document.getElementById('btnBlkCancel').textContent = Tadm('cancel');
+  document.getElementById('btnBlkSubmit').textContent = Tadm('blkConfirm');
+  openM('admBlockModal');
+  setTimeout(() => document.getElementById('blkReasonIn')?.focus(), 60);
+}
+
+function pickBlkHours(h, btn) {
+  document.getElementById('blkHoursIn').value = h;
+  document.querySelectorAll('#blkQuickChips button').forEach(b => { b.className = 'btn btn-ghost btn-sm'; });
+  if (btn) btn.className = 'btn btn-dark btn-sm';
+}
+
+async function confirmAdminBlock() {
+  if (!admBlockTargetUid) return;
+  const reason = (document.getElementById('blkReasonIn')?.value || '').trim();
+  if (!reason) return toast(admLang === 'my' ? 'အကြောင်းပြချက် ရေးထည့်ပါ' : 'Please enter a block reason', 'warn');
+  const durationHours = admBlockIsTemp ? (Number(document.getElementById('blkHoursIn')?.value) || 24) : 0;
+  try {
+    await api(`/api/admin/users/${encodeURIComponent(admBlockTargetUid)}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'suspended', reason, durationHours })
+    });
+    closeM('admBlockModal');
+    toast(admLang === 'my' ? (admBlockIsTemp ? 'ယာယီ Block လုပ်ပြီးပါပြီ' : 'အမြဲတမ်း Block လုပ်ပြီးပါပြီ') : 'User blocked successfully', 'ok');
+    await loadAllRealData(false);
+    renderAdminMessenger();
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function unblockAdminUser(uid) {
+  try {
+    await api(`/api/admin/users/${encodeURIComponent(uid)}/status`, {
+      method: 'PATCH', body: JSON.stringify({ status: 'active' })
+    });
+    toast(admLang === 'my' ? 'Block ပြန်ဖြုတ်ပြီးပါပြီ' : 'User unblocked', 'ok');
+    await loadAllRealData(false);
+    renderAdminMessenger();
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+function confirmClearAdmChat(tid) {
+  document.getElementById('delConfTitle').textContent = Tadm('delChatTitle');
+  document.getElementById('delConfBody').textContent = Tadm('delChatBody');
+  document.getElementById('btnDelCancel').textContent = Tadm('cancel');
+  document.getElementById('btnDelOk').textContent = Tadm('delOk');
+  admDelCallback = async () => {
+    await api(`/api/admin/support/${encodeURIComponent(tid)}`, { method: 'DELETE' });
+    if (admActiveChatTid === tid) admActiveChatTid = null;
+    toast(admLang === 'my' ? 'ချတ်မှတ်တမ်း ရှင်းလင်းပြီးပါပြီ' : 'Conversation cleared', 'ok');
+    await loadAllRealData(false);
+    renderAdminMessenger();
+  };
+  openM('admDelConfirmModal');
+}
+
+function confirmDeleteAdmUser(uid, name) {
+  document.getElementById('delConfTitle').textContent = `${Tadm('delUsrTitle')} (${name})`;
+  document.getElementById('delConfBody').textContent = Tadm('delUsrBody');
+  document.getElementById('btnDelCancel').textContent = Tadm('cancel');
+  document.getElementById('btnDelOk').textContent = Tadm('delOk');
+  admDelCallback = async () => {
+    await api(`/api/admin/users/${encodeURIComponent(uid)}`, { method: 'DELETE' });
+    if (admActiveChatUid === uid) { admActiveChatUid = null; admActiveChatTid = null; closeAdminMsgrMobile(); }
+    toast(admLang === 'my' ? 'အကောင့် ဖျက်ရှင်းပြီးပါပြီ' : 'User account removed cleanly', 'ok');
+    await loadAllRealData(false);
+    renderAdminMessenger();
+  };
+  openM('admDelConfirmModal');
+}
+
+async function runAdmDelConfirm() {
+  const fn = admDelCallback;
+  admDelCallback = null;
+  closeM('admDelConfirmModal');
+  if (typeof fn === 'function') {
+    try { await fn(); } catch (e) { toast(e.message, 'err'); }
+  }
+}
+
+// Enhance User Modal in Users tab with Temp-Block, Perm-Block with Reason & Clean Delete too!
+const _origOpenUser24 = openUserModal;
+openUserModal = function(uid) {
+  _origOpenUser24(uid);
+  const body = document.getElementById('userModalBody');
+  if (!body) return;
+  const u = (LIVE.users || []).find(x => x.id === uid);
+  if (!u) return;
+  const bar = document.createElement('div');
+  bar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);';
+  bar.innerHTML = `
+    <button type="button" class="btn btn-ghost btn-sm" onclick="closeM('userModal');switchView('pipeline');openAdminMsgrUser('${esc(uid)}')">${esc(Tadm('actOpen'))}</button>
+    ${u.status !== 'active'
+      ? `<button type="button" class="btn btn-forest btn-sm" onclick="closeM('userModal');unblockAdminUser('${esc(uid)}')">${esc(Tadm('actUnblk'))}</button>`
+      : `<button type="button" class="btn btn-ghost btn-sm" onclick="closeM('userModal');openAdminBlockModal('${esc(uid)}', true)">${esc(Tadm('actTempBlk'))}</button>
+         <button type="button" class="btn btn-danger btn-sm" onclick="closeM('userModal');openAdminBlockModal('${esc(uid)}', false)">${esc(Tadm('actPermBlk'))}</button>`}
+    <button type="button" class="btn btn-danger btn-sm" onclick="closeM('userModal');confirmDeleteAdmUser('${esc(uid)}','${esc(u.display_name || u.email || uid)}')">${esc(Tadm('actDelUser'))}</button>`;
+  body.appendChild(bar);
+};
+
+setTimeout(applyAdminLanguage, 150);
 
 </script>
 </body>
