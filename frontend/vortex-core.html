@@ -524,6 +524,7 @@
         <div class="page-sub">Real user tickets &amp; Firebase Cloud Messaging push broadcast</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-blue" onclick="openDirectMsgModal('')">+ Direct Message User</button>
         <button class="btn btn-dark" onclick="openPushModal('')">+ Send Push Broadcast</button>
       </div>
     </div>
@@ -833,6 +834,21 @@
     <div class="field"><label class="label">Notification Title</label><input class="input" id="pushTitleIn" placeholder="TIVO ONE Update"></div>
     <div class="field"><label class="label">Message Body</label><textarea class="textarea" id="pushBodyIn" rows="3" placeholder="Notification message..."></textarea></div>
     <button class="btn btn-dark btn-full" onclick="submitRealPush()">Send Push via Firebase Admin</button>
+  </div>
+</div>
+
+
+<!-- ==================== DIRECT SUPPORT MESSAGE TO ANY USER ==================== -->
+<div class="modal-bg" id="directMsgModal" onclick="if(event.target===this)closeM('directMsgModal')">
+  <div class="modal-box">
+    <div class="card-hd">
+      <h3 class="card-title">Direct Official Message to User</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeM('directMsgModal')">Close</button>
+    </div>
+    <div class="field"><label class="label">User ID (e.g. TIVO-XXXXXXXXXX)</label><input class="input mono" id="dmUserIdIn" placeholder="TIVO-..."></div>
+    <div class="field"><label class="label">Subject</label><input class="input" id="dmSubjectIn" value="Official Message from TIVO ONE Support"></div>
+    <div class="field"><label class="label">Official Reply / Message</label><textarea class="textarea" id="dmMsgBodyIn" rows="4" placeholder="Write your message to this user (delivers directly to their Support Chat + Push)..."></textarea></div>
+    <button class="btn btn-dark btn-full" onclick="submitAdminDirectMsg()">Send to User Support Chat</button>
   </div>
 </div>
 
@@ -1979,6 +1995,66 @@ saveServerBillingConfig = async function() {
     toast('Saved billing & auto-verify settings to database', 'ok');
   } catch (e) { toast(e.message, 'err'); }
 };
+
+
+// ==================== v21.0 ADMIN LIVE 2-WAY USER SUPPORT MESSAGING ====================
+function openDirectMsgModal(uid = '') {
+  document.getElementById('dmUserIdIn').value = uid || '';
+  document.getElementById('dmMsgBodyIn').value = '';
+  openM('directMsgModal');
+  setTimeout(() => document.getElementById(uid ? 'dmMsgBodyIn' : 'dmUserIdIn')?.focus(), 60);
+}
+
+async function submitAdminDirectMsg() {
+  const userId = (document.getElementById('dmUserIdIn')?.value || '').trim();
+  const subject = (document.getElementById('dmSubjectIn')?.value || 'Official Message from TIVO ONE Support').trim();
+  const message = (document.getElementById('dmMsgBodyIn')?.value || '').trim();
+  if (!userId || !message) return toast('Enter User ID and message', 'warn');
+  try {
+    const r = await api('/api/admin/support/direct', {
+      method: 'POST', body: JSON.stringify({ userId, subject, message })
+    });
+    closeM('directMsgModal');
+    toast(`Message delivered to ${userId} (${r.id})`, 'ok');
+    await loadAllRealData(false);
+    if (r.id) openTicketModal(r.id);
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+const _origOpenUser21 = openUserModal;
+openUserModal = function(uid) {
+  _origOpenUser21(uid);
+  const body = document.getElementById('userModalBody');
+  const pushBtn = body && body.querySelector('button[onclick*="openPushModal"]');
+  if (pushBtn && !body.querySelector('button[onclick*="openDirectMsgModal"]')) {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-blue btn-sm';
+    btn.textContent = 'Direct Support Chat';
+    btn.onclick = () => { closeM('userModal'); openDirectMsgModal(uid); };
+    pushBtn.parentNode.insertBefore(btn, pushBtn);
+  }
+};
+
+const _origOpenTicket21 = openTicketModal;
+openTicketModal = function(tid) {
+  _origOpenTicket21(tid);
+  const paper = document.querySelector('#ticketModalBody .invoice-paper');
+  if (paper) paper.scrollTop = paper.scrollHeight;
+  const ta = document.getElementById('inAdmTicketReply');
+  if (ta) {
+    ta.placeholder = 'Write reply... (Press Ctrl+Enter to send immediately)';
+    ta.onkeydown = (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); sendAdminTicketReply(tid); } };
+  }
+};
+
+// Auto-poll live production support tickets & orders every 10s when Admin is logged in
+setInterval(() => {
+  if (!adminToken) return;
+  const activeTag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
+  if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+  if (document.querySelector('.modal-bg.open')) return;
+  loadAllRealData(false).catch(() => {});
+}, 10000);
 
 </script>
 </body>

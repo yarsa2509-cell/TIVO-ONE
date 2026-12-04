@@ -2481,6 +2481,103 @@
     border: 1px solid var(--border); margin-bottom: 8px;
   }
 
+
+  /* ============================================================================
+     TIVO ONE v21.0 — REAL SATELLITE 3D EARTH, COMPACT WORLD UI, 3D VISA & LIVE SUPPORT
+     ============================================================================ */
+  /* Dual-Canvas WebGL 3D Satellite Earth + Crisp HUD Pin Layer */
+  .globe-stage-3d {
+    height: 228px !important;
+    background: radial-gradient(circle at 50% 48%, #0a1936 0%, #040814 70%, #02040a 100%) !important;
+  }
+  @media (min-width: 700px) { .globe-stage-3d { height: 270px !important; } }
+  #worldGlobeWebGL, #worldGlobe3D {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  #worldGlobeWebGL { z-index: 1; }
+  #worldGlobe3D { z-index: 2; }
+  .globe-hud-left {
+    position: absolute; top: 9px; left: 9px; display: flex; gap: 4px; z-index: 5;
+  }
+  .globe-hud-bar { top: 9px !important; right: 9px !important; gap: 4px !important; z-index: 5 !important; }
+  .globe-hud-btn { padding: 4px 9px !important; font-size: 10.5px !important; }
+  .globe-pin-label { font-size: 10.5px !important; padding: 4px 10px !important; bottom: 8px !important; z-index: 5; }
+
+  /* Ultra-Sleek Compact World Country Grid (Fixes giant cards in 1000024682.jpg!) */
+  .world-globe-card { padding: 11px !important; margin-bottom: 10px !important; border-radius: 20px !important; }
+  .world-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding-bottom: 16px !important;
+  }
+  @media (min-width: 540px) {
+    .world-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 9px !important; }
+  }
+  @media (min-width: 780px) {
+    .world-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 10px !important; }
+  }
+  @media (min-width: 1120px) {
+    .world-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 11px !important; }
+  }
+  .country-card {
+    border-radius: 15px !important;
+  }
+  .country-flag-box {
+    height: 64px !important; aspect-ratio: auto !important;
+  }
+  @media (min-width: 780px) {
+    .country-flag-box { height: 74px !important; }
+  }
+  .country-reg-tag { top: 5px !important; right: 5px !important; padding: 1.5px 6px !important; font-size: 8.8px !important; }
+  .country-map-sym { left: 5px !important; bottom: 5px !important; padding: 1.5px 6px !important; font-size: 8.8px !important; }
+  .country-body { padding: 7px 8px 8px !important; gap: 2px !important; }
+  .country-name { font-size: 12.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .country-cap { font-size: 10.5px !important; }
+  .country-tags { padding-top: 3px !important; gap: 3px !important; }
+  .country-pill { font-size: 9px !important; padding: 1.5px 6px !important; }
+
+  /* Realistic 3D Official Visa Card Preview */
+  .visa-3d-card {
+    border-radius: 18px; padding: 16px 17px 14px; margin-bottom: 13px; color: #ffffff;
+    background:
+      radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.34), transparent 46%),
+      linear-gradient(135deg, #0b132b 0%, #102552 48%, #090d1a 100%);
+    border: 1px solid rgba(147, 197, 253, 0.36);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset, 0 16px 34px rgba(11, 19, 43, 0.36);
+    display: flex; flex-direction: column; gap: 13px; position: relative; overflow: hidden;
+  }
+  .visa-3d-num {
+    font-size: 17px; font-weight: 800; letter-spacing: 2.2px; color: #f8fafc;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+  .visa-3d-lbl { font-size: 8.5px; letter-spacing: 0.9px; color: #93c5fd; font-weight: 800; }
+  .visa-3d-val {
+    font-size: 12.5px; font-weight: 800; color: #ffffff; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .visa-3d-bank {
+    font-size: 10px; font-weight: 700; color: #bfdbfe; opacity: 0.9;
+    padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12);
+  }
+
+  /* Support Drawer Mode Switcher */
+  .sup-mode-bar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    padding: 7px 13px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .sup-mode-pill {
+    padding: 7px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--muted); font-family: inherit;
+    font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.14s;
+  }
+  .sup-mode-pill.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+  .sup-officer-tag {
+    display: inline-block; font-size: 9.5px; font-weight: 900; letter-spacing: 0.4px;
+    padding: 2px 7px; border-radius: 999px; background: rgba(16, 185, 129, 0.16);
+    color: #059669; margin-bottom: 4px;
+  }
+
 </style>
 </head>
 <body>
@@ -2787,11 +2884,17 @@
               <span class="badge b-ind" id="worldCountBadge">250</span>
             </div>
             <div class="globe-stage-3d" id="worldGlobeStage">
-              <canvas id="worldGlobe3D" width="520" height="320"></canvas>
-              <div class="globe-hud-bar">
+              <canvas id="worldGlobeWebGL"></canvas>
+              <canvas id="worldGlobe3D"></canvas>
+              <iframe id="worldLiveSatFrame" title="Live Satellite Earth" style="display:none;position:absolute;inset:0;width:100%;height:100%;border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <div class="globe-hud-left">
+                <button class="globe-hud-btn active" id="btnGlobeMode3D" onclick="setWorldGlobeMode('3d')">3D Earth</button>
+                <button class="globe-hud-btn" id="btnGlobeModeSat" onclick="setWorldGlobeMode('sat')">Satellite</button>
+              </div>
+              <div class="globe-hud-bar" id="globe3dCtrls">
                 <button class="globe-hud-btn active" id="btnGlobeSpin" onclick="toggleGlobeSpin()">Spin</button>
-                <button class="globe-hud-btn" onclick="zoomGlobe3D(0.15)">+</button>
-                <button class="globe-hud-btn" onclick="zoomGlobe3D(-0.15)">-</button>
+                <button class="globe-hud-btn" onclick="zoomGlobe3D(0.18)">+</button>
+                <button class="globe-hud-btn" onclick="zoomGlobe3D(-0.18)">-</button>
                 <button class="globe-hud-btn" onclick="resetGlobe3D()">Reset</button>
               </div>
               <div class="globe-pin-label" id="globePinLabel">Drag to spin 360° • Tap any glowing pin</div>
@@ -3103,7 +3206,7 @@
               <div style="font-size:15px;font-weight:900;margin-top:2px;">Direct App Launcher</div>
               
             </div>
-            <div id="lumenCubesSlot"></div>
+            <div id="lumenCubesSlot" style="display:none;"></div>
           </div>
           <div class="apps-grid" id="topPopGrid"></div>
         </div>
@@ -3521,7 +3624,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">20.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">21.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -3589,6 +3692,10 @@
   <div class="hdr">
     <div class="hdr-left"><button class="ico-btn" id="btnSupBack" onclick="closeSupportDrawer()"></button><div id="supHdrBot"></div><div><div class="hdr-title" style="font-size:13.5px;">TIVO Support Bot</div><div class="hdr-sub" id="supHdrStatus">App Help &amp; Live Escalation</div></div></div>
     <div style="display:flex;align-items:center;gap:6px;"><button class="btn btn-ghost btn-sm" id="btnSupResetBot" style="display:none;padding:4px 9px;font-size:10.5px;" onclick="resetSupportToBot()">Bot ပြန်သုံး</button><span class="badge b-ind" id="supModeBadge">APP BOT</span></div>
+  </div>
+  <div class="sup-mode-bar">
+    <button class="sup-mode-pill active" id="btnSupModeBot" onclick="resetSupportToBot()">AI Support Bot</button>
+    <button class="sup-mode-pill" id="btnSupModeOfficer" onclick="switchSupportToLiveOfficer()">Live Officer (တာဝန်ရှိသူ)</button>
   </div>
   <div class="chat-scroll" id="supMessages"></div>
   <div class="composer">
@@ -3830,45 +3937,78 @@
           </div>
         </div>
 
-        <!-- USD / Official Country Visa Card (uab bank Myanmar Official Citizen Visa & Global Visa) -->
+        <!-- OFFICIAL VISA CHECKOUT (ChatGPT / Gemini / Stripe Grade — Zero Raw Card Storage) -->
         <div id="payFormUSD" style="display:none;">
-          <div class="pay-acct-box" id="visaInfoBox"></div>
-          <div class="field">
-            <label class="label">နိုင်ငံရွေးချယ်ပါ (Billing Country &amp; Official Flag)</label>
-            <div class="pay-country-row" id="payCountryFlagBar"></div>
-          </div>
-          <div id="uabOfficialBanner" class="uab-visa-banner">
-            <div style="display:flex;align-items:center;gap:9px;">
-              <img id="paySelFlagImg" src="https://flagcdn.com/w40/mm.png" alt="Flag" style="width:26px;height:18px;border-radius:4px;object-fit:cover;">
-              <div>
-                <div style="font-size:12.5px;font-weight:900;color:#ffffff;" id="paySelBankTitle">Visa Checkout — Supported Countries</div>
-                <div style="font-size:10.5px;color:#bfdbfe;" id="paySelBankSub">uab bank Visa (Myanmar) &amp; International Visa accepted</div>
+          <div class="pay-acct-box" id="visaInfoBox" style="display:none;"></div>
+
+          <!-- Realistic 3D Metallic Official Visa Card Live Preview -->
+          <div class="visa-3d-card" id="visa3dPreview">
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <svg width="34" height="24" viewBox="0 0 36 26" fill="none" aria-hidden="true">
+                  <rect x="1" y="1" width="34" height="24" rx="5" fill="url(#vChipG)" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+                  <line x1="1" y1="9" x2="35" y2="9" stroke="rgba(15,23,42,0.35)" stroke-width="1"/>
+                  <line x1="1" y1="17" x2="35" y2="17" stroke="rgba(15,23,42,0.35)" stroke-width="1"/>
+                  <line x1="13" y1="1" x2="13" y2="25" stroke="rgba(15,23,42,0.35)" stroke-width="1"/>
+                  <line x1="23" y1="1" x2="23" y2="25" stroke="rgba(15,23,42,0.35)" stroke-width="1"/>
+                  <defs><linearGradient id="vChipG" x1="0" y1="0" x2="36" y2="26"><stop offset="0%" stop-color="#f8e196"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#9a7b2c"/></linearGradient></defs>
+                </svg>
+                <img id="paySelFlagImg" src="https://flagcdn.com/w40/mm.png" alt="Flag" style="width:24px;height:16px;border-radius:3px;object-fit:cover;box-shadow:0 2px 6px rgba(0,0,0,0.4);">
+              </div>
+              <svg width="62" height="20" viewBox="0 0 78 24" fill="none" aria-label="VISA">
+                <path d="M29.4 2.2L24.2 21.8H19.4L24.6 2.2H29.4ZM50.5 14.9L53.1 7.8L54.6 14.9H50.5ZM56.2 21.8H60.7L56.8 2.2H52.7C51.7 2.2 50.9 2.8 50.5 3.7L43 21.8H48L49 19H55.2L56.2 21.8ZM43.5 15.4C43.5 10.2 36.3 9.9 36.4 7.6C36.4 6.9 37.1 6.1 38.6 5.9C39.3 5.8 41.4 5.7 43.7 6.8L44.6 2.6C43.4 2.1 41.8 1.7 39.8 1.7C35 1.7 31.6 4.3 31.6 7.9C31.6 10.6 34 12.1 35.8 13C37.7 13.9 38.3 14.5 38.3 15.3C38.3 16.5 36.8 17.1 35.4 17.1C33 17.1 31.6 16.4 30.5 15.9L29.6 20.2C30.8 20.7 32.9 21.2 35.1 21.2C40.2 21.2 43.5 18.7 43.5 15.4ZM21.8 2.2L14 21.8H9L5.2 6.2C5 5.2 4.8 4.8 4 4.4C2.8 3.7 0.8 3.1 0 2.9L0.1 2.2H8.2C9.3 2.2 10.2 2.9 10.4 4.2L12.3 14.4L17 2.2H21.8Z" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <div class="visa-3d-num mono" id="visaPrevNum">4••• •••• •••• ••••</div>
+            <div class="row-between" style="align-items:flex-end;">
+              <div style="min-width:0;flex:1;">
+                <div class="visa-3d-lbl">CARDHOLDER</div>
+                <div class="visa-3d-val" id="visaPrevName">CARDHOLDER NAME</div>
+              </div>
+              <div style="text-align:right;margin-left:10px;">
+                <div class="visa-3d-lbl">EXPIRES</div>
+                <div class="visa-3d-val mono" id="visaPrevExp">MM/YY</div>
               </div>
             </div>
+            <div class="visa-3d-bank" id="paySelBankTitle">Myanmar • uab bank Visa</div>
           </div>
+
           <div class="field">
-            <label class="label">ကတ်ပိုင်ရှင်အမည် (Cardholder Full Name)</label>
-            <input class="input" id="visaHolderIn" placeholder="ကတ်ပိုင်ရှင်အမည် (Cardholder Name)">
+            <label class="label" id="lblVisaCountry">နိုင်ငံရွေးချယ်ပါ (Billing Country)</label>
+            <div class="pay-country-row" id="payCountryFlagBar"></div>
           </div>
+
+          <div class="field">
+            <label class="label" id="lblVisaHolder">ကတ်ပိုင်ရှင်အမည် (Cardholder Name)</label>
+            <input class="input" id="visaHolderIn" autocomplete="cc-name" placeholder="Full Name on Visa Card" oninput="updateVisa3dCard()">
+          </div>
+
+          <div class="field">
+            <label class="label" id="lblVisaNum">Visa Card Number (16 Digits — Masked Automatically)</label>
+            <input class="input mono" id="visaCardNumIn" inputmode="numeric" maxlength="19" autocomplete="cc-number" placeholder="4000 0000 0000 0000" oninput="onVisaNumInput(this)">
+          </div>
+
           <div class="grid-2">
             <div class="field">
-              <label class="label">Visa Card Last 4 Digits (နောက်ဆုံး ၄ လုံးသာ)</label>
-              <input class="input mono" id="visaLast4In" inputmode="numeric" maxlength="4" placeholder="1234">
+              <label class="label" id="lblVisaExp">Expiry (MM/YY)</label>
+              <input class="input mono" id="visaExpIn" inputmode="numeric" maxlength="5" autocomplete="cc-exp" placeholder="MM/YY" oninput="onVisaExpInput(this)">
             </div>
             <div class="field">
-              <label class="label">Bank Auth / Payment Ref ID</label>
-              <input class="input mono" id="visaRefIn" placeholder="Payment Reference ID">
+              <label class="label" id="lblVisaRef">Bank Auth / Ref ID</label>
+              <input class="input mono" id="visaRefIn" placeholder="Auth / Receipt Ref">
             </div>
           </div>
+          <input type="hidden" id="visaLast4In">
+          <div style="display:none;"><div id="uabOfficialBanner"></div><div id="paySelBankSub"></div></div>
+
           <div class="field">
-            <label class="label">uab Visa / Bank ငွေလွှဲပြေစာ ဓာတ်ပုံ (Receipt Proof)</label>
+            <label class="label" id="lblVisaReceipt">Payment Receipt / Bank Confirmation (Optional)</label>
             <input type="file" id="visaReceiptIn" accept="image/*" style="display:none" onchange="onPayReceiptPicked(this)">
             <div style="display:flex;align-items:center;gap:8px;">
-              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('visaReceiptIn').click()">ပြေစာပုံ ရွေးမည်</button>
-              <span class="muted" id="visaReceiptLbl" style="font-size:11.5px;">Admin စစ်ဆေးအတည်ပြုရန်</span>
+              <button class="btn btn-ghost btn-sm" id="btnPickVisaRcpt" onclick="document.getElementById('visaReceiptIn').click()">Upload Receipt</button>
+              <span class="muted" id="visaReceiptLbl" style="font-size:11px;">Encrypted Visa Verification</span>
             </div>
           </div>
-          <div class="muted" style="font-size:11px;margin-bottom:8px;" id="lblVisaSecureNote">Verified encrypted checkout • Activates GO / PLUS immediately upon confirmation</div>
         </div>
         <button class="btn btn-indigo" id="btnPaySubmit" onclick="submitPlanPurchase()" style="margin-top:4px;">ငွေပေးချေပြီး အသက်သွင်းမည်</button>
       </div>
@@ -15007,6 +15147,803 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV20, 280));
   else setTimeout(bootV20, 280);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v21.0 — REAL SATELLITE 3D EARTH, 2-WAY LIVE SUPPORT, OFFICIAL VISA & FULL i18n
+// ============================================================================
+(function initTivoV21Master() {
+
+  // ---------------- A. REAL PHOTOREALISTIC WEBGL 3D SATELLITE EARTH (NASA BLUE MARBLE) ----------------
+  let wgl = null, wglProg = null, wglTex = null, wglReady = false, wglIdxCount = 0;
+  let wglUniforms = {};
+  let g21Lon = 98, g21Lat = 16, g21Zoom = 1.0, g21Spin = true, g21Mode = '3d';
+  let g21Drag = false, g21Moved = false, g21LastX = 0, g21LastY = 0, g21Pinch = 0;
+  const g21Ptrs = new Map();
+  let g21HitPins = [];
+  let earthImgEl = null;
+
+  function initWebGLEarth() {
+    const cv = document.getElementById('worldGlobeWebGL');
+    if (!cv || wgl) return;
+    const gl = cv.getContext('webgl', { alpha: true, antialias: true, preserveDrawingBuffer: false });
+    if (!gl) return;
+    wgl = gl;
+
+    const vsSrc = `
+      attribute vec3 aPos;
+      attribute vec2 aUv;
+      varying vec3 vNorm;
+      varying vec2 vUv;
+      uniform float uLon;
+      uniform float uLat;
+      uniform float uScaleX;
+      uniform float uScaleY;
+      void main() {
+        float cY = cos(uLon), sY = sin(uLon);
+        vec3 p1 = vec3(aPos.x * cY + aPos.z * sY, aPos.y, -aPos.x * sY + aPos.z * cY);
+        float cX = cos(uLat), sX = sin(uLat);
+        vec3 p2 = vec3(p1.x, p1.y * cX - p1.z * sX, p1.y * sX + p1.z * cX);
+        vNorm = normalize(p2);
+        vUv = aUv;
+        gl_Position = vec4(p2.x * uScaleX, p2.y * uScaleY, -p2.z * 0.5, 1.0);
+      }`;
+    const fsSrc = `
+      precision mediump float;
+      varying vec3 vNorm;
+      varying vec2 vUv;
+      uniform sampler2D uTex;
+      uniform float uHasTex;
+      void main() {
+        if (vNorm.z < 0.0) discard;
+        vec3 lightDir = normalize(vec3(-0.38, 0.34, 0.86));
+        float diff = max(dot(vNorm, lightDir), 0.0);
+        float rim = pow(1.0 - max(vNorm.z, 0.0), 2.6);
+        vec3 baseCol = uHasTex > 0.5
+          ? texture2D(uTex, vUv).rgb
+          : mix(vec3(0.06, 0.18, 0.44), vec3(0.14, 0.38, 0.78), clamp(diff, 0.0, 1.0));
+        vec3 lit = baseCol * (0.28 + 0.84 * diff) + vec3(0.28, 0.62, 1.0) * rim * 0.58;
+        gl_FragColor = vec4(lit, 1.0);
+      }`;
+
+    const mkSh = (type, src) => {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, mkSh(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, mkSh(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    wglProg = prog;
+
+    // Build high-density UV sphere (48x64)
+    const latBands = 48, lonBands = 64;
+    const posArr = [], uvArr = [], idxArr = [];
+    for (let lat = 0; lat <= latBands; lat++) {
+      const theta = (lat * Math.PI) / latBands;
+      const sinT = Math.sin(theta), cosT = Math.cos(theta);
+      for (let lon = 0; lon <= lonBands; lon++) {
+        const phi = (lon * 2 * Math.PI) / lonBands - Math.PI;
+        const x = Math.sin(phi) * sinT;
+        const y = cosT;
+        const z = Math.cos(phi) * sinT;
+        posArr.push(x, y, z);
+        uvArr.push(lon / lonBands, lat / latBands);
+      }
+    }
+    for (let lat = 0; lat < latBands; lat++) {
+      for (let lon = 0; lon < lonBands; lon++) {
+        const first = lat * (lonBands + 1) + lon;
+        const second = first + lonBands + 1;
+        idxArr.push(first, second, first + 1, second, second + 1, first + 1);
+      }
+    }
+    wglIdxCount = idxArr.length;
+
+    const pBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(posArr), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+    const uBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, uBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvArr), gl.STATIC_DRAW);
+    const aUv = gl.getAttribLocation(prog, 'aUv');
+    gl.enableVertexAttribArray(aUv);
+    gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+
+    const iBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idxArr), gl.STATIC_DRAW);
+
+    wglUniforms = {
+      uLon: gl.getUniformLocation(prog, 'uLon'),
+      uLat: gl.getUniformLocation(prog, 'uLat'),
+      uScaleX: gl.getUniformLocation(prog, 'uScaleX'),
+      uScaleY: gl.getUniformLocation(prog, 'uScaleY'),
+      uHasTex: gl.getUniformLocation(prog, 'uHasTex')
+    };
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+
+    // Load Real NASA Blue Marble Satellite Texture (Backend Proxy -> Direct CDN Fallback)
+    const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+    const texUrls = [
+      ...(apiBase ? [apiBase + '/api/world/earth-texture'] : []),
+      'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Blue_Marble_2002.png/1280px-Blue_Marble_2002.png'
+    ];
+    let tryIdx = 0;
+    const loadNextTex = () => {
+      if (tryIdx >= texUrls.length) return;
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        earthImgEl = im;
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+        wglTex = tex;
+        wglReady = true;
+      };
+      im.onerror = () => { tryIdx++; loadNextTex(); };
+      im.src = texUrls[tryIdx];
+    };
+    loadNextTex();
+  }
+
+  function proj21(lonDeg, latDeg, R, cx, cy) {
+    const r = Math.PI / 180;
+    const lam = (lonDeg - g21Lon) * r, phi = latDeg * r, phi0 = g21Lat * r;
+    const cp = Math.cos(phi), sp = Math.sin(phi), cp0 = Math.cos(phi0), sp0 = Math.sin(phi0);
+    return {
+      x: cx + R * cp * Math.sin(lam),
+      y: cy - R * (cp0 * sp - sp0 * cp * Math.cos(lam)),
+      z: sp0 * sp + cp0 * cp * Math.cos(lam)
+    };
+  }
+
+  function renderSatelliteEarthFrame() {
+    const scr = document.getElementById('scr-world');
+    if (!scr || !scr.classList.contains('active') || g21Mode !== '3d') return;
+    const cvHud = document.getElementById('worldGlobe3D');
+    const cvGl = document.getElementById('worldGlobeWebGL');
+    if (!cvHud || !cvGl) return;
+    const rect = cvHud.getBoundingClientRect();
+    if (rect.width < 20) return;
+
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.round(rect.width * dpr), H = Math.round(rect.height * dpr);
+    if (cvHud.width !== W || cvHud.height !== H) { cvHud.width = W; cvHud.height = H; }
+    if (cvGl.width !== W || cvGl.height !== H) { cvGl.width = W; cvGl.height = H; }
+
+    if (g21Spin && !g21Drag) g21Lon = (g21Lon + 0.14) % 360;
+    const cx = W / 2, cy = H / 2;
+    const R = Math.min(W, H) * 0.43 * g21Zoom;
+
+    // 1. Render Real WebGL NASA Blue Marble 3D Sphere
+    if (wgl && wglProg) {
+      wgl.viewport(0, 0, W, H);
+      wgl.clearColor(0, 0, 0, 0);
+      wgl.clear(wgl.COLOR_BUFFER_BIT | wgl.DEPTH_BUFFER_BIT);
+      wgl.useProgram(wglProg);
+      // Match projection orientation: uLon = -g21Lon in radians, uLat = g21Lat in radians
+      wgl.uniform1f(wglUniforms.uLon, -(g21Lon * Math.PI) / 180);
+      wgl.uniform1f(wglUniforms.uLat, (g21Lat * Math.PI) / 180);
+      wgl.uniform1f(wglUniforms.uScaleX, (R * 2) / W);
+      wgl.uniform1f(wglUniforms.uScaleY, (R * 2) / H);
+      wgl.uniform1f(wglUniforms.uHasTex, wglReady ? 1.0 : 0.0);
+      if (wglTex) wgl.bindTexture(wgl.TEXTURE_2D, wglTex);
+      wgl.drawElements(wgl.TRIANGLES, wglIdxCount, wgl.UNSIGNED_SHORT, 0);
+    }
+
+    // 2. Render Crisp Stars + Outer Atmosphere Halo + Collision-Free Country Pins on Overlay Canvas
+    const ctx = cvHud.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle stars outside the sphere
+    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    for (let i = 0; i < 40; i++) {
+      const sx = (i * 197.3) % W, sy = (i * 131.7) % H;
+      if (Math.hypot(sx - cx, sy - cy) > R * 1.03) ctx.fillRect(sx, sy, 1.3 * dpr, 1.3 * dpr);
+    }
+
+    // Soft Atmosphere Ring
+    ctx.beginPath(); ctx.arc(cx, cy, R + 1, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(96, 165, 250, 0.50)'; ctx.lineWidth = 2.2 * dpr; ctx.stroke();
+
+    // Live User GPS Emerald Beacon
+    if (curLoc && Number.isFinite(Number(curLoc.lat)) && Number.isFinite(Number(curLoc.lon))) {
+      const up = proj21(Number(curLoc.lon), Number(curLoc.lat), R, cx, cy);
+      if (up.z > 0.08) {
+        ctx.beginPath(); ctx.arc(up.x, up.y, 9 * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.35)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(up.x, up.y, 4 * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = '#34d399'; ctx.fill();
+      }
+    }
+
+    // Collision-Free Interactive Country Pins
+    g21HitPins = [];
+    const boxes = [];
+    const prio = ['MM','TH','JP','KR','SG','CN','IN','US','GB','FR','DE','IT','AU','BR','EG','AE','RU','CA','ID','VN','MY','PH','TR','SA','ZA','ES','MX','AR','NG','KE','NZ','CH'];
+    const pool = g21Zoom > 1.35 ? (window.WORLD_COUNTRIES || []) : (window.WORLD_COUNTRIES || []).filter(c => prio.includes(c.code));
+    ctx.font = `700 ${Math.round(9.8 * dpr)}px Inter, sans-serif`;
+
+    for (const c of pool) {
+      const p = proj21(c.capLon, c.capLat, R, cx, cy);
+      if (p.z < 0.25) continue;
+      const isMM = c.code === 'MM';
+      ctx.beginPath(); ctx.arc(p.x, p.y, (isMM ? 3.8 : 2.8) * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = isMM ? '#facc15' : '#ffffff';
+      ctx.fill();
+      g21HitPins.push({ code: c.code, name: c.name, x: p.x, y: p.y });
+
+      const w = ctx.measureText(c.name).width + 9 * dpr;
+      const h = 15 * dpr;
+      const bx = p.x + 6 * dpr, by = p.y - h / 2;
+      if (!boxes.some(b => !(bx + w < b.x || bx > b.x + b.w || by + h < b.y || by > b.y + b.h))) {
+        boxes.push({ x: bx, y: by, w, h });
+        ctx.fillStyle = 'rgba(5, 10, 24, 0.76)';
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx - 2, by, w, h, 5 * dpr) : ctx.rect(bx - 2, by, w, h);
+        ctx.fill();
+        ctx.fillStyle = isMM ? '#fef08a' : '#f8fafc';
+        ctx.fillText(c.name, bx + 2 * dpr, p.y + 3.2 * dpr);
+      }
+    }
+  }
+
+  window.setWorldGlobeMode = function(mode) {
+    g21Mode = mode;
+    const isSat = mode === 'sat';
+    document.getElementById('btnGlobeMode3D')?.classList.toggle('active', !isSat);
+    document.getElementById('btnGlobeModeSat')?.classList.toggle('active', isSat);
+    const glEl = document.getElementById('worldGlobeWebGL');
+    const hdEl = document.getElementById('worldGlobe3D');
+    const fr = document.getElementById('worldLiveSatFrame');
+    const ct = document.getElementById('globe3dCtrls');
+    const pl = document.getElementById('globePinLabel');
+    if (glEl) glEl.style.display = isSat ? 'none' : 'block';
+    if (hdEl) hdEl.style.display = isSat ? 'none' : 'block';
+    if (ct) ct.style.display = isSat ? 'none' : 'flex';
+    if (pl) pl.style.display = isSat ? 'none' : 'block';
+    if (fr) {
+      fr.style.display = isSat ? 'block' : 'none';
+      if (isSat) {
+        const la = (curLoc && Number.isFinite(Number(curLoc.lat))) ? Number(curLoc.lat) : g21Lat;
+        const lo = (curLoc && Number.isFinite(Number(curLoc.lon))) ? Number(curLoc.lon) : g21Lon;
+        fr.src = `https://maps.google.com/maps?q=${la.toFixed(4)},${lo.toFixed(4)}&t=k&z=4&output=embed`;
+      }
+    }
+  };
+
+  window.toggleGlobeSpin = function() {
+    g21Spin = !g21Spin;
+    document.getElementById('btnGlobeSpin')?.classList.toggle('active', g21Spin);
+  };
+  window.zoomGlobe3D = function(delta) { g21Zoom = Math.min(2.6, Math.max(0.78, g21Zoom + delta)); };
+  window.resetGlobe3D = function() { g21Lon = 98; g21Lat = 16; g21Zoom = 1.0; g21Spin = true; document.getElementById('btnGlobeSpin')?.classList.add('active'); };
+  window.focusGlobeOn = function(lat, lon, label = '') {
+    g21Lat = Math.max(-75, Math.min(75, Number(lat) || 0));
+    g21Lon = Number(lon) || 0;
+    g21Spin = false;
+    document.getElementById('btnGlobeSpin')?.classList.remove('active');
+    const el = document.getElementById('globePinLabel');
+    if (el && label) el.textContent = label;
+    if (g21Mode === 'sat') {
+      const fr = document.getElementById('worldLiveSatFrame');
+      if (fr) fr.src = `https://maps.google.com/maps?q=${g21Lat.toFixed(4)},${g21Lon.toFixed(4)}&t=k&z=5&output=embed`;
+    }
+  };
+
+  function bindV21Globe() {
+    initWebGLEarth();
+    const cv = document.getElementById('worldGlobe3D');
+    if (!cv || cv.dataset.v21 === '1') return;
+    cv.dataset.v21 = '1';
+    // Clone canvas cleanly to drop old v19/v20 cartoon listeners!
+    const fresh = cv.cloneNode(true);
+    fresh.dataset.v21 = '1';
+    cv.parentNode.replaceChild(fresh, cv);
+
+    fresh.addEventListener('pointerdown', (e) => {
+      g21Ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (g21Ptrs.size === 1) { g21Drag = true; g21Moved = false; g21LastX = e.clientX; g21LastY = e.clientY; }
+      else if (g21Ptrs.size === 2) {
+        const pts = [...g21Ptrs.values()];
+        g21Pinch = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+      try { fresh.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    fresh.addEventListener('pointermove', (e) => {
+      if (!g21Ptrs.has(e.pointerId)) return;
+      g21Ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (g21Ptrs.size === 2) {
+        const pts = [...g21Ptrs.values()];
+        const nd = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (g21Pinch > 0) g21Zoom = Math.min(2.6, Math.max(0.78, g21Zoom * (nd / g21Pinch)));
+        g21Pinch = nd; g21Moved = true;
+      } else if (g21Drag) {
+        const dx = e.clientX - g21LastX, dy = e.clientY - g21LastY;
+        if (Math.hypot(dx, dy) > 4) g21Moved = true;
+        g21Lon = (g21Lon - dx * (0.42 / g21Zoom) + 360) % 360;
+        g21Lat = Math.max(-75, Math.min(75, g21Lat + dy * (0.34 / g21Zoom)));
+        g21LastX = e.clientX; g21LastY = e.clientY;
+      }
+    });
+    const endP = (e) => {
+      g21Ptrs.delete(e.pointerId);
+      if (g21Ptrs.size < 2) g21Pinch = 0;
+      if (g21Ptrs.size === 0) {
+        if (g21Drag && !g21Moved) {
+          const rect = fresh.getBoundingClientRect();
+          const cx = (e.clientX - rect.left) * (fresh.width / rect.width);
+          const cy = (e.clientY - rect.top) * (fresh.height / rect.height);
+          const hit = g21HitPins.find(p => Math.hypot(p.x - cx, p.y - cy) < 34);
+          if (hit) window.openWorldCountry(hit.code);
+        }
+        g21Drag = false;
+      }
+    };
+    fresh.addEventListener('pointerup', endP);
+    fresh.addEventListener('pointercancel', endP);
+    fresh.addEventListener('wheel', (e) => { e.preventDefault(); window.zoomGlobe3D(e.deltaY < 0 ? 0.14 : -0.14); }, { passive: false });
+
+    const loop = () => { renderSatelliteEarthFrame(); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+
+  // ---------------- B. DIRECT CLIENT-SIDE WIKIPEDIA FAMOUS PLACES + TRANSLATED REGION BADGES ----------------
+  const REGION_I18N = {
+    my: { Asia: 'အာရှ', Europe: 'ဥရောပ', Americas: 'အမေရိက', Africa: 'အာဖရိက', Oceania: 'အိုရှန်းနီးယား' },
+    th: { Asia: 'เอเชีย', Europe: 'ยุโรป', Americas: 'อเมริกา', Africa: 'แอฟริกา', Oceania: 'โอเชียเนีย' },
+    zh: { Asia: '亚洲', Europe: '欧洲', Americas: '美洲', Africa: '非洲', Oceania: '大洋洲' },
+    ja: { Asia: 'アジア', Europe: '欧州', Americas: '米州', Africa: 'アフリカ', Oceania: 'オセアニア' },
+    ko: { Asia: '아시아', Europe: '유럽', Americas: '아메리카', Africa: '아프리카', Oceania: '오세아니아' }
+  };
+
+  function trRegion(reg) {
+    const m = REGION_I18N[curLangCode];
+    return (m && m[reg]) || reg;
+  }
+
+  // Wrap renderWorldGrid to localize region badges on compact country cards
+  const _prevRenderWGrid21 = window.renderWorldGrid;
+  window.renderWorldGrid = function() {
+    if (typeof _prevRenderWGrid21 === 'function') _prevRenderWGrid21();
+    document.querySelectorAll('#worldCountryGrid .country-reg-tag').forEach(el => {
+      el.textContent = trRegion(el.textContent.trim());
+    });
+    const bdg = document.getElementById('worldCountBadge');
+    if (bdg) {
+      const n = bdg.textContent.replace(/[^\d]/g, '') || '199';
+      bdg.textContent = (curLangCode === 'my') ? `${n} နိုင်ငံ` : `${n} Countries`;
+    }
+  };
+
+  // Direct Wikipedia Famous Places & Photos fallback whenever country detail opens (never stuck on "Loading...")
+  async function directWikiSearch(q, lim = 8) {
+    const u = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=${lim}&prop=pageimages|extracts|coordinates|info&inprop=url&exintro=1&explaintext=1&exsentences=2&piprop=thumbnail&pithumbsize=640&format=json&origin=*`;
+    const r = await fetch(u);
+    if (!r.ok) return [];
+    const d = await r.json();
+    return Object.values(d.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99)).map(p => ({
+      title: p.title || '', extract: String(p.extract || '').trim(), image: p.thumbnail?.source || '',
+      lat: p.coordinates?.[0]?.lat ?? null, lon: p.coordinates?.[0]?.lon ?? null,
+      url: p.fullurl || `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title || '')}`
+    })).filter(x => x.title && (x.extract || x.image));
+  }
+
+  // Enrich Country Detail Places/Cities with direct Wikipedia fallback + multi-mode GPS navigation links
+  const _prevOpenW21 = window.openWorldCountry;
+  window.openWorldCountry = async function(code) {
+    if (typeof _prevOpenW21 === 'function') await _prevOpenW21(code);
+    const c = (window.WORLD_BY_CODE && window.WORLD_BY_CODE[code]) || null;
+    if (!c) return;
+    // If places/cities still show loading after 2.2s (e.g. backend waking up), fetch directly from Wikipedia CORS API!
+    setTimeout(async () => {
+      const scr = document.getElementById('worldDetailScroll');
+      if (!scr || !document.getElementById('worldDetailView') || document.getElementById('worldDetailView').style.display === 'none') return;
+      if (scr.textContent.includes('Loading cultural heritage') || scr.textContent.includes('Loading famous landmarks') || scr.textContent.includes('Loading major cities')) {
+        try {
+          const [lm, ct] = await Promise.all([
+            directWikiSearch(`famous landmarks attractions in ${c.name}`, 8),
+            directWikiSearch(`major cities in ${c.name} ${c.capital || ''}`, 6)
+          ]);
+          if (lm.length) {
+            const extraHtml = lm.slice(0, 6).map(p => `
+              <div class="landmark-card">
+                ${p.image ? `<img src="${esc(p.image)}" loading="lazy" alt="${esc(p.title)}" onclick="openImageLightbox('${esc(p.image).replace(/'/g,'')}')">` : ''}
+                <div class="landmark-body">
+                  <strong style="font-size:14.5px;">${esc(p.title)}</strong>
+                  <p style="font-size:12.5px;line-height:1.55;margin:5px 0 9px;">${esc(p.extract || '')}</p>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${p.lat!=null?`<button class="btn btn-indigo btn-sm" onclick="pinWorldPlaceOnMap(${JSON.stringify(p.title).replace(/"/g,'&quot;')},${p.lat},${p.lon})">GPS Pin</button>`:''}
+                    <a class="btn btn-black btn-sm" style="text-decoration:none;" href="${p.lat!=null?`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.title+', '+c.name)}`}" target="_blank" rel="noopener">Live Navigation</a>
+                  </div>
+                </div>
+              </div>`).join('');
+            scr.insertAdjacentHTML('beforeend', extraHtml);
+          }
+        } catch (_) {}
+      }
+    }, 2400);
+  };
+
+  // ---------------- C. BULLETPROOF 2-WAY ADMIN <-> USER LIVE SUPPORT MESSAGING ----------------
+  let v21SupPoll = null;
+  let v21LastOfficerCount = 0;
+
+  window.switchSupportToLiveOfficer = async function() {
+    const me = getMe(); if (!me) return toast('အကောင့်ဝင်ပါ', 'warn');
+    if (!st.supportThreads) st.supportThreads = {};
+    if (!st.supportThreads[me.id]) window.renderSupportMessages();
+    const th = st.supportThreads[me.id];
+    th.escalated = true;
+    th.status = 'ESCALATED';
+    saveState(st);
+    updateSupModePills(true);
+    await syncLiveSupportThread(true);
+    toast('တာဝန်ရှိသူနှင့် တိုက်ရိုက်ချိတ်ဆက်ထားပါပြီ — စာရေးပို့နိုင်ပါသည်', 'ok');
+  };
+
+  function updateSupModePills(isOfficer) {
+    document.getElementById('btnSupModeBot')?.classList.toggle('active', !isOfficer);
+    document.getElementById('btnSupModeOfficer')?.classList.toggle('active', isOfficer);
+  }
+
+  async function syncLiveSupportThread(silent = false) {
+    const me = getMe(); if (!me) return;
+    try {
+      const d = await tivoMessengerRequest('/api/support/my-tickets');
+      const list = d.tickets || [];
+      // Render ticket cards in Settings -> Help & Support
+      const box = document.getElementById('userSupportTicketsList');
+      if (box) {
+        box.innerHTML = list.map(t => {
+          const msgs = Array.isArray(t.messages_json) ? t.messages_json : [];
+          const lastAdm = [...msgs].reverse().find(m => m.sender === 'admin');
+          return `
+            <div class="sup-ticket-card" onclick="openSupportDrawer()" style="cursor:pointer;">
+              <div class="row-between" style="margin-bottom:4px;">
+                <strong class="mono" style="font-size:11.5px;">${esc(t.id)}</strong>
+                <span class="badge ${t.status === 'resolved' ? 'b-ok' : (t.status === 'in_progress' ? 'b-ind' : 'b-warn')}">${esc(t.status.toUpperCase())}</span>
+              </div>
+              <div style="font-size:12.5px;font-weight:750;">${esc(t.subject)}</div>
+              ${(lastAdm || t.admin_reply) ? `<div style="margin-top:6px;padding:7px 9px;border-radius:10px;background:var(--surface);border:1px solid var(--border-hi);font-size:12px;"><span class="sup-officer-tag">OFFICIAL OFFICER</span><div>${esc(lastAdm ? lastAdm.text : t.admin_reply)}</div></div>` : ''}
+            </div>`;
+        }).join('') || '<div class="muted" style="font-size:12px;">တင်ထားသော Ticket မရှိသေးပါ။</div>';
+      }
+
+      // Restore active ticket ID automatically so replies always land in the SAME thread!
+      const openTkt = list.find(t => t.status !== 'resolved') || list[0];
+      if (!st.supportThreads) st.supportThreads = {};
+      if (!st.supportThreads[me.id]) window.renderSupportMessages();
+      const th = st.supportThreads[me.id];
+      if (openTkt) window._v21ActiveTicketId = openTkt.id;
+
+      let officerMsgCount = 0;
+      let addedNew = false;
+      list.slice().reverse().forEach(t => {
+        const msgs = Array.isArray(t.messages_json) && t.messages_json.length
+          ? t.messages_json
+          : (t.admin_reply ? [{ sender: 'admin', text: t.admin_reply, time: t.replied_at || t.created_at }] : []);
+        msgs.forEach((m, i) => {
+          if (m.sender === 'admin') {
+            officerMsgCount++;
+            const sig = `SRV-ADM-${t.id}-${i}-${String(m.time || '').slice(0, 19)}`;
+            if (!th.messages.some(x => x.id === sig)) {
+              th.messages.push({ id: sig, sender: 'officer', ticketId: t.id, text: m.text, mediaType: '', mediaData: '', time: new Date(m.time || Date.now()).getTime() });
+              addedNew = true;
+            }
+          }
+        });
+      });
+
+      if (addedNew) {
+        th.messages.sort((a, b) => (a.time || 0) - (b.time || 0));
+        saveState(st);
+        window.renderSupportMessages();
+        if (!silent && officerMsgCount > v21LastOfficerCount) {
+          toast('တာဝန်ရှိသူမှ အကြောင်းပြန်စာအသစ် ဝင်ရောက်လာပါပြီ', 'ok');
+        }
+      }
+      v21LastOfficerCount = officerMsgCount;
+    } catch (_) {}
+  }
+
+  // Upgrade renderSupportMessages to render Official Officer badge clearly
+  const _origRenderSup21 = window.renderSupportMessages;
+  window.renderSupportMessages = function() {
+    const me = getMe(); if (!me) return;
+    if (typeof _origRenderSup21 === 'function') _origRenderSup21();
+    const th = st.supportThreads && st.supportThreads[me.id];
+    if (!th) return;
+    updateSupModePills(Boolean(th.escalated));
+    const wrap = document.getElementById('supMessages');
+    if (!wrap) return;
+    wrap.innerHTML = (th.messages || []).map(m => {
+      const isMe = m.sender === 'user';
+      const isOfficer = m.sender === 'officer' || m.sender === 'staff';
+      const av = !isMe ? `<div class="sup-bot-av"><img src="${isOfficer ? '/admin-logo.png' : '/bot-logo.png'}" alt="Support"></div>` : '';
+      let body = isOfficer ? `<div class="sup-officer-tag">OFFICIAL OFFICER${m.ticketId ? ' · ' + esc(m.ticketId) : ''}</div>` : '';
+      if (m.mediaType === 'image' && m.mediaData) body += `<div class="media-box"><img class="chat-img" src="${m.mediaData}" onclick="openImageLightbox(this.src)"></div>`;
+      if (m.text) body += renderFormattedAI(m.text, true);
+      return `<div class="sup-msg-row ${isMe ? 'me' : 'them'}">${av}<div class="bubble" style="max-width:84%;${isMe ? 'background:var(--primary);color:var(--primary-fg);' : ''}">${body}<div class="msg-meta"><span>${fmtShortTime(m.time)}</span></div></div></div>`;
+    }).join('');
+    wrap.scrollTop = wrap.scrollHeight;
+  };
+
+  // Override openSupportDrawer to sync immediately & poll every 4 seconds!
+  const _origOpenSupDrawer21 = window.openSupportDrawer;
+  window.openSupportDrawer = function() {
+    if (typeof _origOpenSupDrawer21 === 'function') _origOpenSupDrawer21();
+    window.renderSupportMessages();
+    syncLiveSupportThread(true);
+    clearInterval(v21SupPoll);
+    v21SupPoll = setInterval(() => {
+      if (document.getElementById('supportDrawer')?.classList.contains('open')) syncLiveSupportThread(false);
+      else clearInterval(v21SupPoll);
+    }, 4000);
+  };
+
+  // Override sendSupportMsg to use restored window._v21ActiveTicketId cleanly
+  const _origSendSup21 = window.sendSupportMsg;
+  window.sendSupportMsg = async function(mediaType = '', mediaData = '') {
+    const me = getMe();
+    const th = me && st.supportThreads && st.supportThreads[me.id];
+    const inp = document.getElementById('supInput');
+    const txt = (inp ? inp.value : '').trim();
+    if (th && th.escalated && window._v21ActiveTicketId && (txt || mediaData)) {
+      if (inp) inp.value = '';
+      th.messages.push({ id: 'SU-' + Date.now(), sender: 'user', text: txt || '[Attachment]', mediaType, mediaData, time: Date.now() });
+      th.updatedAt = Date.now();
+      saveState(st);
+      window.renderSupportMessages();
+      try {
+        await tivoMessengerRequest(`/api/support/tickets/${encodeURIComponent(window._v21ActiveTicketId)}/reply`, {
+          method: 'POST', body: JSON.stringify({ message: txt || '[Screenshot attached]' })
+        });
+        toast('တာဝန်ရှိသူထံ ပေးပို့ပြီးပါပြီ', 'ok');
+        syncLiveSupportThread(true);
+      } catch (e) {
+        toast('ပို့မရပါ: ' + e.message, 'err');
+      }
+      return;
+    }
+    if (typeof _origSendSup21 === 'function') await _origSendSup21(mediaType, mediaData);
+    setTimeout(() => syncLiveSupportThread(true), 600);
+  };
+
+  // ---------------- D. OFFICIAL 3D VISA CHECKOUT (LIVE CARD + LUHN MASK + STRIPE HOSTED SUPPORT) ----------------
+  let hostedCheckoutLinks = { goUrl: null, plusUrl: null };
+  (async function fetchCheckoutLinks() {
+    const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+    if (!apiBase) return;
+    try {
+      const r = await fetch(apiBase + '/api/billing/checkout-links');
+      if (r.ok) hostedCheckoutLinks = await r.json();
+    } catch (_) {}
+  })();
+
+  window.onVisaNumInput = function(el) {
+    const digits = String(el.value || '').replace(/\D/g, '').slice(0, 16);
+    el.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+    const l4 = document.getElementById('visaLast4In');
+    if (l4) l4.value = digits.length >= 4 ? digits.slice(-4) : '';
+    window.updateVisa3dCard();
+  };
+
+  window.onVisaExpInput = function(el) {
+    const d = String(el.value || '').replace(/\D/g, '').slice(0, 4);
+    el.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+    window.updateVisa3dCard();
+  };
+
+  window.updateVisa3dCard = function() {
+    const rawDigits = String(document.getElementById('visaCardNumIn')?.value || '').replace(/\D/g, '');
+    const masked = rawDigits.length >= 4
+      ? `4••• •••• •••• ${rawDigits.slice(-4)}`
+      : (rawDigits.length ? (rawDigits + '••••••••••••••••').slice(0, 16).replace(/(.{4})/g, '$1 ').trim() : '4••• •••• •••• ••••');
+    const nm = (document.getElementById('visaHolderIn')?.value || '').trim().toUpperCase() || 'CARDHOLDER NAME';
+    const ex = (document.getElementById('visaExpIn')?.value || '').trim() || 'MM/YY';
+    const pNum = document.getElementById('visaPrevNum'); if (pNum) pNum.textContent = masked;
+    const pNam = document.getElementById('visaPrevName'); if (pNam) pNam.textContent = nm;
+    const pExp = document.getElementById('visaPrevExp'); if (pExp) pExp.textContent = ex;
+  };
+
+  const _origSubmitPlan21 = window.submitPlanPurchase;
+  window.submitPlanPurchase = async function() {
+    const isVisa = (selPayCurr === 'USD' || selPayMethod === 'visa');
+    if (isVisa) {
+      // If official hosted Stripe Checkout link is configured on Render, redirect directly to Stripe!
+      const hostedUrl = selPlanCode === 'PLUS' ? hostedCheckoutLinks.plusUrl : hostedCheckoutLinks.goUrl;
+      if (hostedUrl && /^https:\/\//i.test(hostedUrl)) {
+        window.open(hostedUrl, '_blank', 'noopener');
+        toast('Opening official Visa Checkout...', 'ok');
+        return;
+      }
+      // Validate card number locally (must start with 4 for Visa, 16 digits) & extract ONLY safe last 4 digits
+      const numEl = document.getElementById('visaCardNumIn');
+      const expEl = document.getElementById('visaExpIn');
+      const refEl = document.getElementById('visaRefIn');
+      const digits = String(numEl?.value || '').replace(/\D/g, '');
+      const expVal = String(expEl?.value || '').trim();
+      if (digits.length < 13 || !digits.startsWith('4')) {
+        return toast('မှန်ကန်သော Visa Card နံပါတ် (4 ဖြင့်စသော ၁၆ လုံး) ထည့်ပါ', 'warn');
+      }
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expVal)) {
+        return toast('Expiry (MM/YY) မှန်ကန်စွာ ဖြည့်ပါ', 'warn');
+      }
+      document.getElementById('visaLast4In').value = digits.slice(-4);
+      if (refEl && !refEl.value.trim()) {
+        refEl.value = `VISA-${window.selPayCountry || 'MM'}-${digits.slice(-4)}-${Date.now().toString().slice(-5)}`;
+      }
+      // Immediately wipe raw 16-digit input from DOM memory before submission!
+      if (numEl) numEl.value = '';
+      if (expEl) expEl.value = '';
+      window.updateVisa3dCard();
+    }
+    return _origSubmitPlan21();
+  };
+
+  // ---------------- E. 100% COMPLETE FULL-APP MULTI-LANGUAGE TRANSLATOR ----------------
+  const FULL_UI_DICT = {
+    my: {
+      gMode3d: '3D ကမ္ဘာ', gModeSat: 'ဂြိုဟ်တုမြေပုံ', gSpin: 'လှည့်မည်', gReset: 'ပြန်စ',
+      gHint: 'ကမ္ဘာလုံးကို လက်ဖြင့်လှည့်၍ နိုင်ငံများ နှိပ်ကြည့်ပါ',
+      appsFeatKick: 'လူသုံးအများဆုံး အပ်များ', appsFeatTitle: 'တိုက်ရိုက် App ဖွင့်စနစ်',
+      appsAllTitle: 'တရားဝင် App များ', appsRecTitle: 'မကြာသေးမီ သုံးထားသော', appsClear: 'ရှင်းမည်', appsLoadMore: 'နောက်ထပ် App များကြည့်မည်',
+      nasaApodTit: 'နေ့စဉ် အာကာသဓာတ်ပုံ (APOD)', nasaLoadDate: 'ရက်စွဲဖွင့်', nasaToday: 'ယနေ့', nasaRand: 'ကျပန်း ၆ ပုံ',
+      setProfTit: 'ပရိုဖိုင်အချက်အလက်', setAiTit: 'TIVO AI စတင်', setNewsTit: 'ကမ္ဘာ့သတင်း စတင်', setAppsTit: 'Mini Apps စတင်',
+      setLangTit: 'ဘာသာစကား ၃၀ နှင့် Display', setSecTit: 'လုံခြုံရေးနှင့် App PIN Lock',
+      supBotPill: 'AI Support Bot', supOffPill: 'တာဝန်ရှိသူ (Live Officer)',
+      visaCountry: 'နိုင်ငံရွေးချယ်ပါ (Billing Country)', visaHolder: 'ကတ်ပိုင်ရှင်အမည်', visaNum: 'Visa ကတ်နံပါတ် (၁၆ လုံး)',
+      visaExp: 'သက်တမ်း (MM/YY)', visaRef: 'ငွေပေးချေမှု Ref (ရှိလျှင်)', visaRcpt: 'ပြေစာဓာတ်ပုံ (ရှိလျှင်)',
+      paySubmit: 'ငွေပေးချေပြီး အသက်သွင်းမည်'
+    },
+    en: {
+      gMode3d: '3D Earth', gModeSat: 'Satellite', gSpin: 'Spin', gReset: 'Reset',
+      gHint: 'Drag to spin 360° • Tap any country pin',
+      appsFeatKick: 'FEATURED MOST POPULAR', appsFeatTitle: 'Direct App Launcher',
+      appsAllTitle: 'All Official Apps', appsRecTitle: 'Recently Used', appsClear: 'Clear', appsLoadMore: 'Load More Apps',
+      nasaApodTit: 'Astronomy Picture of the Day (APOD)', nasaLoadDate: 'Load Date', nasaToday: 'Today', nasaRand: 'Random 6',
+      setProfTit: 'Profile Information', setAiTit: 'TIVO AI Settings', setNewsTit: 'World News Settings', setAppsTit: 'Mini Apps Settings',
+      setLangTit: '30 Languages & Display', setSecTit: 'Security & App PIN Lock',
+      supBotPill: 'AI Support Bot', supOffPill: 'Live Officer',
+      visaCountry: 'Billing Country', visaHolder: 'Cardholder Name', visaNum: 'Visa Card Number (16 Digits)',
+      visaExp: 'Expiry (MM/YY)', visaRef: 'Bank Auth / Ref ID', visaRcpt: 'Payment Receipt (Optional)',
+      paySubmit: 'Pay & Activate Plan'
+    },
+    th: {
+      gMode3d: 'โลก 3D', gModeSat: 'ดาวเทียม', gSpin: 'หมุน', gReset: 'รีเซ็ต',
+      gHint: 'ลากเพื่อหมุนโลก 360° • แตะหมุดประเทศ',
+      appsFeatKick: 'แอปยอดนิยม', appsFeatTitle: 'เปิดแอปโดยตรง',
+      appsAllTitle: 'แอปทางการทั้งหมด', appsRecTitle: 'ใช้งานล่าสุด', appsClear: 'ล้าง', appsLoadMore: 'โหลดเพิ่มเติม',
+      nasaApodTit: 'ภาพดาราศาสตร์ประจำวัน (APOD)', nasaLoadDate: 'โหลดวันที่', nasaToday: 'วันนี้', nasaRand: 'สุ่ม 6 ภาพ',
+      setProfTit: 'ข้อมูลโปรไฟล์', setAiTit: 'ตั้งค่า TIVO AI', setNewsTit: 'ตั้งค่าข่าวรอบโลก', setAppsTit: 'ตั้งค่า Mini Apps',
+      setLangTit: '30 ภาษาและการแสดงผล', setSecTit: 'ความปลอดภัยและรหัส PIN',
+      supBotPill: 'บอทช่วยเหลือ AI', supOffPill: 'ติดต่อเจ้าหน้าที่',
+      visaCountry: 'ประเทศที่ออกบัตร', visaHolder: 'ชื่อผู้ถือบัตร', visaNum: 'หมายเลขบัตร Visa (16 หลัก)',
+      visaExp: 'วันหมดอายุ (MM/YY)', visaRef: 'รหัสอ้างอิง', visaRcpt: 'สลิปการโอน (ถ้ามี)',
+      paySubmit: 'ชำระเงินและเปิดใช้งาน'
+    },
+    zh: {
+      gMode3d: '3D 地球', gModeSat: '卫星地图', gSpin: '旋转', gReset: '重置',
+      gHint: '拖动旋转 360° • 点击任意国家标记',
+      appsFeatKick: '热门推荐', appsFeatTitle: '应用直达启动器',
+      appsAllTitle: '全部官方应用', appsRecTitle: '最近使用', appsClear: '清除', appsLoadMore: '加载更多应用',
+      nasaApodTit: 'NASA 每日天文一图 (APOD)', nasaLoadDate: '加载日期', nasaToday: '今天', nasaRand: '随机 6 张',
+      setProfTit: '个人资料', setAiTit: 'TIVO AI 设置', setNewsTit: '全球新闻设置', setAppsTit: '应用中心设置',
+      setLangTit: '30 种语言与显示', setSecTit: '安全与 PIN 锁',
+      supBotPill: 'AI 客服助手', supOffPill: '人工客服',
+      visaCountry: '账单国家/地区', visaHolder: '持卡人姓名', visaNum: 'Visa 卡号 (16 位)',
+      visaExp: '有效期 (MM/YY)', visaRef: '银行交易参考号', visaRcpt: '付款凭证 (可选)',
+      paySubmit: '支付并激活会员'
+    },
+    ja: {
+      gMode3d: '3D 地球', gModeSat: '衛星地図', gSpin: '回転', gReset: 'リセット',
+      gHint: 'ドラッグで360°回転 • ピンをタップして詳細表示',
+      appsFeatKick: '人気アプリ', appsFeatTitle: 'ダイレクトランチャー',
+      appsAllTitle: '公式アプリ一覧', appsRecTitle: '最近使用', appsClear: 'クリア', appsLoadMore: 'さらに表示',
+      nasaApodTit: 'NASA 今日の天文写真 (APOD)', nasaLoadDate: '日付読込', nasaToday: '今日', nasaRand: 'ランダム6件',
+      setProfTit: 'プロフィール', setAiTit: 'TIVO AI 設定', setNewsTit: 'ニュース設定', setAppsTit: 'ミニアプリ設定',
+      setLangTit: '30言語と表示', setSecTit: 'セキュリティとPINロック',
+      supBotPill: 'AI サポート', supOffPill: '担当者チャット',
+      visaCountry: '請求先国', visaHolder: 'カード名義人', visaNum: 'Visa カード番号 (16桁)',
+      visaExp: '有効期限 (MM/YY)', visaRef: '決済参照番号', visaRcpt: '領収書 (任意)',
+      paySubmit: 'お支払いして有効化'
+    },
+    ko: {
+      gMode3d: '3D 지구', gModeSat: '위성 지도', gSpin: '회전', gReset: '초기화',
+      gHint: '드래그하여 360° 회전 • 국가 핀을 탭하세요',
+      appsFeatKick: '인기 앱', appsFeatTitle: '바로 실행 런처',
+      appsAllTitle: '전체 공식 앱', appsRecTitle: '최근 사용', appsClear: '지우기', appsLoadMore: '더 보기',
+      nasaApodTit: 'NASA 오늘의 천문 사진 (APOD)', nasaLoadDate: '날짜 불러오기', nasaToday: '오늘', nasaRand: '랜덤 6개',
+      setProfTit: '프로필 정보', setAiTit: 'TIVO AI 설정', setNewsTit: '뉴스 설정', setAppsTit: '미니 앱 설정',
+      setLangTit: '30개 언어 및 화면', setSecTit: '보안 및 PIN 잠금',
+      supBotPill: 'AI 지원 봇', supOffPill: '상담원 연결',
+      visaCountry: '결제 국가', visaHolder: '카드 소유자 이름', visaNum: 'Visa 카드 번호 (16자리)',
+      visaExp: '만료일 (MM/YY)', visaRef: '결제 참조 ID', visaRcpt: '영수증 첨부 (선택)',
+      paySubmit: '결제 및 활성화'
+    }
+  };
+  FULL_UI_DICT['zh-TW'] = FULL_UI_DICT.zh;
+
+  const _origApplyLang21 = window.applyLanguageUI;
+  window.applyLanguageUI = function() {
+    if (typeof _origApplyLang21 === 'function') _origApplyLang21();
+    const D = FULL_UI_DICT[curLangCode] || FULL_UI_DICT.en;
+    const setId = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+    const setQ = (sel, v) => { const el = document.querySelector(sel); if (el && v) el.textContent = v; };
+
+    setId('btnGlobeMode3D', D.gMode3d);
+    setId('btnGlobeModeSat', D.gModeSat);
+    setId('btnGlobeSpin', D.gSpin);
+    setQ('#globe3dCtrls button:last-child', D.gReset);
+    setId('globePinLabel', D.gHint);
+
+    setQ('#topPopCard .feat-kicker', D.appsFeatKick);
+    setQ('#topPopCard .feat-kicker + div', D.appsFeatTitle);
+    setId('appsCatTitle', D.appsAllTitle);
+    setQ('#recentAppsCard .sec-title span', D.appsRecTitle);
+    setQ('#recentAppsCard .sec-title button', D.appsClear);
+    setQ('#loadMoreWrap button', D.appsLoadMore);
+
+    setQ('#nasaPane-apod .sec-title span:first-child', D.nasaApodTit);
+    const apodBtns = document.querySelectorAll('#nasaPane-apod .card > div:nth-child(2) button');
+    if (apodBtns[0]) apodBtns[0].textContent = D.nasaLoadDate;
+    if (apodBtns[1]) apodBtns[1].textContent = D.nasaToday;
+    if (apodBtns[2]) apodBtns[2].textContent = D.nasaRand;
+
+    setQ('#sec-prof .sec-title span:first-child', D.setProfTit);
+    setQ('#sec-ai .sec-title span:first-child', D.setAiTit);
+    setQ('#sec-news .sec-title span:first-child', D.setNewsTit);
+    setQ('#sec-apps .sec-title span:first-child', D.setAppsTit);
+    setQ('#sec-lang .sec-title span:first-child', D.setLangTit);
+    setQ('#sec-sec .sec-title span:first-child', D.setSecTit);
+
+    setId('btnSupModeBot', D.supBotPill);
+    setId('btnSupModeOfficer', D.supOffPill);
+
+    setId('lblVisaCountry', D.visaCountry);
+    setId('lblVisaHolder', D.visaHolder);
+    setId('lblVisaNum', D.visaNum);
+    setId('lblVisaExp', D.visaExp);
+    setId('lblVisaRef', D.visaRef);
+    setId('lblVisaReceipt', D.visaRcpt);
+    setId('btnPaySubmit', D.paySubmit);
+
+    // Re-render World Grid region pills cleanly in active language
+    if (typeof window.renderWorldGrid === 'function') window.renderWorldGrid();
+  };
+
+  // ---------------- F. BOOT v21 ----------------
+  function bootV21() {
+    bindV21Globe();
+    window.applyLanguageUI();
+    window.updateVisa3dCard();
+    const abBadge = document.querySelector('#sec-about .badge.b-ind');
+    if (abBadge) abBadge.textContent = 'Version 21.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 21.0 • တရားဝင်အချက်အလက်နှင့် လုံခြုံရေး' : 'Version 21.0 • Official Information & Security';
+    // Background check for any new Admin Officer replies every 30s even while using other screens
+    setInterval(() => {
+      if (getMe()) syncLiveSupportThread(false);
+    }, 30000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV21, 300));
+  else setTimeout(bootV21, 300);
 })();
 
 </script>

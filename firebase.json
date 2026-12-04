@@ -10,12 +10,43 @@
       {
         "source": "/@(sw.js|firebase-messaging-sw.js)",
         "headers": [
-          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
-          { "key": "Service-Worker-Allowed", "value": "/" }
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          },
+          {
+            "key": "Service-Worker-Allowed",
+            "value": "/"
+          }
+        ]
+      },
+      {
+        "source": "/@(tivo-one.html|vortex-core.html)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
         ]
       }
     ],
     "rewrites": [
+      {
+        "source": "/admin",
+        "destination": "/vortex-core.html"
+      },
+      {
+        "source": "/admin/**",
+        "destination": "/vortex-core.html"
+      },
+      {
+        "source": "/vortex-core",
+        "destination": "/vortex-core.html"
+      },
+      {
+        "source": "/vortex-core.html",
+        "destination": "/vortex-core.html"
+      },
       {
         "source": "**",
         "destination": "/tivo-one.html"

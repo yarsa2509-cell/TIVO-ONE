@@ -316,7 +316,7 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "20.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "21.0 PRO", database: "connected", time: now() });
 }));
 
 app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
@@ -894,6 +894,46 @@ app.post("/api/ai/tts", requireFirebase, asyncRoute(async (req, res) => {
 // ==================== WORLD ATLAS & COUNTRY EXPLORER LIVE APIs (ALL COUNTRIES, FLAGS, MAPS, LANDMARKS, WEATHER, FX) ====================
 let _worldCountriesCache = { ts: 0, data: null };
 let _worldRatesCache = { ts: 0, data: null };
+
+
+// ==================== REAL NASA BLUE MARBLE SATELLITE EARTH TEXTURE PROXY ====================
+let _earthTexCache = { ts: 0, buf: null, ct: "image/jpeg" };
+app.get("/api/world/earth-texture", asyncRoute(async (_req, res) => {
+  if (_earthTexCache.buf && (Date.now() - _earthTexCache.ts) < 24 * 3600_000) {
+    res.setHeader("Content-Type", _earthTexCache.ct);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    return res.send(_earthTexCache.buf);
+  }
+  const sources = [
+    "https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Blue_Marble_2002.png/1280px-Blue_Marble_2002.png",
+    "https://eoimages.gsfc.nasa.gov/images/imagerecords/73000/73909/world.topo.bathy.200412.3x5400x2700.jpg"
+  ];
+  for (const src of sources) {
+    try {
+      const r = await fetch(src, { headers: { "User-Agent": "TIVO-ONE-Earth/21.0" } });
+      if (r.ok) {
+        const ab = await r.arrayBuffer();
+        const buf = Buffer.from(ab);
+        if (buf.length > 20_000) {
+          const ct = r.headers.get("content-type") || "image/jpeg";
+          _earthTexCache = { ts: Date.now(), buf, ct };
+          res.setHeader("Content-Type", ct);
+          res.setHeader("Cache-Control", "public, max-age=86400");
+          return res.send(buf);
+        }
+      }
+    } catch {}
+  }
+  res.status(502).json({ error: "Satellite Earth texture temporarily unavailable." });
+}));
+
+app.get("/api/billing/checkout-links", (_req, res) => {
+  res.json({
+    goUrl: String(process.env.STRIPE_CHECKOUT_GO_URL || "").trim() || null,
+    plusUrl: String(process.env.STRIPE_CHECKOUT_PLUS_URL || "").trim() || null
+  });
+});
 
 app.get("/api/world/countries", asyncRoute(async (_req, res) => {
   if (_worldCountriesCache.data && (Date.now() - _worldCountriesCache.ts) < 6 * 3600_000) {
@@ -1653,6 +1693,52 @@ app.post("/api/admin/users/:id/credits", requireAdmin, asyncRoute(async (req, re
     await client.query("COMMIT");
     res.json({ user: u.rows[0] });
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+}));
+
+
+app.post("/api/admin/support/direct", requireAdmin, asyncRoute(async (req, res) => {
+  const userId = String(req.body?.userId || "").trim();
+  const subject = String(req.body?.subject || "Message from TIVO ONE Support").trim().slice(0, 180);
+  const message = String(req.body?.message || "").trim().slice(0, 4000);
+  if (!userId || !message) return res.status(400).json({ error: "userId and message are required." });
+  const uRes = await q("SELECT id FROM users WHERE id=$1 LIMIT 1", [userId]);
+  if (!uRes.rowCount) return res.status(404).json({ error: "User not found." });
+
+  // Append to latest active ticket if one exists, otherwise create a new ticket with the admin message
+  const existing = await q("SELECT id,messages_json FROM support_tickets WHERE user_id=$1 AND status<>'resolved' ORDER BY created_at DESC LIMIT 1", [userId]);
+  let ticketId = "";
+  if (existing.rowCount) {
+    ticketId = existing.rows[0].id;
+    const msgs = Array.isArray(existing.rows[0].messages_json) ? existing.rows[0].messages_json : [];
+    msgs.push({ sender: "admin", text: message, time: now() });
+    await q(
+      "UPDATE support_tickets SET status='in_progress', admin_reply=$1, replied_at=NOW(), messages_json=$2::jsonb WHERE id=$3",
+      [message, JSON.stringify(msgs), ticketId]
+    );
+  } else {
+    ticketId = "TKT-" + crypto.randomBytes(6).toString("hex").toUpperCase();
+    const msgs = [{ sender: "admin", text: message, time: now() }];
+    await q(
+      "INSERT INTO support_tickets(id,user_id,subject,message,status,admin_reply,replied_at,messages_json) VALUES($1,$2,$3,$4,'in_progress',$5,NOW(),$6::jsonb)",
+      [ticketId, userId, subject, message, message, JSON.stringify(msgs)]
+    );
+  }
+  logSecurityEvent(req.admin.sub, "SUPPORT_DIRECT_MSG", `Messaged ${userId} (${ticketId})`, req, "info");
+  try {
+    initFirebase();
+    if (admin.apps.length) {
+      const toks = await q("SELECT push_token FROM user_devices WHERE user_id=$1 AND push_token IS NOT NULL", [userId]);
+      const list = toks.rows.map(x => x.push_token);
+      if (list.length) {
+        admin.messaging().sendEachForMulticast({
+          tokens: list,
+          notification: { title: "TIVO Support Officer", body: message.slice(0, 140) },
+          data: { type: "support_reply", ticketId }
+        }).catch(() => {});
+      }
+    }
+  } catch {}
+  res.status(201).json({ ok: true, id: ticketId });
 }));
 
 app.patch("/api/admin/support/:id", requireAdmin, asyncRoute(async (req, res) => {
