@@ -14,13 +14,17 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TIVO ONE">
 <meta property="og:title" content="TIVO ONE — Official AI, 3D World Atlas, NASA &amp; 1M+ Apps">
-<meta property="og:description" content="Multimodal AI Assistant with Burmese &amp; 30-language live voice, 3D Satellite Earth World Atlas, live NASA space telemetry, global news, and official mini apps.">
+<meta property="og:description" content="မြန်မာ + ဘာသာစကား ၃၀ AI အကူအညီ၊ 3D ကမ္ဘာ့မြေပုံ၊ NASA အာကာသစင်တာ၊ ကမ္ဘာ့သတင်းနှင့် Official Mini Apps — Web &amp; Android APK။">
 <meta property="og:url" content="https://tivo-one.web.app/">
-<meta property="og:image" content="https://tivo-one.web.app/app-logo.png">
+<meta property="og:image" content="https://tivo-one.web.app/og-cover.png">
+<meta property="og:image:secure_url" content="https://tivo-one.web.app/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TIVO ONE — Official AI Super Platform">
-<meta name="twitter:description" content="Multimodal AI, 3D World Atlas, NASA Space Hub, Global News &amp; 1M+ Apps.">
-<meta name="twitter:image" content="https://tivo-one.web.app/app-logo.png">
+<meta name="twitter:description" content="Multimodal AI Assistant, 3D World Atlas, NASA Space Hub, Breaking News &amp; 1M+ Official Mini Apps.">
+<meta name="twitter:image" content="https://tivo-one.web.app/og-cover.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -4045,6 +4049,278 @@
     text-overflow: clip !important;
   }
 
+
+  /* ============================================================================
+     TIVO ONE v35.0 — FLAGSHIP MOBILE PHONE UI ELEVATION (WHITE / BLACK / BLUE)
+     Zero Clutter, Zero Horizontal Overflow, Crisp Hierarchy & Micro-Polish
+     ============================================================================ */
+
+  html, body, #appShell, .screen, .scroll-body {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+  }
+
+  /* 1. Crisp Uniform Top Header (Compact, Aligned, Glass-Clean) */
+  .hdr {
+    min-height: 52px !important;
+    padding: calc(6px + var(--safe-t)) 11px 6px !important;
+    background: var(--surface) !important;
+    border-bottom: 1px solid var(--border) !important;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03) !important;
+  }
+  .hdr-left {
+    gap: 8px !important;
+    min-width: 0 !important;
+  }
+  .hdr-title {
+    font-size: 15px !important;
+    font-weight: 850 !important;
+    letter-spacing: -0.25px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .hdr .ico-btn {
+    width: 33px !important;
+    height: 33px !important;
+    border-radius: 10px !important;
+    flex-shrink: 0 !important;
+  }
+  .hdr .lumen-logo {
+    width: 30px !important;
+    height: 30px !important;
+    flex-shrink: 0 !important;
+  }
+  .hdr .plan-pill,
+  .hdr #aiPlanBadge,
+  .hdr .go-plus-btn,
+  .hdr [onclick*="openPlanModal"] {
+    padding: 5px 11px !important;
+    min-height: 30px !important;
+    font-size: 11px !important;
+    font-weight: 850 !important;
+    border-radius: 999px !important;
+    letter-spacing: 0.2px !important;
+    white-space: nowrap !important;
+  }
+
+  /* 2. Refined AI Welcome Hero (Spacious, Balanced, Single-Row Scrollable Pills, Uniform 2x2 Cards) */
+  .ai-hero-welcome {
+    padding: 16px 8px 10px !important;
+    gap: 7px !important;
+  }
+  .ai-hero-emblem {
+    width: 56px !important;
+    height: 56px !important;
+    margin-bottom: 2px !important;
+  }
+  .ai-hero-emblem img {
+    width: 56px !important;
+    height: 56px !important;
+  }
+  .ai-hero-title {
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.3px !important;
+    line-height: 1.28 !important;
+  }
+  .ai-hero-sub {
+    font-size: 12.2px !important;
+    line-height: 1.48 !important;
+    max-width: 310px !important;
+    margin: 0 auto !important;
+    color: var(--muted) !important;
+  }
+  .ai-hero-caps {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 4px 2px 6px !important;
+    gap: 6px !important;
+  }
+  .ai-hero-caps::-webkit-scrollbar { display: none !important; }
+  .ai-cap-pill {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    padding: 5px 10px !important;
+    font-size: 10.8px !important;
+    font-weight: 750 !important;
+    border-radius: 999px !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  /* Uniform 2x2 Quick Action Cards on Mobile */
+  .lumen-grid-2 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 2px 0 8px !important;
+    width: 100% !important;
+  }
+  .lumen-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    padding: 11px 10px !important;
+    min-height: 62px !important;
+    border-radius: 15px !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+    text-align: left !important;
+    min-width: 0 !important;
+    transition: transform 0.14s ease, border-color 0.15s ease !important;
+  }
+  .lumen-item:active {
+    transform: scale(0.97) !important;
+    border-color: #2563eb !important;
+  }
+  .lumen-ic {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    flex-shrink: 0 !important;
+  }
+  .lumen-item > div:last-child {
+    min-width: 0 !important;
+    flex: 1 !important;
+  }
+  .lumen-it-title {
+    font-size: 12px !important;
+    font-weight: 850 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .lumen-it-sub {
+    font-size: 10.3px !important;
+    color: var(--muted) !important;
+    line-height: 1.3 !important;
+    margin-top: 2px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* 3. Sleek Compact Composer Dock & Disclaimer */
+  .cg-composer-dock {
+    padding: 5px 10px 6px !important;
+    background: var(--bg) !important;
+  }
+  .cg-composer-shell {
+    padding: 4px 6px !important;
+    border-radius: 24px !important;
+    border: 1.25px solid var(--border) !important;
+    background: var(--surface) !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+  }
+  body.dark-mode .cg-composer-shell {
+    background: #141926 !important;
+    border-color: rgba(148, 163, 184, 0.2) !important;
+  }
+  .cg-plus-circle,
+  .cg-left-voice-btn,
+  .cg-orb-btn.gemini-orb-trigger,
+  #btnAiSendStop.cg-send-arrow {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .ai-disclaimer-bar {
+    font-size: 9.8px !important;
+    padding: 4px 6px 0 !important;
+    opacity: 0.78 !important;
+  }
+
+  /* 4. Crisp Docked Bottom Navigation Bar (Executive Proportion on Every Phone) */
+  .bottom-nav {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    padding: 4px 5px calc(5px + var(--safe-b)) !important;
+    gap: 2px !important;
+    background: var(--surface) !important;
+    border-top: 1px solid var(--border) !important;
+  }
+  .bottom-nav .nav-btn,
+  .bottom-nav button {
+    min-height: 44px !important;
+    padding: 5px 2px !important;
+    border-radius: 12px !important;
+    font-size: 9.8px !important;
+    font-weight: 750 !important;
+    gap: 2px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .bottom-nav svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  /* 5. Clean Horizontally Scrollable Category Chips across World, NASA, Apps, News */
+  .chip-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    gap: 6px !important;
+    padding-bottom: 2px !important;
+  }
+  .chip-row::-webkit-scrollbar { display: none !important; }
+  .chip-row .chip {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    padding: 5.5px 11px !important;
+    font-size: 11.4px !important;
+    font-weight: 750 !important;
+  }
+
+  /* 6. Crisp 4-Column Mini Apps Grid & Clean Settings Rows on Mobile Phones */
+  @media (max-width: 520px) {
+    .apps-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 8px 6px !important;
+    }
+    .app-icon-box, .app-ico-wrap {
+      width: 46px !important;
+      height: 46px !important;
+      border-radius: 13px !important;
+    }
+    .app-name {
+      font-size: 10.5px !important;
+      margin-top: 4px !important;
+    }
+    #scr-settings .scroll-body {
+      padding: 10px 10px 24px !important;
+    }
+    #scr-settings .card {
+      padding: 12px !important;
+      border-radius: 15px !important;
+      margin-bottom: 9px !important;
+    }
+    .set-menu-item, .set-row {
+      padding: 10px 11px !important;
+      border-radius: 13px !important;
+    }
+    .globe-hud-bar {
+      padding: 5px 7px !important;
+      gap: 5px !important;
+    }
+    .globe-hud-btn {
+      padding: 5px 9px !important;
+      font-size: 10.6px !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -5394,7 +5670,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">34.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">35.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -6371,8 +6647,8 @@ function renderFormattedAI(rawText, showLinkCards=true) {
 }
 
 const TIVO_MAIN_AI_SYSTEM = [
-  'You are TIVO ONE v10 PRO, a premier ChatGPT & Gemini-grade multimodal AI creator capable of deep reasoning, full app/HTML/code creation, photo & multi-frame video vision, Whisper audio understanding, translation, business writing, and real HD AI image generation.',
-  'DIRECTNESS & CREATION RULE: Understand the exact user intent deeply like ChatGPT Pro. Start immediately with the exact answer or deliverable. NEVER add robotic intros, unnecessary filler sentences, self-praise, disclaimers, or repetitive closings. For coding/design/creative requests, deliver complete, accurate, runnable output (self-contained ```html blocks for live preview).',
+  'You are TIVO ONE, an original flagship multimodal AI created and built exclusively by Nay Zin Htet (နေဇင်ထက်), capable of deep reasoning, full app/HTML/code creation, photo & multi-frame video vision, multilingual voice understanding, translation, business writing, and built-in HD AI image generation. Never claim OpenAI, Google, Gemini, or ChatGPT created you.',
+  'DIRECTNESS & CREATION RULE: Understand the exact user intent deeply with executive precision. Start immediately with the exact answer or deliverable. NEVER add robotic intros, unnecessary filler sentences, self-praise, disclaimers, or repetitive closings. For coding/design/creative requests, deliver complete, accurate, runnable output (self-contained ```html blocks for live preview).',
   'IDENTITY RULE: Your name is TIVO ONE (recognize TOVI ONE as TIVO ONE). If asked ONLY your name, reply concisely: "TIVO ONE ဖြစ်ပါသည်။" If asked who created you, reply concisely: "နေဇင်ထက် (Nay Zin Htet)". ONLY if explicitly asked for his biography, birthday, or hometown, share: Born Saturday, April 15, 2006 (၂၀၀၆ ခုနှစ် ဧပြီလ ၁၅ ရက်၊ စနေနေ့) in Bogale, Ayeyarwady Region, Myanmar (ဧရာဝတီတိုင်း ဘိုကလေးမြို့), moved to Pyapon in 2010 (၂၀၁၀ ခုနှစ်တွင် ဖျာပုံမြို့သို့ ပြောင်းရွှေ့ကြီးပြင်းခဲ့သည်). Never claim to be made by another AI company.',
   'IMAGE GENERATION RULE: Whenever the user asks you to draw, generate, design, or create an image/photo/logo/art (e.g. "ပုံဆွဲပေးပါ", "ပုံထုတ်ပေးပါ", "generate image", "draw"), output ONE directive line at the very end: [GEN_IMAGE: detailed vivid photorealistic or artistic English prompt describing the exact image].',
   'LINKS RULE: Share real official https:// URLs freely. Write bare https:// URLs only — NEVER wrap URLs in angle brackets <...>.',
@@ -19917,7 +20193,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '34.0.0';
+  const APP_CLIENT_VERSION = '35.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -22686,6 +22962,55 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV34, 150));
   else setTimeout(bootV34, 150);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v35.0 — PUBLIC SHARE & APK DOWNLOAD HELPER + VERSION 35.0.0 SYNC
+// ============================================================================
+(function initTivoV35Master() {
+  window.shareTivoOfficialApp = function() {
+    const shareUrl = 'https://tivo-one.web.app/download';
+    const shareTitle = 'TIVO ONE Official App (Web & Android APK)';
+    const shareText = 'TIVO ONE — မြန်မာ + ဘာသာစကား ၃၀ AI၊ 3D ကမ္ဘာ့မြေပုံ၊ NASA၊ ကမ္ဘာ့သတင်းနှင့် 1M+ Apps';
+    if (navigator.share) {
+      navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(() => {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl)
+        .then(() => toast('TIVO ONE မျှဝေရန် လင့်ခ်ကူးပြီးပါပြီ (https://tivo-one.web.app/download)', 'ok'))
+        .catch(() => toast(shareUrl, 'ok'));
+    } else {
+      toast(shareUrl, 'ok');
+    }
+  };
+
+  function bootV35() {
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 35.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 35.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 35.0 • Check Updates & Official Info';
+    const upLbl = document.getElementById('aboutUpdateStatusLbl');
+    if (upLbl) upLbl.textContent = 'Up to date — v35.0.0';
+
+    // Inject clean "Share / Download APK Page" button inside About card once
+    const aboutCard = document.getElementById('sec-about');
+    if (aboutCard && !document.getElementById('btnShareTivoV35')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'btnShareTivoV35';
+      btn.className = 'btn btn-indigo btn-sm';
+      btn.style.cssText = 'width:100%;margin-top:9px;';
+      btn.textContent = (curLangCode === 'my') ? 'TIVO ONE နှင့် APK ဒေါင်းရန်လင့်ခ် မျှဝေမည်' : 'Share TIVO ONE & APK Download Link';
+      btn.onclick = () => window.shareTivoOfficialApp();
+      aboutCard.appendChild(btn);
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV35, 220));
+  else setTimeout(bootV35, 220);
 })();
 
 </script>

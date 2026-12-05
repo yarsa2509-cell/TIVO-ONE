@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const VER_NAME = process.env.VER_NAME || '34.0.0';
-const VER_CODE = parseInt(process.env.VER_CODE || '34', 10) || 34;
+const VER_NAME = process.env.VER_NAME || '35.0.0';
+const VER_CODE = parseInt(process.env.VER_CODE || '35', 10) || 35;
 
 // 1. AndroidManifest.xml: permissions + tivoone://auth deep link
 const manifestPath = 'android/app/src/main/AndroidManifest.xml';
@@ -571,3 +571,74 @@ if (fs.existsSync(stylesPath)) {
 }
 
 console.log(`Configured Official TIVO ONE Android v${VER_NAME} (${VER_CODE}) with 24/7 WorkManager Background Notifications, Monochrome Status Icon, Chrome Custom Tabs & Zero-White Logo.`);
+
+
+// 7. Auto-Wire Instant Native Firebase Cloud Messaging (FCM) if android/app/google-services.json exists!
+const gsJsonPath = 'android/app/google-services.json';
+if (fs.existsSync(gsJsonPath)) {
+  const rootGradlePath = 'android/build.gradle';
+  if (fs.existsSync(rootGradlePath)) {
+    let rGradle = fs.readFileSync(rootGradlePath, 'utf8');
+    if (!rGradle.includes('com.google.gms:google-services')) {
+      rGradle = rGradle.replace(
+        /dependencies\s*\{/,
+        'dependencies {\n        classpath "com.google.gms:google-services:4.4.2"'
+      );
+      fs.writeFileSync(rootGradlePath, rGradle);
+    }
+  }
+  let appG = fs.readFileSync(gradlePath, 'utf8');
+  if (!appG.includes('firebase-messaging')) {
+    appG = appG.replace(
+      /dependencies\s*\{/,
+      'dependencies {\n    implementation "com.google.firebase:firebase-messaging:24.0.3"'
+    );
+  }
+  if (!appG.includes("com.google.gms.google-services")) {
+    appG += '\napply plugin: "com.google.gms.google-services"\n';
+  }
+  fs.writeFileSync(gradlePath, appG);
+
+  const fcmServiceJava = `package com.tivoone.app;
+
+import androidx.annotation.NonNull;
+import com.google.firebase.messaging.FirebaseMessagingService;
+import com.google.firebase.messaging.RemoteMessage;
+
+public class TivoFirebaseMessagingService extends FirebaseMessagingService {
+    @Override
+    public void onMessageReceived(@NonNull RemoteMessage msg) {
+        super.onMessageReceived(msg);
+        String title = msg.getNotification() != null && msg.getNotification().getTitle() != null
+                ? msg.getNotification().getTitle()
+                : (msg.getData().get("title") != null ? msg.getData().get("title") : "TIVO ONE");
+        String body = msg.getNotification() != null && msg.getNotification().getBody() != null
+                ? msg.getNotification().getBody()
+                : (msg.getData().get("body") != null ? msg.getData().get("body") : "");
+        String type = msg.getData().get("type") != null ? msg.getData().get("type") : "general";
+        String ch = "news".equalsIgnoreCase(type)
+                ? TivoBackgroundSyncWorker.CHANNEL_NEWS
+                : TivoBackgroundSyncWorker.CHANNEL_GENERAL;
+        String sub = "news".equalsIgnoreCase(type) ? "Breaking News" : "Instant Official Alert";
+        TivoBackgroundSyncWorker.postSystemNotification(getApplicationContext(), title, body, ch, sub, "news".equalsIgnoreCase(type) ? "news" : "ai");
+    }
+}
+`;
+  fs.writeFileSync(path.join(javaDir, 'TivoFirebaseMessagingService.java'), fcmServiceJava);
+
+  let man2 = fs.readFileSync(manifestPath, 'utf8');
+  if (!man2.includes('TivoFirebaseMessagingService')) {
+    const svcXml = `
+        <service
+            android:name=".TivoFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+    </application>`;
+    man2 = man2.replace('</application>', svcXml);
+    fs.writeFileSync(manifestPath, man2);
+  }
+  console.log('Enabled Instant Native FCM (TivoFirebaseMessagingService) via google-services.json!');
+}

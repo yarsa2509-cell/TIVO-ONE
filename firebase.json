@@ -21,7 +21,7 @@
         ]
       },
       {
-        "source": "/@(tivo-one.html|vortex-core.html|apk-google-auth.html)",
+        "source": "/@(tivo-one.html|vortex-core.html|apk-google-auth.html|download.html)",
         "headers": [
           {
             "key": "Cache-Control",
@@ -77,6 +77,14 @@
       {
         "source": "/apk-google-auth.html",
         "destination": "/apk-google-auth.html"
+      },
+      {
+        "source": "/download",
+        "destination": "/download.html"
+      },
+      {
+        "source": "/download.html",
+        "destination": "/download.html"
       },
       {
         "source": "/admin",

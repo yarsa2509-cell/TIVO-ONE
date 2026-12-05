@@ -1,0 +1,19 @@
+name: TIVO ONE 24/7 Backend Keep-Alive
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-render-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping TIVO ONE Render Backend
+        run: |
+          echo "Pinging TIVO ONE Render API..."
+          curl -fsS --max-time 45 https://tivo-one.onrender.com/api/ping || true
+          echo ""
+          curl -fsS --max-time 45 https://tivo-one.onrender.com/api/health || true
+          echo ""

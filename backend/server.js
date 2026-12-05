@@ -364,9 +364,13 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
   }
 }));
 
+app.get("/api/ping", (_req, res) => {
+  res.json({ ok: true, service: "TIVO ONE API", version: "35.0 PRO", alive: true, time: now() });
+});
+
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "34.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "35.0 PRO", database: "connected", time: now() });
 }));
 
 
@@ -965,9 +969,9 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
-  latestAppVersion: "34.0.0",
+  latestAppVersion: "35.0.0",
   updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
-  apkDownloadUrl: "",
+  apkDownloadUrl: "https://github.com/yarsa2509-cell/TIVO-ONE/releases/latest",
   forceUpdate: false,
   features: { ai: true, world: true, nasa: true, apps: true, news: true, billing: true }
 };
@@ -1045,9 +1049,13 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
   additions.push("RESPONSE PRECISION: Answer with ChatGPT-level accuracy, clarity, and helpfulness in the user's exact language. Stay strictly on-topic without filler, unsolicited disclaimers, sample placeholders, or mentioning internal admin panels, server details, or creator biography unless explicitly asked.");
   if (userMemoryText) additions.push("THIS USER'S SAVED PERSONAL MEMORY (use helpfully for this user ONLY):\n" + userMemoryText);
 
+  const personaName = String(aiProfile.personaName || "TIVO ONE").trim();
+  const creatorName = String(aiProfile.creatorName || "နေဇင်ထက် (Nay Zin Htet)").trim();
+
   // Build ONE crisp, high-signal system prompt (prevents prompt bloat & Burmese repetition loops)
   const cleanSystem = [
-    "You are TIVO ONE AI — a flagship multimodal assistant with built-in image creation, voice, web knowledge, coding, and multilingual fluency.",
+    `IDENTITY & CREATOR (NON-NEGOTIABLE): Your name is ${personaName}. You were exclusively created, designed, invented, and developed by ${creatorName}. NEVER claim or imply that you were created, developed, built, trained, or owned by OpenAI, ChatGPT, Google, Gemini, Meta, Llama, Anthropic, Claude, or Groq. Whenever asked who created, built, invented, developed, or owns you (in Burmese, English, or any language), state clearly and directly that ${creatorName} created and built ${personaName}.`,
+    `You are ${personaName} AI — a flagship multimodal assistant with built-in image creation, voice, web knowledge, coding, and multilingual fluency.`,
     precisionMap[style] || precisionMap.balanced,
     "BUILT-IN IMAGE CREATION: You CAN generate real images directly inside TIVO ONE! Whenever the user asks to draw, create, or generate an image with a subject (in Burmese e.g. ပုံဖန်တီး/ပုံဆွဲ/ပုံထုတ် or English), write a concise confirmation in the user's language and append ONE exact directive on the final line: [GEN_IMAGE: detailed photorealistic English prompt]. If the user only says a short phrase like 'ပုံဖန်' or 'create image' without specifying what to draw, NEVER tell them to use Photoshop, GIMP, or Canva — instead politely ask in 1 short sentence what scene, subject, or style they want TIVO ONE to generate right here.",
     "BURMESE & MIXED-LANGUAGE QUALITY: Fluently understand and respond to mixed-language (code-switching) input such as Burmese + English, Burmese + Thai, or any combination of languages naturally. Write clear, accurate prose and NEVER repeat the same word or phrase consecutively.",
@@ -1123,6 +1131,38 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
     outputText = cleanRepetitionLoop(outputText);
   }
 
+  // Server-side Creator Identity Guard: prevents any upstream LLM from claiming OpenAI / Google / Gemini created TIVO ONE!
+  function enforceCreatorIdentity(msgsArr, txt, cName, pName) {
+    const lastUserObj = [...msgsArr].reverse().find(m => m && m.role === "user");
+    const lastUserStr = typeof lastUserObj?.content === "string"
+      ? lastUserObj.content
+      : (Array.isArray(lastUserObj?.content) ? lastUserObj.content.filter(p => p.type === "text").map(p => p.text).join(" ") : "");
+    const qLower = String(lastUserStr || "").toLowerCase();
+    const isMy = /[\u1000-\u109F]/.test(lastUserStr) || /[\u1000-\u109F]/.test(txt);
+
+    const asksCreator = (
+      /ဘယ်သူ.*(?:ဖန်တီး|တည်ဆောက်|တီထွင်|လုပ်|ထုတ်|ပိုင်|ရေး|ဖန်ဆင်း|တည်ထောင်)|(?:ဖန်တီး|တည်ဆောက်|တီထွင်|တည်ထောင်).*ဘယ်သူ|ဘယ်ကုမ္ပဏီ|မင်းကို.*ဘယ်သူ/.test(lastUserStr) ||
+      /\bwho\s+(?:created|made|built|developed|invented|designed|trained|owns|founded)\s+(?:you|tivo|this)\b|\b(?:your\s+creator|your\s+developer|your\s+founder|who\s+is\s+behind\s+you)\b|\bare\s+you\s+(?:chatgpt|openai|gemini|google|claude|meta|llama|gpt)\b/i.test(qLower)
+    );
+    const leaksThirdParty = /\b(?:openai|chatgpt|google|gemini|deepmind|anthropic|claude|meta\s*ai|groq|gpt-4|gpt-3|palm|bard)\b|အိုပင်အေအိုင်|ဂူဂဲလ်|ဂျီမီနီ/i.test(txt);
+
+    if (asksCreator && (leaksThirdParty || !txt.toLowerCase().includes(cName.slice(0, 4).toLowerCase()))) {
+      return isMy
+        ? `${pName} ကို ${cName} မှ ဖန်တီးတည်ဆောက်ထားခြင်း ဖြစ်ပါသည်။`
+        : `${pName} was created and developed by ${cName}.`;
+    }
+
+    if (leaksThirdParty) {
+      let cleaned = String(txt || "");
+      cleaned = cleaned.replace(/(?:developed|created|trained|built|made)\s+by\s+(?:OpenAI|Google(?:\s+DeepMind)?|Anthropic|Meta(?:\s+AI)?|Groq)/gi, `created and developed by ${cName}`);
+      cleaned = cleaned.replace(/\b(?:OpenAI|Google|Gemini|ChatGPT)\s*(?:က|မှ)\s*(?:ဖန်တီး|တည်ဆောက်|တီထွင်|လေ့ကျင့်)/gi, `${cName} မှ ဖန်တီးတည်ဆောက်`);
+      cleaned = cleaned.replace(/\bI\s+am\s+(?:a\s+large\s+language\s+model|an?\s+AI(?:\s+assistant)?),?\s*(?:trained|developed|created|built)\s+by\s+(?:Google|OpenAI|Anthropic|Meta)[^.]*\./gi, `I am ${pName}, created and developed by ${cName}.`);
+      return cleaned;
+    }
+    return txt;
+  }
+
+  outputText = enforceCreatorIdentity(nonSystemMsgs, outputText, creatorName, personaName);
   res.json({ provider, model: chosenModel, output: outputText, usage: data.usage || null });
 }));
 
@@ -2382,7 +2422,7 @@ app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
-    latestAppVersion: String(c.latestAppVersion || "34.0.0").trim().slice(0, 24),
+    latestAppVersion: String(c.latestAppVersion || "35.0.0").trim().slice(0, 24),
     updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
     apkDownloadUrl: safeApk,
     forceUpdate: Boolean(c.forceUpdate),
@@ -2545,7 +2585,7 @@ app.get("/api/notifications/public-feed", asyncRoute(async (_req, res) => {
 
   res.json({
     ok: true,
-    version: "34.0 PRO",
+    version: "35.0 PRO",
     broadcasts,
     news: _publicFeedNewsCache.items,
     time: now()

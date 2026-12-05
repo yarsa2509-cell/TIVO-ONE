@@ -4,18 +4,21 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'App Version Name (e.g. 34.0.0)'
+        description: 'App Version Name (e.g. 35.0.0)'
         required: true
-        default: '34.0.0'
+        default: '35.0.0'
       version_code:
         description: 'Android Version Code (integer)'
         required: true
-        default: '34'
+        default: '35'
   push:
     branches:
       - main
     tags:
       - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
   build-android-apk:
@@ -54,10 +57,24 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure Permissions, Native Notifications, Version & Real Black Logo
+      - name: Restore Optional Firebase google-services.json (for Instant Native FCM)
         env:
-          VER_NAME: ${{ github.event.inputs.version_name || '34.0.0' }}
-          VER_CODE: ${{ github.event.inputs.version_code || '34' }}
+          GS_B64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GS_B64" ]; then
+            echo "$GS_B64" | base64 -d > android/app/google-services.json
+            echo "Restored google-services.json from GitHub Secret!"
+          elif [ -f android-config/google-services.json ]; then
+            cp android-config/google-services.json android/app/google-services.json
+            echo "Copied local android-config/google-services.json!"
+          else
+            echo "No google-services.json configured yet (WorkManager 24/7 notifications active)."
+          fi
+
+      - name: Configure Permissions, Native Notifications, FCM, Version & Real Black Logo
+        env:
+          VER_NAME: ${{ github.event.inputs.version_name || '35.0.0' }}
+          VER_CODE: ${{ github.event.inputs.version_code || '35' }}
         run: node scripts/configure-android.mjs
 
       - name: Build Official Debug & Release APK
@@ -66,14 +83,28 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease
 
-      - name: Package & Name Final APK Files
+      - name: Sign Release APK (If Keystore Secrets Configured) & Package Final APKs
         env:
-          VER_NAME: ${{ github.event.inputs.version_name || '34.0.0' }}
+          VER_NAME: ${{ github.event.inputs.version_name || '35.0.0' }}
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
           mkdir -p dist-apk
           cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/TIVO-ONE-v${VER_NAME}-installable.apk"
-          if [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
-            cp android/app/build/outputs/apk/release/app-release-unsigned.apk "dist-apk/TIVO-ONE-v${VER_NAME}-release-unsigned.apk"
+          UNSIGNED="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -f "$UNSIGNED" ]; then
+            echo "$KS_B64" | base64 -d > /tmp/tivo-release.keystore
+            BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+            "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED" /tmp/tivo-aligned.apk
+            "$BUILD_TOOLS/apksigner" sign               --ks /tmp/tivo-release.keystore               --ks-pass "pass:${KS_PASS}"               --ks-key-alias "${KEY_ALIAS}"               --key-pass "pass:${KEY_PASS:-$KS_PASS}"               --out "dist-apk/TIVO-ONE-v${VER_NAME}-release-signed.apk"               /tmp/tivo-aligned.apk
+            cp "dist-apk/TIVO-ONE-v${VER_NAME}-release-signed.apk" "dist-apk/TIVO-ONE-latest.apk"
+            rm -f /tmp/tivo-release.keystore /tmp/tivo-aligned.apk
+            echo "Signed Release APK built successfully!"
+          else
+            cp "dist-apk/TIVO-ONE-v${VER_NAME}-installable.apk" "dist-apk/TIVO-ONE-latest.apk"
+            echo "Packaged installable APK (add ANDROID_KEYSTORE_* secrets to enable release signing)."
           fi
           ls -lh dist-apk
 
@@ -83,3 +114,15 @@ jobs:
           name: TIVO-ONE-Official-APK
           path: dist-apk/*.apk
           retention-days: 30
+
+      - name: Publish Public GitHub Release for Direct User APK Download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER_NAME: ${{ github.event.inputs.version_name || '35.0.0' }}
+        run: |
+          TAG="v${VER_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist-apk/*.apk --clobber
+          else
+            gh release create "$TAG" dist-apk/*.apk               --title "TIVO ONE v${VER_NAME} Official Release"               --notes "Official TIVO ONE v${VER_NAME} Android APK — Direct 1-Tap Download (no GitHub account required)."               --latest
+          fi
