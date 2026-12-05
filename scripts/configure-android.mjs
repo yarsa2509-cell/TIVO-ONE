@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const VER_NAME = process.env.VER_NAME || '28.0.0';
-const VER_CODE = parseInt(process.env.VER_CODE || '28', 10) || 28;
+const VER_NAME = process.env.VER_NAME || '29.0.0';
+const VER_CODE = parseInt(process.env.VER_CODE || '29', 10) || 29;
 
-// 1. Add required Android permissions
+// 1. Add required Android permissions + tivoone://auth deep-link intent-filter
 const manifestPath = 'android/app/src/main/AndroidManifest.xml';
 let manifest = fs.readFileSync(manifestPath, 'utf8');
 const perms = [
@@ -24,19 +24,37 @@ const permLines = perms
 if (permLines) {
   manifest = manifest.replace('<application', `${permLines}\n    <application`);
 }
+
+if (!manifest.includes('android:scheme="tivoone"')) {
+  const deepLinkFilter = `
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tivoone" android:host="auth" />
+            </intent-filter>
+        </activity>`;
+  manifest = manifest.replace('</activity>', deepLinkFilter);
+}
 fs.writeFileSync(manifestPath, manifest);
 
-// 2. Set versionCode and versionName in app/build.gradle
+// 2. Set versionCode, versionName, and add androidx.browser for Chrome Custom Tabs in app/build.gradle
 const gradlePath = 'android/app/build.gradle';
 let gradle = fs.readFileSync(gradlePath, 'utf8');
 gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${VER_CODE}`);
 gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "${VER_NAME}"`);
+if (!gradle.includes('androidx.browser:browser')) {
+  gradle = gradle.replace(
+    /dependencies\s*\{/,
+    'dependencies {\n    implementation "androidx.browser:browser:1.7.0"'
+  );
+}
 fs.writeFileSync(gradlePath, gradle);
 
 // 3. Configure MainActivity.java:
-//    - Third-party cookies + DOM storage + instant media playback
-//    - Native Android Status-Bar Notification JS Bridge (window.TivoAndroidNative.showNotification)
-//    - Runtime POST_NOTIFICATIONS & RECORD_AUDIO permission request + WebChromeClient media/GPS grant
+//    - Chrome Custom Tabs Direct 1-Tap Google Sign-In (startGoogleSignIn + tivoone://auth callback)
+//    - Native Android Status-Bar Notification JS Bridge (showNotification)
+//    - Third-party cookies + DOM storage + WebChromeClient mic/camera/GPS permission grant
 const mainActPath = 'android/app/src/main/java/com/tivoone/app/MainActivity.java';
 const mainActJava = `package com.tivoone.app;
 
@@ -47,6 +65,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.CookieManager;
@@ -56,17 +75,22 @@ import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
 import java.util.ArrayList;
 import java.util.List;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     private static final String CHANNEL_GENERAL = "tivo_one_alerts";
     private static final String CHANNEL_NEWS = "tivo_one_news";
-    private static final int REQ_PERMS = 2801;
+    private static final int REQ_PERMS = 2901;
+
+    private String pendingAuthCode = "";
+    private String pendingAuthNonce = "";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -102,6 +126,66 @@ public class MainActivity extends BridgeActivity {
                 });
             }
         } catch (Exception ignored) {}
+        handleAuthIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleAuthIntent(intent);
+    }
+
+    private void handleAuthIntent(Intent intent) {
+        if (intent == null) return;
+        Uri data = intent.getData();
+        if (data == null) return;
+        if ("tivoone".equalsIgnoreCase(data.getScheme()) && "auth".equalsIgnoreCase(data.getHost())) {
+            String code = data.getQueryParameter("code");
+            String nonce = data.getQueryParameter("nonce");
+            if (code != null && !code.isEmpty() && nonce != null && !nonce.isEmpty()) {
+                pendingAuthCode = code;
+                pendingAuthNonce = nonce;
+                deliverPendingAuthToWeb();
+            }
+        }
+    }
+
+    private void deliverPendingAuthToWeb() {
+        final String code = pendingAuthCode;
+        final String nonce = pendingAuthNonce;
+        if (code == null || code.isEmpty() || nonce == null || nonce.isEmpty()) return;
+        runOnUiThread(() -> {
+            try {
+                WebView webView = getBridge().getWebView();
+                if (webView != null) {
+                    String js = "if(typeof window.onTivoApkGoogleAuthCallback==='function'){window.onTivoApkGoogleAuthCallback("
+                            + JSONObject.quote(code) + "," + JSONObject.quote(nonce) + ");}";
+                    webView.evaluateJavascript(js, null);
+                }
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private void openInChromeCustomTab(String url) {
+        runOnUiThread(() -> {
+            try {
+                Uri uri = Uri.parse(url);
+                CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
+                builder.setShowTitle(true);
+                CustomTabsIntent customTabsIntent = builder.build();
+                try {
+                    getPackageManager().getPackageInfo("com.android.chrome", 0);
+                    customTabsIntent.intent.setPackage("com.android.chrome");
+                } catch (Exception ignored) {}
+                customTabsIntent.launchUrl(MainActivity.this, uri);
+            } catch (Exception e) {
+                try {
+                    Intent fallback = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    startActivity(fallback);
+                } catch (Exception ignored) {}
+            }
+        });
     }
 
     private void requestEssentialPermissions() {
@@ -136,6 +220,28 @@ public class MainActivity extends BridgeActivity {
     public class TivoNativeBridge {
         private final Context ctx;
         TivoNativeBridge(Context c) { this.ctx = c; }
+
+        @JavascriptInterface
+        public boolean startGoogleSignIn(String authUrl) {
+            if (authUrl == null || !authUrl.startsWith("https://")) return false;
+            openInChromeCustomTab(authUrl);
+            return true;
+        }
+
+        @JavascriptInterface
+        public String consumePendingAuth() {
+            try {
+                if (pendingAuthCode == null || pendingAuthCode.isEmpty()) return "";
+                JSONObject obj = new JSONObject();
+                obj.put("code", pendingAuthCode);
+                obj.put("nonce", pendingAuthNonce);
+                pendingAuthCode = "";
+                pendingAuthNonce = "";
+                return obj.toString();
+            } catch (Exception e) {
+                return "";
+            }
+        }
 
         @JavascriptInterface
         public boolean showNotification(String title, String body, String channelKey) {
@@ -184,7 +290,6 @@ for (const density of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
   }
 }
 
-// Force Adaptive Icon background color to pure #000000 black
 const bgXmlPath = 'android/app/src/main/res/values/ic_launcher_background.xml';
 fs.mkdirSync(path.dirname(bgXmlPath), { recursive: true });
 fs.writeFileSync(bgXmlPath, `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#000000</color>\n</resources>\n`);
@@ -205,4 +310,4 @@ if (fs.existsSync(stylesPath)) {
   fs.writeFileSync(stylesPath, st);
 }
 
-console.log(`Configured Official TIVO ONE Android v${VER_NAME} (${VER_CODE}) with pure black zero-white adaptive icon & native notification bridge.`);
+console.log(`Configured Official TIVO ONE Android v${VER_NAME} (${VER_CODE}) with Chrome Custom Tabs Direct Google Login, deep link & pure black zero-white logo.`);

@@ -366,7 +366,59 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "28.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "29.0 PRO", database: "connected", time: now() });
+}));
+
+
+// ==================== DIRECT 1-TAP GOOGLE SIGN-IN BRIDGE FOR ANDROID APK ====================
+async function ensureApkAuthBridgeTable() {
+  await q(`CREATE TABLE IF NOT EXISTS apk_auth_bridge (
+    code TEXT PRIMARY KEY,
+    nonce TEXT NOT NULL,
+    uid TEXT NOT NULL,
+    email TEXT DEFAULT '',
+    display_name TEXT DEFAULT '',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
+}
+
+app.post("/api/auth/apk-bridge-start", requireFirebase, asyncRoute(async (req, res) => {
+  const nonce = String((req.body && req.body.nonce) || "").trim();
+  if (!/^[a-zA-Z0-9_-]{16,128}$/.test(nonce)) {
+    return res.status(400).json({ error: "Invalid sign-in session nonce." });
+  }
+  await ensureApkAuthBridgeTable();
+  await ensureUser(req.identity);
+  await q("DELETE FROM apk_auth_bridge WHERE created_at < NOW() - INTERVAL '3 minutes' OR nonce = $1", [nonce]);
+  const code = crypto.randomBytes(24).toString("hex");
+  await q(
+    "INSERT INTO apk_auth_bridge (code, nonce, uid, email, display_name) VALUES ($1, $2, $3, $4, $5)",
+    [code, nonce, req.identity.uid, String(req.identity.email || ""), String(req.identity.name || "")]
+  );
+  res.json({ ok: true, code, nonce });
+}));
+
+app.post("/api/auth/apk-bridge-exchange", asyncRoute(async (req, res) => {
+  const code = String((req.body && req.body.code) || "").trim();
+  const nonce = String((req.body && req.body.nonce) || "").trim();
+  if (!/^[a-zA-Z0-9_-]{16,128}$/.test(nonce)) {
+    return res.status(400).json({ error: "Invalid sign-in session nonce." });
+  }
+  await ensureApkAuthBridgeTable();
+  await q("DELETE FROM apk_auth_bridge WHERE created_at < NOW() - INTERVAL '3 minutes'");
+  const result = code
+    ? await q("SELECT code, uid, email, display_name FROM apk_auth_bridge WHERE code = $1 AND nonce = $2 LIMIT 1", [code, nonce])
+    : await q("SELECT code, uid, email, display_name FROM apk_auth_bridge WHERE nonce = $1 ORDER BY created_at DESC LIMIT 1", [nonce]);
+  const row = result.rows[0];
+  if (!row) {
+    if (!code) return res.json({ ok: false, pending: true });
+    return res.status(404).json({ error: "Sign-in code expired or already used." });
+  }
+  await q("DELETE FROM apk_auth_bridge WHERE code = $1", [row.code]);
+  initFirebase();
+  if (!admin.apps.length) return res.status(503).json({ error: "Firebase Admin is not configured." });
+  const customToken = await admin.auth().createCustomToken(row.uid);
+  res.json({ ok: true, customToken, email: row.email, displayName: row.display_name });
 }));
 
 app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
@@ -897,7 +949,7 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
-  latestAppVersion: "28.0.0",
+  latestAppVersion: "29.0.0",
   updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
   apkDownloadUrl: "",
   forceUpdate: false,
@@ -2259,7 +2311,7 @@ app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
-    latestAppVersion: String(c.latestAppVersion || "28.0.0").trim().slice(0, 24),
+    latestAppVersion: String(c.latestAppVersion || "29.0.0").trim().slice(0, 24),
     updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
     apkDownloadUrl: safeApk,
     forceUpdate: Boolean(c.forceUpdate),

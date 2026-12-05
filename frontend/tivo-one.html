@@ -4169,7 +4169,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">28.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">29.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -18683,7 +18683,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '28.0.0';
+  const APP_CLIENT_VERSION = '29.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -19561,6 +19561,146 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV28, 220));
   else setTimeout(bootV28, 220);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v29.0 — DIRECT 1-TAP GOOGLE LOGIN FOR ANDROID APK (CHROME CUSTOM TABS BRIDGE)
+// ============================================================================
+(function initTivoV29DirectGoogleLogin() {
+  let apkAuthPollTimer = null;
+  let apkAuthExchanging = false;
+
+  function makeRandomNonce() {
+    const arr = new Uint8Array(24);
+    if (window.crypto && crypto.getRandomValues) {
+      crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function stopApkAuthPoll() {
+    if (apkAuthPollTimer) {
+      clearInterval(apkAuthPollTimer);
+      apkAuthPollTimer = null;
+    }
+  }
+
+  async function exchangeApkBridgeToken(code, nonce) {
+    if (apkAuthExchanging || !nonce) return false;
+    apkAuthExchanging = true;
+    try {
+      const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+      const r = await fetch(apiBase + '/api/auth/apk-bridge-exchange', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(code ? { code, nonce } : { nonce })
+      });
+      const data = await r.json().catch(() => ({}));
+      if (data && data.pending) return false;
+      if (!r.ok || !data.customToken) {
+        if (code) toast('Google ဝင်ရောက်မှု သက်တမ်းကုန်သွားပါသည် — ထပ်မံနှိပ်ပေးပါ', 'warn');
+        return false;
+      }
+      stopApkAuthPoll();
+      localStorage.removeItem('TIVO_APK_AUTH_NONCE_V29');
+      localStorage.removeItem('TIVO_APK_AUTH_TS_V29');
+      const fb = await getTivoFirebaseAuth();
+      const credential = await fb.signInWithCustomToken(fb.auth, data.customToken);
+      await window.finishFirebaseSignIn(credential, 'Google');
+      toast(curLangCode === 'my' ? 'Google အကောင့်ဖြင့် တိုက်ရိုက်ဝင်ရောက်ပြီးပါပြီ' : 'Signed in directly with Google!', 'ok');
+      return true;
+    } catch (e) {
+      if (code) toast('Google Sign-In Error: ' + (e && e.message ? e.message : 'Failed'), 'err');
+      return false;
+    } finally {
+      apkAuthExchanging = false;
+    }
+  }
+
+  window.onTivoApkGoogleAuthCallback = function(code, nonce) {
+    if (!code || !nonce) return;
+    exchangeApkBridgeToken(code, nonce);
+  };
+
+  function checkNativePendingAuth() {
+    try {
+      if (window.TivoAndroidNative && typeof window.TivoAndroidNative.consumePendingAuth === 'function') {
+        const raw = window.TivoAndroidNative.consumePendingAuth();
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.code && parsed.nonce) {
+            exchangeApkBridgeToken(parsed.code, parsed.nonce);
+            return true;
+          }
+        }
+      }
+    } catch (_) {}
+    const savedNonce = localStorage.getItem('TIVO_APK_AUTH_NONCE_V29') || '';
+    const savedTs = Number(localStorage.getItem('TIVO_APK_AUTH_TS_V29') || '0');
+    if (savedNonce && (Date.now() - savedTs) < 180000) {
+      exchangeApkBridgeToken('', savedNonce);
+      return true;
+    }
+    return false;
+  }
+
+  function startApkAuthPoll(nonce) {
+    stopApkAuthPoll();
+    let ticks = 0;
+    apkAuthPollTimer = setInterval(() => {
+      ticks++;
+      if (ticks > 60) {
+        stopApkAuthPoll();
+        return;
+      }
+      if (checkNativePendingAuth()) return;
+      exchangeApkBridgeToken('', nonce);
+    }, 2000);
+  }
+
+  const _origGoogleWeb29 = window.doGoogleOneStep;
+  window.doGoogleOneStep = async function() {
+    // 1. Inside Official Android APK: open real Chrome Custom Tab on same-origin firebaseapp.com for 1-Tap Google account picker!
+    if (window.TivoAndroidNative && typeof window.TivoAndroidNative.startGoogleSignIn === 'function') {
+      const nonce = makeRandomNonce();
+      localStorage.setItem('TIVO_APK_AUTH_NONCE_V29', nonce);
+      localStorage.setItem('TIVO_APK_AUTH_TS_V29', String(Date.now()));
+      startApkAuthPoll(nonce);
+      toast(curLangCode === 'my' ? 'Google အကောင့်ရွေးချယ်ရန် Chrome ဖွင့်နေပါသည်...' : 'Opening Chrome for 1-Tap Google Sign-In...', 'ok');
+      const authUrl = 'https://tivo-one.firebaseapp.com/apk-google-auth.html?nonce=' + encodeURIComponent(nonce);
+      const launched = window.TivoAndroidNative.startGoogleSignIn(authUrl);
+      if (launched) return;
+    }
+
+    // 2. On Web Browser (Chrome/Safari/Edge): instant native Firebase popup account picker
+    if (typeof _origGoogleWeb29 === 'function') {
+      return _origGoogleWeb29();
+    }
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkNativePendingAuth();
+  });
+  window.addEventListener('focus', () => {
+    checkNativePendingAuth();
+  });
+
+  function bootV29() {
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 29.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 29.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 29.0 • Check Updates & Official Info';
+    const upLbl = document.getElementById('aboutUpdateStatusLbl');
+    if (upLbl) upLbl.textContent = 'Up to date — v29.0.0';
+    checkNativePendingAuth();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV29, 250));
+  else setTimeout(bootV29, 250);
 })();
 
 </script>
