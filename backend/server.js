@@ -2408,14 +2408,15 @@ app.get("/api/news/world", asyncRoute(async (req, res) => {
   res.json({ category: cat, count: Math.min(merged.length, limit), articles: merged.slice(0, limit) });
 }));
 
-app.get("/api/notifications/my", requireUser, asyncRoute(async (req, res) => {
+app.get("/api/notifications/my", requireFirebase, asyncRoute(async (req, res) => {
+  const u = await ensureUser(req.identity);
   await ensureBroadcastTable();
   const rows = (await q(
     `SELECT id, target_user_id, title, body, created_at
      FROM admin_broadcasts
      WHERE target_user_id = '' OR target_user_id = $1
      ORDER BY id DESC LIMIT 15`,
-    [req.user.id]
+    [u.id]
   )).rows;
   res.json({ ok: true, notifications: rows });
 }));
