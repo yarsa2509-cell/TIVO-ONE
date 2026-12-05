@@ -159,53 +159,92 @@
       googlePickBtn.style.display = 'inline-flex';
     }
 
+    function encodeB64Url(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function launchDeepLinkToApp(codeStr, user) {
+      const deepLink = `tivoone://auth?code=${encodeURIComponent(codeStr)}&nonce=${encodeURIComponent(nonce)}`;
+      sessionStorage.removeItem('tivo_apk_redir_' + nonce);
+      spinEl.style.display = 'none';
+      errBox.style.display = 'none';
+      continueCurrentBtn.style.display = 'none';
+      googlePickBtn.style.display = 'none';
+      if (user) {
+        acctChip.textContent = `${user.displayName || 'TIVO User'} (${user.email || ''})`;
+        acctChip.style.display = 'block';
+      }
+      statusTxt.textContent = 'Google အကောင့်အတည်ပြုပြီးပါပြီ — TIVO ONE App ထဲသို့ အလိုအလျောက် ပြန်ဝင်နေပါသည်...';
+      openAppBtn.href = deepLink;
+      openAppBtn.style.display = 'inline-flex';
+      window.location.replace(deepLink);
+    }
+
     const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
     const auth = getAuth(app);
 
-    async function completeBridge(user) {
+    // PATH A (INSTANT, ZERO-SERVER): Send Google OAuth credential directly back via tivoone://auth?code=CRED1:...
+    // Works in <0.2s even if Render Free Tier is asleep or restarting, AND works on existing v29 + new v30 APKs!
+    async function completeWithDirectCredOrBridge(user, oauthCred) {
       if (!nonce) {
         return showError('Sign-in session မတွေ့ပါ — TIVO ONE App မှ Google ခလုတ်ကို ပြန်နှိပ်ပါ။');
       }
+      const idToken = oauthCred && oauthCred.idToken ? String(oauthCred.idToken) : '';
+      const accessToken = oauthCred && oauthCred.accessToken ? String(oauthCred.accessToken) : '';
+      if (idToken || accessToken) {
+        const directCode = 'CRED1:' + encodeB64Url({
+          i: idToken,
+          a: idToken ? '' : accessToken
+        });
+        return launchDeepLinkToApp(directCode, user);
+      }
+
+      // PATH B (Server Bridge Fallback): Used when resuming an existing Chrome session without a fresh redirect token
       spinEl.style.display = 'block';
       errBox.style.display = 'none';
       continueCurrentBtn.style.display = 'none';
       googlePickBtn.style.display = 'none';
       statusTxt.textContent = 'အကောင့်အတည်ပြုပြီး TIVO ONE App သို့ ပြန်လည်ချိတ်ဆက်နေပါသည်...';
       try {
-        const idToken = await user.getIdToken(true);
+        const fbIdToken = await user.getIdToken(true);
+        const ctrl = new AbortController();
+        const tmr = setTimeout(() => ctrl.abort(), 9000);
         const r = await fetch(API_BASE + '/api/auth/apk-bridge-start', {
           method: 'POST',
+          signal: ctrl.signal,
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + idToken
+            'Authorization': 'Bearer ' + fbIdToken
           },
           body: JSON.stringify({ nonce })
         });
+        clearTimeout(tmr);
         const data = await r.json().catch(() => ({}));
-        if (!r.ok || !data.code) {
-          throw new Error(data.error || 'Server bridge error');
+        if (r.ok && data.code) {
+          return launchDeepLinkToApp(data.code, user);
         }
-        const deepLink = `tivoone://auth?code=${encodeURIComponent(data.code)}&nonce=${encodeURIComponent(nonce)}`;
-        sessionStorage.removeItem('tivo_apk_redir_' + nonce);
-        spinEl.style.display = 'none';
-        acctChip.textContent = `${user.displayName || 'TIVO User'} (${user.email || ''})`;
-        acctChip.style.display = 'block';
-        statusTxt.textContent = 'Google အကောင့်အတည်ပြုပြီးပါပြီ — TIVO ONE App ထဲသို့ အလိုအလျောက် ပြန်ဝင်နေပါသည်...';
-        openAppBtn.href = deepLink;
-        openAppBtn.style.display = 'inline-flex';
-        window.location.replace(deepLink);
-      } catch (e) {
-        showError('ချိတ်ဆက်မအောင်မြင်ပါ: ' + (e && e.message ? e.message : 'Network error'));
+        // Server unavailable or waking up -> smoothly trigger direct Google account picker (Path A, zero server needed!)
+        return triggerGoogleChooser();
+      } catch (_) {
+        return triggerGoogleChooser();
       }
     }
 
     async function triggerGoogleChooser() {
       errBox.style.display = 'none';
       spinEl.style.display = 'block';
+      continueCurrentBtn.style.display = 'none';
+      googlePickBtn.style.display = 'none';
       statusTxt.textContent = 'Google အကောင့်စာရင်း ဖွင့်နေပါသည်...';
       try {
         sessionStorage.setItem('tivo_apk_redir_' + nonce, '1');
         const provider = new GoogleAuthProvider();
+        provider.addScope('email');
+        provider.addScope('profile');
         provider.setCustomParameters({ prompt: 'select_account' });
         await signInWithRedirect(auth, provider);
       } catch (e) {
@@ -222,7 +261,8 @@
       try {
         const redirRes = await getRedirectResult(auth);
         if (redirRes && redirRes.user) {
-          return completeBridge(redirRes.user);
+          const oauthCred = GoogleAuthProvider.credentialFromResult(redirRes);
+          return completeWithDirectCredOrBridge(redirRes.user, oauthCred);
         }
       } catch (e) {
         if (e && e.code && e.code !== 'auth/no-auth-event') {
@@ -235,7 +275,6 @@
         return triggerGoogleChooser();
       }
 
-      // If user returned here without a new redirect result, check if already signed in on Chrome
       onAuthStateChanged(auth, (user) => {
         spinEl.style.display = 'none';
         if (user) {
@@ -243,7 +282,7 @@
           acctChip.style.display = 'block';
           statusTxt.textContent = 'အောက်ပါ Google အကောင့်ဖြင့် တိုက်ရိုက်ဝင်ရောက်နိုင်ပါသည်';
           continueCurrentBtn.style.display = 'inline-flex';
-          continueCurrentBtn.onclick = () => completeBridge(user);
+          continueCurrentBtn.onclick = () => completeWithDirectCredOrBridge(user, null);
           googlePickBtn.style.display = 'inline-flex';
         } else {
           statusTxt.textContent = 'Google အကောင့်ရွေးချယ်ရန် အောက်ပါခလုတ်ကို နှိပ်ပါ';

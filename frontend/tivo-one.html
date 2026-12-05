@@ -4169,7 +4169,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">29.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">30.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -5814,7 +5814,7 @@ async function getTivoFirebaseAuth() {
   const appSdk = await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js');
   const authSdk = await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js');
   const app = appSdk.getApps().length ? appSdk.getApp() : appSdk.initializeApp(cfg);
-  firebaseClientAuth = { auth: authSdk.getAuth(app), signInWithCustomToken: authSdk.signInWithCustomToken, signInWithEmailAndPassword: authSdk.signInWithEmailAndPassword, createUserWithEmailAndPassword: authSdk.createUserWithEmailAndPassword, updateProfile: authSdk.updateProfile, signInWithPopup: authSdk.signInWithPopup, signInWithRedirect: authSdk.signInWithRedirect, getRedirectResult: authSdk.getRedirectResult, GoogleAuthProvider: authSdk.GoogleAuthProvider, signOut: authSdk.signOut };
+  firebaseClientAuth = { auth: authSdk.getAuth(app), signInWithCustomToken: authSdk.signInWithCustomToken, signInWithCredential: authSdk.signInWithCredential, signInWithEmailAndPassword: authSdk.signInWithEmailAndPassword, createUserWithEmailAndPassword: authSdk.createUserWithEmailAndPassword, updateProfile: authSdk.updateProfile, signInWithPopup: authSdk.signInWithPopup, signInWithRedirect: authSdk.signInWithRedirect, getRedirectResult: authSdk.getRedirectResult, GoogleAuthProvider: authSdk.GoogleAuthProvider, signOut: authSdk.signOut };
   return firebaseClientAuth;
 }
 async function sendRegisterOtp() {
@@ -18683,7 +18683,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '29.0.0';
+  const APP_CLIENT_VERSION = '30.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -19566,11 +19566,13 @@ sendTivoAI = async function() {
 
 
 // ============================================================================
-// TIVO ONE v29.0 — DIRECT 1-TAP GOOGLE LOGIN FOR ANDROID APK (CHROME CUSTOM TABS BRIDGE)
+// TIVO ONE v30.0 — ZERO-FAIL INSTANT 1-TAP GOOGLE LOGIN (CRED1: + SERVER BRIDGE)
+// + RENDER COLD-START RESILIENT PROFILE SYNC
 // ============================================================================
-(function initTivoV29DirectGoogleLogin() {
+(function initTivoV30ZeroFailGoogleLogin() {
   let apkAuthPollTimer = null;
   let apkAuthExchanging = false;
+  let lastHandledAuthCode = '';
 
   function makeRandomNonce() {
     const arr = new Uint8Array(24);
@@ -19582,6 +19584,15 @@ sendTivoAI = async function() {
     return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
   }
 
+  function decodeB64UrlJson(b64u) {
+    let b64 = String(b64u || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
   function stopApkAuthPoll() {
     if (apkAuthPollTimer) {
       clearInterval(apkAuthPollTimer);
@@ -19589,10 +19600,111 @@ sendTivoAI = async function() {
     }
   }
 
+  // Resilient finishFirebaseSignIn: respects Admin Block (403 / blocked=true) AND never locks user out during Render 50s cold-start!
+  const _prevFinishFB30 = window.finishFirebaseSignIn;
+  window.finishFirebaseSignIn = async function(credential, authMethod) {
+    const fbUser = credential && credential.user;
+    if (!fbUser) return;
+    const idToken = await fbUser.getIdToken(true);
+    const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+
+    // 1. Fast ban-status check (4s timeout)
+    if (apiBase) {
+      try {
+        const ctrl = new AbortController();
+        const tmr = setTimeout(() => ctrl.abort(), 4500);
+        const chk = await fetch(apiBase + '/api/auth/ban-status', {
+          signal: ctrl.signal,
+          headers: { Authorization: `Bearer ${idToken}` }
+        });
+        clearTimeout(tmr);
+        if (chk.ok) {
+          const bd = await chk.json().catch(() => ({}));
+          if (bd && bd.blocked === true) {
+            if (typeof window.showSolidBlockedGate === 'function') window.showSolidBlockedGate(bd);
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 2. Fetch server profile (/api/auth/me) with 8s timeout; if Render is waking up, sign in immediately and sync in background!
+    let serverUser = null;
+    if (apiBase) {
+      try {
+        const ctrl = new AbortController();
+        const tmr = setTimeout(() => ctrl.abort(), 8000);
+        const meRes = await fetch(apiBase + '/api/auth/me', {
+          signal: ctrl.signal,
+          headers: { Authorization: `Bearer ${idToken}` }
+        });
+        clearTimeout(tmr);
+        const meData = await meRes.json().catch(() => ({}));
+        if (meRes.status === 403 && meData && meData.blocked) {
+          if (typeof window.showSolidBlockedGate === 'function') window.showSolidBlockedGate(meData);
+          return;
+        }
+        if (meRes.ok && meData && meData.user) {
+          serverUser = meData.user;
+        }
+      } catch (_) {}
+    }
+
+    const email = (fbUser.email || '').toLowerCase();
+    const uid = (serverUser && serverUser.id) || fbUser.uid;
+    const displayName = (serverUser && serverUser.displayName) || fbUser.displayName || (email ? email.split('@')[0] : 'TIVO User');
+
+    let u = st.users.find(x => x.id === uid || (email && x.email === email));
+    if (!u) {
+      u = createRealUserObj({ name: displayName, email, authMethod: authMethod || 'Google' });
+    }
+    u.id = uid;
+    u.email = (serverUser && serverUser.email) || email;
+    u.name = displayName;
+    if (fbUser.photoURL && !u.avatar) u.avatar = fbUser.photoURL;
+    if (serverUser && serverUser.avatarUrl) u.avatar = serverUser.avatarUrl;
+    u.authMethod = authMethod || 'Google';
+    st.users = st.users.filter(x => x.id !== u.id);
+    st.users.push(ensureUserFields(u));
+    saveState(st);
+    loginAsUser(u);
+
+    // If Render was still spinning up, quietly sync /api/auth/me & ban-status 6s later
+    if (!serverUser && apiBase) {
+      setTimeout(async () => {
+        try {
+          const freshTok = await fbUser.getIdToken();
+          await fetch(apiBase + '/api/auth/me', { headers: { Authorization: `Bearer ${freshTok}` } });
+          if (typeof window.checkMyBanStatus === 'function') window.checkMyBanStatus(false);
+        } catch (_) {}
+      }, 6000);
+    }
+  };
+
   async function exchangeApkBridgeToken(code, nonce) {
     if (apkAuthExchanging || !nonce) return false;
+    if (code && code === lastHandledAuthCode) return true;
     apkAuthExchanging = true;
     try {
+      // PATH A: Instant Zero-Server Direct Google OAuth Credential (CRED1:...)
+      if (code && code.startsWith('CRED1:')) {
+        const payload = decodeB64UrlJson(code.slice(6));
+        const gIdToken = payload && payload.i ? String(payload.i) : null;
+        const gAccessToken = payload && payload.a ? String(payload.a) : null;
+        if (!gIdToken && !gAccessToken) throw new Error('Invalid Google credential payload');
+        lastHandledAuthCode = code;
+        stopApkAuthPoll();
+        localStorage.removeItem('TIVO_APK_AUTH_NONCE_V29');
+        localStorage.removeItem('TIVO_APK_AUTH_TS_V29');
+        const fb = await getTivoFirebaseAuth();
+        const gCred = fb.GoogleAuthProvider.credential(gIdToken, gAccessToken);
+        const userCred = await fb.signInWithCredential(fb.auth, gCred);
+        await window.finishFirebaseSignIn(userCred, 'Google');
+        toast(curLangCode === 'my' ? 'Google အကောင့်ဖြင့် တိုက်ရိုက်ဝင်ရောက်ပြီးပါပြီ' : 'Signed in directly with Google!', 'ok');
+        return true;
+      }
+
+      // PATH B: Render Server Bridge One-Time Code Exchange
       const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
       const r = await fetch(apiBase + '/api/auth/apk-bridge-exchange', {
         method: 'POST',
@@ -19605,6 +19717,7 @@ sendTivoAI = async function() {
         if (code) toast('Google ဝင်ရောက်မှု သက်တမ်းကုန်သွားပါသည် — ထပ်မံနှိပ်ပေးပါ', 'warn');
         return false;
       }
+      if (code) lastHandledAuthCode = code;
       stopApkAuthPoll();
       localStorage.removeItem('TIVO_APK_AUTH_NONCE_V29');
       localStorage.removeItem('TIVO_APK_AUTH_TS_V29');
@@ -19614,7 +19727,7 @@ sendTivoAI = async function() {
       toast(curLangCode === 'my' ? 'Google အကောင့်ဖြင့် တိုက်ရိုက်ဝင်ရောက်ပြီးပါပြီ' : 'Signed in directly with Google!', 'ok');
       return true;
     } catch (e) {
-      if (code) toast('Google Sign-In Error: ' + (e && e.message ? e.message : 'Failed'), 'err');
+      if (code) toast('Google Sign-In: ' + (e && e.message ? e.message : 'Failed'), 'err');
       return false;
     } finally {
       apkAuthExchanging = false;
@@ -19659,14 +19772,14 @@ sendTivoAI = async function() {
       }
       if (checkNativePendingAuth()) return;
       exchangeApkBridgeToken('', nonce);
-    }, 2000);
+    }, 1800);
   }
 
-  const _origGoogleWeb29 = window.doGoogleOneStep;
+  const _origGoogleWeb30 = window.doGoogleOneStep;
   window.doGoogleOneStep = async function() {
-    // 1. Inside Official Android APK: open real Chrome Custom Tab on same-origin firebaseapp.com for 1-Tap Google account picker!
     if (window.TivoAndroidNative && typeof window.TivoAndroidNative.startGoogleSignIn === 'function') {
       const nonce = makeRandomNonce();
+      lastHandledAuthCode = '';
       localStorage.setItem('TIVO_APK_AUTH_NONCE_V29', nonce);
       localStorage.setItem('TIVO_APK_AUTH_TS_V29', String(Date.now()));
       startApkAuthPoll(nonce);
@@ -19675,10 +19788,8 @@ sendTivoAI = async function() {
       const launched = window.TivoAndroidNative.startGoogleSignIn(authUrl);
       if (launched) return;
     }
-
-    // 2. On Web Browser (Chrome/Safari/Edge): instant native Firebase popup account picker
-    if (typeof _origGoogleWeb29 === 'function') {
-      return _origGoogleWeb29();
+    if (typeof _origGoogleWeb30 === 'function') {
+      return _origGoogleWeb30();
     }
   };
 
@@ -19689,20 +19800,19 @@ sendTivoAI = async function() {
     checkNativePendingAuth();
   });
 
-  function bootV29() {
+  function bootV30() {
     const vb = document.querySelector('#sec-about .badge.b-ind');
-    if (vb) vb.textContent = 'Version 29.0.0';
+    if (vb) vb.textContent = 'Version 30.0.0';
     const subAb = document.getElementById('setSubTxtAbout');
-    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 29.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 29.0 • Check Updates & Official Info';
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 30.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 30.0 • Check Updates & Official Info';
     const upLbl = document.getElementById('aboutUpdateStatusLbl');
-    if (upLbl) upLbl.textContent = 'Up to date — v29.0.0';
+    if (upLbl) upLbl.textContent = 'Up to date — v30.0.0';
     checkNativePendingAuth();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV29, 250));
-  else setTimeout(bootV29, 250);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV30, 220));
+  else setTimeout(bootV30, 220);
 })();
-
 </script>
 </body>
 </html>

@@ -1,11 +1,12 @@
 {
   "name": "tivo-one-app",
-  "version": "29.0.0",
+  "version": "30.0.0",
   "private": true,
   "description": "TIVO ONE Official Android & Web Super Platform",
   "scripts": {
     "preflight": "node scripts/preflight.mjs",
-    "apk:sync": "npx cap sync android"
+    "apk:sync": "npx cap sync android",
+    "start": "npm --prefix backend start"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",

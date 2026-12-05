@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const VER_NAME = process.env.VER_NAME || '29.0.0';
-const VER_CODE = parseInt(process.env.VER_CODE || '29', 10) || 29;
+const VER_NAME = process.env.VER_NAME || '30.0.0';
+const VER_CODE = parseInt(process.env.VER_CODE || '30', 10) || 30;
 
 // 1. Add required Android permissions + tivoone://auth deep-link intent-filter
 const manifestPath = 'android/app/src/main/AndroidManifest.xml';
@@ -134,6 +134,12 @@ public class MainActivity extends BridgeActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleAuthIntent(intent);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        deliverPendingAuthToWeb();
     }
 
     private void handleAuthIntent(Intent intent) {
