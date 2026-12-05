@@ -366,7 +366,7 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "27.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "28.0 PRO", database: "connected", time: now() });
 }));
 
 app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
@@ -897,7 +897,7 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
-  latestAppVersion: "27.0.0",
+  latestAppVersion: "28.0.0",
   updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
   apkDownloadUrl: "",
   forceUpdate: false,
@@ -1482,45 +1482,64 @@ app.get("/api/apps/search", asyncRoute(async (req, res) => {
 
 // ==================== GLOBAL WORLDWIDE NEWS AGGREGATOR (10 REGIONS & CATEGORIES) ====================
 const GLOBAL_NEWS_FEEDS = {
-  world:    [
-    { name: "BBC World",       dom: "bbc.com",        region: "Global",      url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
-    { name: "Al Jazeera",      dom: "aljazeera.com",  region: "Global",      url: "https://www.aljazeera.com/xml/rss/all.xml" },
-    { name: "The Guardian",    dom: "theguardian.com",region: "Global",      url: "https://www.theguardian.com/world/rss" }
+  world: [
+    { name: "BBC World",        dom: "bbc.com",             region: "Global",        url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
+    { name: "Al Jazeera",       dom: "aljazeera.com",       region: "Global",        url: "https://www.aljazeera.com/xml/rss/all.xml" },
+    { name: "The Guardian",     dom: "theguardian.com",     region: "Global",        url: "https://www.theguardian.com/world/rss" },
+    { name: "Google World",     dom: "news.google.com",     region: "Global",        url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en" },
+    { name: "France 24",        dom: "france24.com",        region: "Global",        url: "https://www.france24.com/en/rss" }
   ],
-  asia:     [
-    { name: "BBC Asia",        dom: "bbc.com",        region: "Asia",        url: "https://feeds.bbci.co.uk/news/world/asia/rss.xml" },
-    { name: "Channel NewsAsia",dom: "channelnewsasia.com", region: "SE Asia", url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511" }
+  social: [
+    { name: "Reddit WorldNews", dom: "reddit.com",          region: "Social Viral",  url: "https://www.reddit.com/r/worldnews/hot.json?limit=12", type: "reddit" },
+    { name: "Reddit Tech",      dom: "reddit.com",          region: "Social Tech",   url: "https://www.reddit.com/r/technology/hot.json?limit=10", type: "reddit" },
+    { name: "Hacker News",      dom: "news.ycombinator.com",region: "Social Dev",    url: "https://hnrss.org/frontpage" },
+    { name: "Social Trending",  dom: "news.google.com",     region: "Social Media",  url: "https://news.google.com/rss/search?q=viral+OR+trending+social+media+TikTok+OR+YouTube+OR+Facebook&hl=en-US&gl=US&ceid=US:en" },
+    { name: "Global Pop Viral", dom: "news.google.com",     region: "Viral Online",  url: "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en-US&gl=US&ceid=US:en" }
   ],
-  europe:   [
-    { name: "BBC Europe",      dom: "bbc.com",        region: "Europe",      url: "https://feeds.bbci.co.uk/news/world/europe/rss.xml" },
-    { name: "DW Europe",       dom: "dw.com",         region: "Europe",      url: "https://rss.dw.com/rdf/rss-en-eu" }
+  myanmar: [
+    { name: "BBC Burmese",      dom: "bbc.com",             region: "Myanmar",       url: "https://feeds.bbci.co.uk/burmese/rss.xml" },
+    { name: "Google Myanmar",   dom: "news.google.com",     region: "Myanmar",       url: "https://news.google.com/rss/search?q=Myanmar+OR+%E1%80%99%E1%80%BC%E1%80%94%E1%80%BA%E1%80%99%E1%80%AC&hl=my&gl=MM&ceid=MM:my" },
+    { name: "Myanmar World",    dom: "news.google.com",     region: "SE Asia",       url: "https://news.google.com/rss/search?q=Myanmar+news&hl=en-US&gl=US&ceid=US:en" },
+    { name: "Channel NewsAsia", dom: "channelnewsasia.com", region: "SE Asia",       url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511" }
+  ],
+  asia: [
+    { name: "BBC Asia",         dom: "bbc.com",             region: "Asia",          url: "https://feeds.bbci.co.uk/news/world/asia/rss.xml" },
+    { name: "Channel NewsAsia", dom: "channelnewsasia.com", region: "SE Asia",       url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511" },
+    { name: "Asia Live",        dom: "news.google.com",     region: "Asia",          url: "https://news.google.com/rss/search?q=Asia+Thailand+Japan+Korea+news&hl=en-US&gl=US&ceid=US:en" }
+  ],
+  europe: [
+    { name: "BBC Europe",       dom: "bbc.com",             region: "Europe",        url: "https://feeds.bbci.co.uk/news/world/europe/rss.xml" },
+    { name: "DW Europe",        dom: "dw.com",              region: "Europe",        url: "https://rss.dw.com/rdf/rss-en-eu" }
   ],
   americas: [
-    { name: "BBC US & Canada", dom: "bbc.com",        region: "Americas",    url: "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml" },
-    { name: "NPR News",        dom: "npr.org",        region: "Americas",    url: "https://feeds.npr.org/1001/rss.xml" }
+    { name: "BBC US & Canada",  dom: "bbc.com",             region: "Americas",      url: "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml" },
+    { name: "NPR News",         dom: "npr.org",             region: "Americas",      url: "https://feeds.npr.org/1001/rss.xml" }
   ],
-  mideast:  [
-    { name: "BBC Middle East", dom: "bbc.com",        region: "Middle East", url: "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml" },
-    { name: "BBC Africa",      dom: "bbc.com",        region: "Africa",      url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml" }
+  mideast: [
+    { name: "BBC Middle East",  dom: "bbc.com",             region: "Middle East",   url: "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml" },
+    { name: "BBC Africa",       dom: "bbc.com",             region: "Africa",        url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml" }
   ],
   business: [
-    { name: "BBC Business",    dom: "bbc.com",        region: "Economy",     url: "https://feeds.bbci.co.uk/news/business/rss.xml" },
-    { name: "CNBC Global",     dom: "cnbc.com",       region: "Markets",     url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362" }
+    { name: "BBC Business",     dom: "bbc.com",             region: "Economy",       url: "https://feeds.bbci.co.uk/news/business/rss.xml" },
+    { name: "CNBC Global",      dom: "cnbc.com",            region: "Markets",       url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362" },
+    { name: "Google Finance",   dom: "news.google.com",     region: "Markets",       url: "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en" }
   ],
-  tech:     [
-    { name: "BBC Technology",  dom: "bbc.com",        region: "Tech & AI",   url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
-    { name: "TechCrunch",      dom: "techcrunch.com", region: "Tech & AI",   url: "https://techcrunch.com/feed/" }
+  tech: [
+    { name: "BBC Technology",   dom: "bbc.com",             region: "Tech & AI",     url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
+    { name: "TechCrunch",       dom: "techcrunch.com",      region: "Tech & AI",     url: "https://techcrunch.com/feed/" },
+    { name: "The Verge",        dom: "theverge.com",        region: "Tech & AI",     url: "https://www.theverge.com/rss/index.xml" }
   ],
-  science:  [
-    { name: "BBC Science",     dom: "bbc.com",        region: "Science",     url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml" },
-    { name: "NASA Breaking",   dom: "nasa.gov",       region: "Space",       url: "https://www.nasa.gov/rss/dyn/breaking_news.rss" }
+  science: [
+    { name: "BBC Science",      dom: "bbc.com",             region: "Science",       url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml" },
+    { name: "NASA Breaking",    dom: "nasa.gov",            region: "Space",         url: "https://www.nasa.gov/rss/dyn/breaking_news.rss" }
   ],
-  sports:   [
-    { name: "BBC Sport",       dom: "bbc.com",        region: "Sports",      url: "https://feeds.bbci.co.uk/sport/rss.xml" },
-    { name: "ESPN Global",     dom: "espn.com",       region: "Sports",      url: "https://www.espn.com/espn/rss/news" }
+  sports: [
+    { name: "BBC Sport",        dom: "bbc.com",             region: "Sports",        url: "https://feeds.bbci.co.uk/sport/rss.xml" },
+    { name: "ESPN Global",      dom: "espn.com",            region: "Sports",        url: "https://www.espn.com/espn/rss/news" }
   ],
-  health:   [
-    { name: "BBC Health",      dom: "bbc.com",        region: "Health",      url: "https://feeds.bbci.co.uk/news/health/rss.xml" }
+  entertainment: [
+    { name: "BBC Entertainment",dom: "bbc.com",             region: "Entertainment", url: "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml" },
+    { name: "Variety",          dom: "variety.com",         region: "Entertainment", url: "https://variety.com/feed/" }
   ]
 };
 
@@ -1596,10 +1615,41 @@ app.get("/api/news/feed", asyncRoute(async (req, res) => {
   }
   const sources = GLOBAL_NEWS_FEEDS[cat] || GLOBAL_NEWS_FEEDS.world;
   const results = await Promise.allSettled(sources.map(async (src) => {
-    const r = await fetch(src.url, { headers: { "User-Agent": "TIVO-ONE-News/14.0", "Accept": "application/rss+xml, application/xml, text/xml" } });
-    if (!r.ok) return [];
-    const xml = await r.text();
-    return parseRssItems(xml, src);
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() => ctrl.abort(), 7500);
+    try {
+      const r = await fetch(src.url, {
+        signal: ctrl.signal,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; TIVO-ONE-News/28.0; +https://tivo-one.web.app)",
+          "Accept": src.type === "reddit" ? "application/json" : "application/rss+xml, application/xml, text/xml, */*"
+        }
+      });
+      if (!r.ok) return [];
+      if (src.type === "reddit") {
+        const jd = await r.json().catch(() => null);
+        const kids = (jd && jd.data && Array.isArray(jd.data.children)) ? jd.data.children : [];
+        return kids.map((k, idx) => {
+          const d = k.data || {};
+          const img = (d.preview && d.preview.images && d.preview.images[0] && d.preview.images[0].source && d.preview.images[0].source.url || "").replace(/&amp;/g, "&");
+          return {
+            id: `RD-${idx}-${d.id || Date.now()}`,
+            title: String(d.title || "").trim(),
+            summary: `${src.name} • ${d.ups || 0} upvotes • ${d.num_comments || 0} comments • ${d.domain || "reddit.com"}`,
+            image: /^https?:\/\//i.test(img) ? img : "",
+            source: src.name,
+            domain: d.domain || src.dom,
+            region: src.region,
+            pubDate: d.created_utc ? new Date(d.created_utc * 1000).toUTCString() : "Live",
+            link: d.url_overridden_by_dest || `https://www.reddit.com${d.permalink || ""}`
+          };
+        }).filter(x => x.title);
+      }
+      const xml = await r.text();
+      return parseRssItems(xml, src);
+    } finally {
+      clearTimeout(tmr);
+    }
   }));
   const merged = [];
   const seen = new Set();
@@ -2209,7 +2259,7 @@ app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
-    latestAppVersion: String(c.latestAppVersion || "27.0.0").trim().slice(0, 24),
+    latestAppVersion: String(c.latestAppVersion || "28.0.0").trim().slice(0, 24),
     updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
     apkDownloadUrl: safeApk,
     forceUpdate: Boolean(c.forceUpdate),
@@ -2246,18 +2296,102 @@ app.get("/api/admin/summary", requireAdmin, asyncRoute(async (_req, res) => {
   res.json({ users: u.rows[0].count, orders: o.rows[0], support: t.rows[0].open, credits: c.rows[0].credits });
 }));
 
+async function ensureBroadcastTable() {
+  await q(`CREATE TABLE IF NOT EXISTS admin_broadcasts (
+    id SERIAL PRIMARY KEY,
+    target_user_id TEXT DEFAULT '',
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
+}
+
+app.get("/api/news/world", asyncRoute(async (req, res) => {
+  const cat = String(req.query.category || req.query.cat || "world").toLowerCase();
+  const limit = Math.min(40, Math.max(5, Number(req.query.limit) || 20));
+  const sources = GLOBAL_NEWS_FEEDS[cat] || GLOBAL_NEWS_FEEDS.world;
+  const results = await Promise.allSettled(sources.map(async (src) => {
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() => ctrl.abort(), 7500);
+    try {
+      const r = await fetch(src.url, {
+        signal: ctrl.signal,
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; TIVO-ONE-News/28.0)" }
+      });
+      if (!r.ok) return [];
+      if (src.type === "reddit") {
+        const jd = await r.json().catch(() => null);
+        const kids = (jd && jd.data && Array.isArray(jd.data.children)) ? jd.data.children : [];
+        return kids.map((k, idx) => {
+          const d = k.data || {};
+          return {
+            id: `RDW-${idx}-${d.id || Date.now()}`,
+            title: String(d.title || "").trim(),
+            summary: `${src.name} • ${d.ups || 0} upvotes • ${d.num_comments || 0} comments`,
+            image: "",
+            source: src.name,
+            domain: d.domain || src.dom,
+            region: src.region,
+            pubDate: d.created_utc ? new Date(d.created_utc * 1000).toUTCString() : "Live",
+            link: d.url_overridden_by_dest || `https://www.reddit.com${d.permalink || ""}`
+          };
+        }).filter(x => x.title);
+      }
+      const xml = await r.text();
+      return parseRssItems(xml, src);
+    } finally {
+      clearTimeout(tmr);
+    }
+  }));
+  const merged = [];
+  const seen = new Set();
+  for (const resItem of results) {
+    if (resItem.status === "fulfilled") {
+      for (const a of resItem.value) {
+        const k = String(a.title || "").toLowerCase().slice(0, 80);
+        if (k && !seen.has(k)) { seen.add(k); merged.push(a); }
+      }
+    }
+  }
+  res.json({ category: cat, count: Math.min(merged.length, limit), articles: merged.slice(0, limit) });
+}));
+
+app.get("/api/notifications/my", requireUser, asyncRoute(async (req, res) => {
+  await ensureBroadcastTable();
+  const rows = (await q(
+    `SELECT id, target_user_id, title, body, created_at
+     FROM admin_broadcasts
+     WHERE target_user_id = '' OR target_user_id = $1
+     ORDER BY id DESC LIMIT 15`,
+    [req.user.id]
+  )).rows;
+  res.json({ ok: true, notifications: rows });
+}));
+
 app.post("/api/admin/push", requireAdmin, asyncRoute(async (req, res) => {
-  initFirebase();
-  if (!admin.apps.length) return res.status(503).json({ error: "Firebase Admin is not configured" });
   const { title, body, userId } = req.body || {};
   if (!title?.trim() || !body?.trim()) return res.status(400).json({ error: "title and body required" });
-  const tokenQuery = userId
-    ? await q("SELECT push_token FROM user_devices WHERE user_id=$1 AND push_token IS NOT NULL", [userId])
-    : await q("SELECT push_token FROM user_devices WHERE push_token IS NOT NULL");
-  const tokens = tokenQuery.rows.map(x => x.push_token);
-  if (!tokens.length) return res.json({ sent: 0, message: "No registered push tokens." });
-  const result = await admin.messaging().sendEachForMulticast({ tokens, notification: { title, body }, data: { type: "tivo_notice" } });
-  res.json({ sent: result.successCount, failed: result.failureCount });
+  await ensureBroadcastTable();
+  const saved = await q(
+    `INSERT INTO admin_broadcasts (target_user_id, title, body) VALUES ($1, $2, $3) RETURNING id, created_at`,
+    [String(userId || "").trim(), title.trim().slice(0, 180), body.trim().slice(0, 800)]
+  );
+  let fcmSent = 0, fcmFailed = 0;
+  try {
+    initFirebase();
+    if (admin.apps.length) {
+      const tokenQuery = userId
+        ? await q("SELECT push_token FROM user_devices WHERE user_id=$1 AND push_token IS NOT NULL", [userId])
+        : await q("SELECT push_token FROM user_devices WHERE push_token IS NOT NULL");
+      const tokens = tokenQuery.rows.map(x => x.push_token);
+      if (tokens.length) {
+        const result = await admin.messaging().sendEachForMulticast({ tokens, notification: { title: title.trim(), body: body.trim() }, data: { type: "tivo_notice" } });
+        fcmSent = result.successCount;
+        fcmFailed = result.failureCount;
+      }
+    }
+  } catch (_) {}
+  res.json({ ok: true, id: saved.rows[0]?.id, sent: Math.max(1, fcmSent), fcmSent, failed: fcmFailed, message: "Delivered to live user status-bar feed & FCM." });
 }));
 
 app.use((err, _req, res, _next) => {

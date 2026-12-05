@@ -2774,6 +2774,239 @@
     background: rgba(16, 185, 129, 0.14); color: #059669; border-color: rgba(16, 185, 129, 0.42);
   }
 
+
+  /* ============================================================================
+     TIVO ONE v28.0 — REAL ZERO-WHITE LOGO, BIGGER GLOBE & COMPACT FLAGS,
+     GEMINI-STYLE LIVE VOICE ORB & LEFT-SIDE VOICE RECORD/SEND COMPOSER
+     ============================================================================ */
+
+  /* 1. Real Brand Logo: strictly transparent container, zero white border everywhere */
+  .lumen-logo, #aboutOrbSlot, .auth-brand-logo {
+    background: transparent !important;
+    border: none !important;
+  }
+  img[src*="/app-logo.png"], img[src*="/bot-logo.png"], img[src*="/admin-logo.png"] {
+    background: transparent !important;
+    object-fit: contain !important;
+  }
+
+  /* 2. World Atlas: Bigger 3D Globe + Deep Fullscreen Expand + Compact Neat Flags */
+  .globe-stage-3d {
+    height: 360px !important;
+    min-height: 340px !important;
+    border-radius: 18px !important;
+    background: radial-gradient(circle at 50% 45%, #0a1630 0%, #030712 72%, #000000 100%) !important;
+  }
+  @media (min-width: 720px) {
+    .globe-stage-3d { height: 440px !important; }
+  }
+  .globe-stage-3d.expanded {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    z-index: 9500 !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Real-Time Daily Global Data Strip */
+  .world-daily-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 9px;
+  }
+  @media (min-width: 720px) {
+    .world-daily-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .wd-tile {
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    min-width: 0;
+  }
+  .wd-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wd-val {
+    font-size: 12px;
+    font-weight: 850;
+    color: var(--text);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Compact, Tappable Country Flag Cards (3-col mobile / 5-col desktop — NEVER oversized!) */
+  #worldCountryGrid.world-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding-bottom: 18px !important;
+  }
+  @media (min-width: 640px) {
+    #worldCountryGrid.world-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 9px !important; }
+  }
+  @media (min-width: 960px) {
+    #worldCountryGrid.world-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 10px !important; }
+  }
+  #worldCountryGrid .country-card {
+    border-radius: 13px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+  }
+  #worldCountryGrid .country-flag-box {
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 48px !important;
+    aspect-ratio: auto !important;
+  }
+  @media (min-width: 720px) {
+    #worldCountryGrid .country-flag-box { height: 54px !important; max-height: 56px !important; }
+  }
+  #worldCountryGrid .country-flag-box img {
+    width: 100% !important; height: 100% !important; object-fit: cover !important;
+  }
+  #worldCountryGrid .country-meta,
+  #worldCountryGrid .country-card > div:last-child {
+    padding: 6px 7px !important;
+  }
+  #worldCountryGrid .country-name {
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #worldCountryGrid .country-sub,
+  #worldCountryGrid .country-cap {
+    font-size: 10px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #worldCountryGrid .country-reg-tag {
+    font-size: 8.5px !important;
+    padding: 1px 5px !important;
+    top: 4px !important;
+    right: 4px !important;
+  }
+
+  /* 3. Left-Side Voice Note Record & Send Button + Recording Strip */
+  .cg-left-voice-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
+  }
+  .cg-left-voice-btn:hover { border-color: #2563eb; color: #2563eb; }
+  .cg-left-voice-btn.recording {
+    background: #dc2626 !important; border-color: #dc2626 !important; color: #ffffff !important;
+    animation: vrecPulse 1.1s infinite;
+  }
+  .ai-vrec-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 11px; margin-bottom: 6px; border-radius: 14px;
+    background: rgba(220, 38, 38, 0.1); border: 1px solid rgba(220, 38, 38, 0.32);
+  }
+  .ai-vrec-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #ef4444; flex-shrink: 0;
+    animation: vrecPulse 1s infinite;
+  }
+  .ai-vrec-lbl { font-size: 12px; font-weight: 800; color: var(--text); flex: 1; min-width: 0; }
+  .ai-vrec-time { font-size: 12px; font-weight: 850; color: #dc2626; }
+  .ai-vrec-cancel {
+    padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .ai-vrec-send {
+    padding: 5px 12px; border-radius: 999px; border: none;
+    background: #2563eb; color: #ffffff; font-size: 11px; font-weight: 850; cursor: pointer; font-family: inherit;
+  }
+  @keyframes vrecPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.72; }
+  }
+
+  /* 4. Gemini-Style Glowing Sapphire/Cyan/White Fluid Live Voice Orb */
+  .voice-orb-overlay {
+    background: radial-gradient(circle at 50% 38%, #0b1636 0%, #050915 62%, #000000 100%) !important;
+  }
+  .voice-sky-orb {
+    width: 176px !important; height: 176px !important; border-radius: 50% !important;
+    position: relative !important; cursor: pointer !important;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.96) 0%, rgba(147, 197, 253, 0.9) 24%, rgba(37, 99, 235, 0.92) 56%, rgba(15, 23, 42, 0.98) 100%) !important;
+    box-shadow:
+      0 0 38px rgba(59, 130, 246, 0.7),
+      0 0 84px rgba(37, 99, 235, 0.42),
+      inset 0 0 28px rgba(255, 255, 255, 0.48) !important;
+    animation: geminiOrbIdle 4.2s ease-in-out infinite !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+  }
+  .voice-sky-orb::before, .voice-sky-orb::after {
+    content: ""; position: absolute; inset: -14px; border-radius: 50%;
+    border: 1.5px solid rgba(96, 165, 250, 0.35); pointer-events: none;
+    transition: all 0.25s ease;
+  }
+  .voice-sky-orb::after {
+    inset: -28px; border-color: rgba(56, 189, 248, 0.2);
+  }
+  .voice-sky-orb.listening {
+    animation: geminiOrbListen 1.15s ease-in-out infinite !important;
+    box-shadow:
+      0 0 54px rgba(56, 189, 248, 0.95),
+      0 0 115px rgba(37, 99, 235, 0.65),
+      inset 0 0 34px rgba(255, 255, 255, 0.75) !important;
+  }
+  .voice-sky-orb.listening::before {
+    border-color: rgba(56, 189, 248, 0.85);
+    animation: geminiRingExpand 1.3s ease-out infinite;
+  }
+  .voice-sky-orb.speaking {
+    animation: geminiOrbSpeak 0.88s ease-in-out infinite !important;
+    background:
+      radial-gradient(circle at 38% 30%, #ffffff 0%, #7dd3fc 26%, #2563eb 58%, #1e3a8a 100%) !important;
+    box-shadow:
+      0 0 60px rgba(96, 165, 250, 0.95),
+      0 0 120px rgba(59, 130, 246, 0.72),
+      inset 0 0 38px rgba(255, 255, 255, 0.82) !important;
+  }
+  .voice-sky-orb.speaking::before, .voice-sky-orb.speaking::after {
+    border-color: rgba(147, 197, 253, 0.72);
+    animation: geminiRingExpand 1.05s ease-out infinite;
+  }
+  .cg-orb-btn.gemini-orb-trigger {
+    background: radial-gradient(circle at 32% 30%, #ffffff 0%, #60a5fa 35%, #1d4ed8 78%, #090d1a 100%) !important;
+    box-shadow: 0 3px 12px rgba(37, 99, 235, 0.42) !important;
+    border: 1.5px solid rgba(147, 197, 253, 0.65) !important;
+  }
+  @keyframes geminiOrbIdle {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.045); }
+  }
+  @keyframes geminiOrbListen {
+    0%, 100% { transform: scale(1.02); }
+    50% { transform: scale(1.11); }
+  }
+  @keyframes geminiOrbSpeak {
+    0%, 100% { transform: scale(1.03); }
+    50% { transform: scale(1.13); }
+  }
+  @keyframes geminiRingExpand {
+    0% { transform: scale(0.95); opacity: 0.85; }
+    100% { transform: scale(1.36); opacity: 0; }
+  }
+
 </style>
 </head>
 <body>
@@ -3075,12 +3308,24 @@
           <!-- Inline Media Preview Strip INSIDE Composer Box (Matches 1000024636.mp4 00:20-00:24) -->
           <div class="cg-preview-strip" id="cgPreviewStrip"></div>
 
-          <!-- Input Row -->
+          <!-- Live Voice Note Recording Bar (Left Mic Record & Send) -->
+          <div class="ai-vrec-bar" id="aiVoiceRecBar" style="display:none;">
+            <span class="ai-vrec-dot"></span>
+            <span class="ai-vrec-lbl" id="aiVoiceRecLbl">အသံသွင်းနေသည်...</span>
+            <span class="mono ai-vrec-time" id="aiVoiceRecTime">0:00</span>
+            <button type="button" class="ai-vrec-cancel" onclick="cancelLeftVoiceNote()">ပယ်ဖျက်</button>
+            <button type="button" class="ai-vrec-send" onclick="stopAndSendLeftVoiceNote()">အသံပို့မည်</button>
+          </div>
+
+          <!-- Input Row (Left: + & Voice Note Record/Send | Center: Input | Right: Gemini Live Orb / Send) -->
           <div class="cg-input-row">
             <button class="cg-plus-circle" id="btnAiPlus" onclick="toggleAIPlusSheet()" title="Attach media or files"></button>
+            <button type="button" class="cg-left-voice-btn" id="btnAiVoiceNoteLeft" onclick="toggleLeftVoiceNoteRecord()" title="အသံသွင်းပြီး ပို့မည် (Record &amp; Send Voice Note)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            </button>
             <textarea class="cg-textarea" id="aiInput" rows="1" placeholder="TIVO ONE ကို မေးပါ..." oninput="autoGrowAIInput(this);updateAIComposerAction()" onkeydown="onAIInputKeydown(event)"></textarea>
-            <button class="cg-inline-ico" id="btnAiMic" onclick="toggleAIVoiceRecord()" title="Record Voice"></button>
-            <button class="cg-orb-btn" id="btnAiVoiceOrb" onclick="openVoiceOrbMode()" title="Live Voice Orb"></button>
+            <button class="cg-inline-ico" id="btnAiMic" onclick="toggleAIVoiceRecord()" title="Voice Dictation" style="display:none;"></button>
+            <button class="cg-orb-btn gemini-orb-trigger" id="btnAiVoiceOrb" onclick="openVoiceOrbMode()" title="TIVO Live Voice Orb"></button>
             <button class="send-or-stop cg-send-arrow" id="btnAiSendStop" onclick="onAISendOrStopClick()" title="Send / Stop" style="display:none;"></button>
           </div>
         </div>
@@ -3147,6 +3392,25 @@
               <div class="globe-pin-label" id="globePinLabel">Drag to spin 360° • Tap any glowing pin</div>
             </div>
             <iframe id="worldOverviewMap" style="display:none;"></iframe>
+            <!-- Real-Time Daily Global Data Strip (Live Population, UTC/Local Clock, Real USGS 24h Quakes, Live FX) -->
+            <div class="world-daily-strip" id="worldLiveDailyBar">
+              <div class="wd-tile">
+                <div class="wd-lbl">ကမ္ဘာ့လူဦးရေ (Live)</div>
+                <div class="wd-val mono" id="wdPopVal">8,241,500,000</div>
+              </div>
+              <div class="wd-tile">
+                <div class="wd-lbl">ကမ္ဘာ့အချိန် (UTC)</div>
+                <div class="wd-val mono" id="wdUtcVal">--:--:--</div>
+              </div>
+              <div class="wd-tile">
+                <div class="wd-lbl">၂၄ နာရီ ငလျင် (USGS)</div>
+                <div class="wd-val mono" id="wdQuakeVal">Loading...</div>
+              </div>
+              <div class="wd-tile">
+                <div class="wd-lbl">နေ့စဉ်ငွေလဲနှုန်း (USD)</div>
+                <div class="wd-val mono" id="wdFxVal">Live FX...</div>
+              </div>
+            </div>
           </div>
 
           <!-- Real Countries Flag Grid -->
@@ -3484,6 +3748,8 @@
         </div>
         <div class="chip-row" id="newsCats">
           <button class="chip active" data-ncat="world" onclick="pickNewsCat('world',this)">World</button>
+          <button class="chip" data-ncat="social" onclick="pickNewsCat('social',this)">Social &amp; Viral</button>
+          <button class="chip" data-ncat="myanmar" onclick="pickNewsCat('myanmar',this)">Myanmar</button>
           <button class="chip" data-ncat="asia" onclick="pickNewsCat('asia',this)">Asia</button>
           <button class="chip" data-ncat="europe" onclick="pickNewsCat('europe',this)">Europe</button>
           <button class="chip" data-ncat="americas" onclick="pickNewsCat('americas',this)">Americas</button>
@@ -3903,7 +4169,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">27.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">28.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -15739,7 +16005,7 @@ sendTivoAI = async function() {
     g21Spin = !g21Spin;
     document.getElementById('btnGlobeSpin')?.classList.toggle('active', g21Spin);
   };
-  window.zoomGlobe3D = function(delta) { g21Zoom = Math.min(6.0, Math.max(0.75, g21Zoom + delta)); };
+  window.zoomGlobe3D = function(delta) { g21Zoom = Math.min(8.0, Math.max(0.75, g21Zoom + delta)); };
   window.resetGlobe3D = function() { g21Lon = 98; g21Lat = 16; g21Zoom = 1.0; g21Spin = true; document.getElementById('btnGlobeSpin')?.classList.add('active'); };
   window.focusGlobeOn = function(lat, lon, label = '') {
     g21Lat = Math.max(-75, Math.min(75, Number(lat) || 0));
@@ -18417,7 +18683,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '27.0.0';
+  const APP_CLIENT_VERSION = '28.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -18884,6 +19150,419 @@ sendTivoAI = async function() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV27, 150));
   else setTimeout(bootV27, 150);
 })();
+
+
+// ============================================================================
+// TIVO ONE v28.0 MASTER ENGINE
+// 1) Zero-Overlap Single-Channel Voice Mutex + Mixed Burmese/English/30-Lang Live Orb
+// 2) Left-Side Voice Note Recorder & Direct AI Audio Send
+// 3) Native Android APK + Chrome Status-Bar Notifications (News + Admin Broadcasts + Support)
+// 4) Live Daily World Telemetry (Population, UTC Clock, USGS Earthquakes, Live FX)
+// ============================================================================
+(function initTivoV28Master() {
+  window._tivoAudioGen = 0;
+  window._tivoAudioAbort = null;
+
+  // ---------------- 1. SINGLE-CHANNEL VOICE MUTEX (100% ZERO DOUBLE AUDIO!) ----------------
+  window.stopAllTivoAudio = function() {
+    window._tivoAudioGen = (window._tivoAudioGen || 0) + 1;
+    if (window._tivoAudioAbort) {
+      try { window._tivoAudioAbort.abort(); } catch (_) {}
+      window._tivoAudioAbort = null;
+    }
+    const pl = document.getElementById('tivoVoicePlayer');
+    if (pl) {
+      try {
+        pl.onplay = pl.onended = pl.onerror = null;
+        pl.pause();
+        pl.currentTime = 0;
+        pl.removeAttribute('src');
+        pl.load();
+      } catch (_) {}
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    document.getElementById('voiceSkyOrb')?.classList.remove('speaking');
+    const stBtn = document.getElementById('btnOrbStopAudio');
+    if (stBtn) stBtn.style.display = 'none';
+  };
+
+  // Detect mixed Burmese + English / multilingual text and pick best voice route cleanly
+  function detectPrimarySpeechLang(txt) {
+    const myChars = (txt.match(/[\u1000-\u109F]/g) || []).length;
+    const thChars = (txt.match(/[\u0E00-\u0E7F]/g) || []).length;
+    const zhChars = (txt.match(/[\u4E00-\u9FFF]/g) || []).length;
+    const jaChars = (txt.match(/[\u3040-\u30FF]/g) || []).length;
+    const koChars = (txt.match(/[\uAC00-\uD7AF]/g) || []).length;
+    if (myChars >= 3) return 'my-MM';
+    if (thChars >= 3) return 'th-TH';
+    if (jaChars >= 3) return 'ja-JP';
+    if (koChars >= 3) return 'ko-KR';
+    if (zhChars >= 3) return 'zh-CN';
+    return curLangCode === 'my' ? 'my-MM' : (curLangCode || 'en-US');
+  }
+
+  window.playTivoSpeechText = async function(rawText, inOrb = false) {
+    const clean = String(rawText || '')
+      .replace(/\[GEN_IMAGE:[^\]]+\]/gi, '')
+      .replace(/```[\s\S]*?```/g, ' code ')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/[*#`_~>]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 1400);
+    if (!clean) return;
+
+    // Immediately silence any prior channel and claim exclusive generation token
+    window.stopAllTivoAudio();
+    const myGen = ++window._tivoAudioGen;
+    const ctrl = new AbortController();
+    window._tivoAudioAbort = ctrl;
+
+    const voiceId = (typeof window.getUserAssignedVoice === 'function') ? window.getUserAssignedVoice() : 'onyx';
+    const baseSpeed = (typeof window.getUserVoiceSpeed === 'function') ? window.getUserVoiceSpeed() : 1.12;
+    const effectiveRate = Math.min(1.4, Math.max(0.92, Number(baseSpeed) || 1.12));
+
+    const orb = document.getElementById('voiceSkyOrb');
+    const stBtn = document.getElementById('btnOrbStopAudio');
+    const repBtn = document.getElementById('btnOrbReplay');
+    const statusEl = document.getElementById('voiceOrbStatus');
+    if (inOrb && statusEl) statusEl.textContent = 'TIVO ONE ပြန်လည်ပြောဆိုနေသည်...';
+
+    // Channel A: Server Neural Multilingual TTS (handles Burmese + English code-switching naturally!)
+    try {
+      const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+      const fb = await getTivoFirebaseAuth().catch(() => null);
+      if (apiBase && fb && fb.auth && fb.auth.currentUser) {
+        const idToken = await fb.auth.currentUser.getIdToken();
+        if (myGen !== window._tivoAudioGen) return;
+        const r = await fetch(apiBase + '/api/ai/tts', {
+          method: 'POST',
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+          body: JSON.stringify({ text: clean, voice: voiceId, speed: effectiveRate, lang: detectPrimarySpeechLang(clean) })
+        });
+        if (myGen !== window._tivoAudioGen) return;
+        if (r.ok) {
+          const blob = await r.blob();
+          if (myGen !== window._tivoAudioGen) return;
+          if (blob.size > 300) {
+            const url = URL.createObjectURL(blob);
+            const pl = document.getElementById('tivoVoicePlayer');
+            if (pl) {
+              // Ensure browser speechSynthesis is definitely silent before starting <audio>
+              if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (_) {}
+              pl.src = url;
+              pl.playbackRate = effectiveRate;
+              pl.onplay = () => {
+                if (myGen !== window._tivoAudioGen) { try { pl.pause(); } catch (_) {} return; }
+                orb?.classList.add('speaking');
+                if (stBtn) stBtn.style.display = 'inline-flex';
+                if (repBtn) repBtn.style.display = 'inline-flex';
+              };
+              pl.onended = () => {
+                URL.revokeObjectURL(url);
+                if (myGen !== window._tivoAudioGen) return;
+                orb?.classList.remove('speaking');
+                if (stBtn) stBtn.style.display = 'none';
+                if (inOrb && statusEl) statusEl.textContent = 'Orb ကို နှိပ်၍ မြန်မာ/အင်္ဂလိပ် ရောပြောနိုင်ပါသည်';
+              };
+              pl.onerror = () => { URL.revokeObjectURL(url); };
+              await pl.play();
+              return;
+            }
+          }
+        }
+      }
+    } catch (_) {
+      if (myGen !== window._tivoAudioGen) return;
+    }
+
+    // Channel B: Fallback Browser SpeechSynthesis (ONLY runs if Channel A did not play AND token is still active)
+    if (myGen !== window._tivoAudioGen) return;
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = detectPrimarySpeechLang(clean);
+      u.rate = effectiveRate;
+      orb?.classList.add('speaking');
+      if (stBtn) stBtn.style.display = 'inline-flex';
+      if (repBtn) repBtn.style.display = 'inline-flex';
+      u.onend = u.onerror = () => {
+        if (myGen !== window._tivoAudioGen) return;
+        orb?.classList.remove('speaking');
+        if (stBtn) stBtn.style.display = 'none';
+        if (inOrb && statusEl) statusEl.textContent = 'Orb ကို နှိပ်၍ မြန်မာ/အင်္ဂလိပ် ရောပြောနိုင်ပါသည်';
+      };
+      window.speechSynthesis.speak(u);
+    }
+  };
+
+  // ---------------- 2. LEFT-SIDE VOICE NOTE RECORDER & DIRECT SEND TO AI ----------------
+  let leftVRec = null, leftVStream = null, leftVChunks = [], leftVTimer = null, leftVSec = 0, leftVActive = false;
+
+  function fmtVSec(s) {
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function resetLeftVoiceUI() {
+    leftVActive = false;
+    clearInterval(leftVTimer);
+    leftVTimer = null;
+    leftVSec = 0;
+    document.getElementById('btnAiVoiceNoteLeft')?.classList.remove('recording');
+    const bar = document.getElementById('aiVoiceRecBar');
+    if (bar) bar.style.display = 'none';
+    if (leftVStream) {
+      leftVStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+      leftVStream = null;
+    }
+    leftVRec = null;
+  }
+
+  window.toggleLeftVoiceNoteRecord = async function() {
+    if (leftVActive) {
+      return window.stopAndSendLeftVoiceNote();
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return toast('ဤဖုန်း Browser တွင် Microphone အသံသွင်းခွင့် မရရှိပါ', 'warn');
+    }
+    try {
+      window.stopAllTivoAudio();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      leftVStream = stream;
+      leftVChunks = [];
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+      leftVRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      leftVRec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) leftVChunks.push(ev.data); };
+      leftVRec.start();
+      leftVActive = true;
+      leftVSec = 0;
+      document.getElementById('btnAiVoiceNoteLeft')?.classList.add('recording');
+      const bar = document.getElementById('aiVoiceRecBar');
+      if (bar) bar.style.display = 'flex';
+      const tm = document.getElementById('aiVoiceRecTime');
+      if (tm) tm.textContent = '0:00';
+      leftVTimer = setInterval(() => {
+        leftVSec++;
+        const el = document.getElementById('aiVoiceRecTime');
+        if (el) el.textContent = fmtVSec(leftVSec);
+      }, 1000);
+      window.tivoVibrate([40]);
+    } catch (_) {
+      resetLeftVoiceUI();
+      toast('Microphone ခွင့်ပြုချက် Allow ပေးပါ', 'warn');
+    }
+  };
+
+  window.cancelLeftVoiceNote = function() {
+    if (leftVRec && leftVRec.state !== 'inactive') {
+      leftVRec.onstop = null;
+      try { leftVRec.stop(); } catch (_) {}
+    }
+    leftVChunks = [];
+    resetLeftVoiceUI();
+    toast('အသံသွင်းခြင်း ပယ်ဖျက်လိုက်ပါပြီ', 'ok');
+  };
+
+  window.stopAndSendLeftVoiceNote = function() {
+    if (!leftVRec || !leftVActive) return resetLeftVoiceUI();
+    const durStr = fmtVSec(Math.max(1, leftVSec));
+    const recRef = leftVRec;
+    recRef.onstop = () => {
+      const mimeType = recRef.mimeType || 'audio/webm';
+      const blob = new Blob(leftVChunks, { type: mimeType });
+      leftVChunks = [];
+      resetLeftVoiceUI();
+      if (blob.size < 250) return toast('အသံတိုလွန်းပါသည် — ထပ်မံပြောပေးပါ', 'warn');
+      const rd = new FileReader();
+      rd.onload = () => {
+        const dataUrl = String(rd.result || '');
+        const b64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+        try {
+          pendingAIAudio = {
+            name: `Voice Note (${durStr})`,
+            mime: mimeType.split(';')[0],
+            base64: b64,
+            url: URL.createObjectURL(blob),
+            dataUrl
+          };
+        } catch (_) {}
+        const inp = document.getElementById('aiInput');
+        if (inp && !inp.value.trim()) {
+          inp.value = `[Voice Note ${durStr}] ဤအသံဖိုင်ကို နားထောင်ပြီး မြန်မာ/အင်္ဂလိပ်အတိုင်း ရှင်းလင်းစွာ ပြန်ဖြေပေးပါ`;
+        }
+        if (typeof sendAIMsg === 'function') sendAIMsg();
+      };
+      rd.readAsDataURL(blob);
+    };
+    try { recRef.stop(); } catch (_) { resetLeftVoiceUI(); }
+  };
+
+  // ---------------- 3. REAL PHONE STATUS-BAR NOTIFICATIONS (ANDROID NATIVE + CHROME SW + ADMIN PUSH) ----------------
+  window.sendRealStatusBarNotification = async function(title, body, tag = 'tivo-alert', tab = 'ai') {
+    const me = getMe();
+    if (me && me.notifs && me.notifs.master === false) return false;
+    window.tivoVibrate([130, 60, 130]);
+    if (typeof showHeadsUp === 'function') showHeadsUp(title, body, tab);
+
+    // Priority 1: Native Android APK Status Bar NotificationManager Bridge!
+    try {
+      if (window.TivoAndroidNative && typeof window.TivoAndroidNative.showNotification === 'function') {
+        const channel = (tab === 'news' || String(tag).includes('news')) ? 'news' : 'general';
+        if (window.TivoAndroidNative.showNotification(String(title || 'TIVO ONE'), String(body || ''), channel)) {
+          return true;
+        }
+      }
+    } catch (_) {}
+
+    // Priority 2: Chrome / PWA Service Worker Status-Bar Notification
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    try {
+      const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.ready.catch(() => null) : null;
+      const opts = {
+        body: String(body || '').slice(0, 240),
+        icon: '/app-logo.png',
+        badge: '/app-logo.png',
+        tag: String(tag || 'tivo-alert'),
+        renotify: true,
+        vibrate: [140, 70, 140],
+        data: { url: '/tivo-one.html', tab }
+      };
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(String(title || 'TIVO ONE'), opts);
+        return true;
+      }
+      const n = new Notification(String(title || 'TIVO ONE'), opts);
+      n.onclick = () => { window.focus(); if (tab && typeof switchScreen === 'function') switchScreen(tab); n.close(); };
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  // Poll Real Admin Broadcast Push Notifications (/api/notifications/my) -> Drop straight to Phone Status Bar!
+  async function pollAdminBroadcastNotifications() {
+    const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+    if (!apiBase) return;
+    try {
+      const fb = await getTivoFirebaseAuth().catch(() => null);
+      if (!fb || !fb.auth || !fb.auth.currentUser) return;
+      const idToken = await fb.auth.currentUser.getIdToken();
+      const r = await fetch(apiBase + '/api/notifications/my', {
+        headers: { Authorization: `Bearer ${idToken}` }
+      });
+      if (!r.ok) return;
+      const d = await r.json();
+      const list = Array.isArray(d.notifications) ? d.notifications : [];
+      if (!list.length) return;
+      const lastSeenId = Number(localStorage.getItem('TIVO_ADMIN_PUSH_SEEN_ID_V28') || '0');
+      const newest = list[0];
+      if (!lastSeenId) {
+        // First sync: record baseline ID without spamming old messages
+        localStorage.setItem('TIVO_ADMIN_PUSH_SEEN_ID_V28', String(newest.id));
+        return;
+      }
+      const fresh = list.filter(x => Number(x.id) > lastSeenId).reverse();
+      if (fresh.length) {
+        localStorage.setItem('TIVO_ADMIN_PUSH_SEEN_ID_V28', String(newest.id));
+        for (const item of fresh) {
+          await window.sendRealStatusBarNotification(
+            item.title || 'TIVO ONE Official Notice',
+            item.body || '',
+            `tivo-admin-push-${item.id}`,
+            'ai'
+          );
+        }
+      }
+    } catch (_) {}
+  }
+
+  // ---------------- 4. REAL-TIME DAILY GLOBAL TELEMETRY STRIP (WORLD ATLAS) ----------------
+  function startWorldLiveDailyStrip() {
+    // 4a. Live World Population Ticker (~8.24B baseline in Dec 2026, ~2.3 net births/sec)
+    const baseEpoch = Date.UTC(2026, 11, 1, 0, 0, 0);
+    const basePop = 8241200000;
+    function tickClockAndPop() {
+      const now = Date.now();
+      const pop = Math.floor(basePop + ((now - baseEpoch) / 1000) * 2.28);
+      const popEl = document.getElementById('wdPopVal');
+      if (popEl) popEl.textContent = pop.toLocaleString();
+      const utcEl = document.getElementById('wdUtcVal');
+      if (utcEl) {
+        const dt = new Date(now);
+        utcEl.textContent = dt.toISOString().slice(11, 19) + ' UTC';
+      }
+    }
+    tickClockAndPop();
+    setInterval(tickClockAndPop, 1000);
+
+    // 4b. Real USGS Live 24-Hour Global Earthquakes (M4.5+)
+    async function loadLiveUsgsQuakes() {
+      const qEl = document.getElementById('wdQuakeVal');
+      if (!qEl) return;
+      try {
+        const r = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson');
+        if (!r.ok) return;
+        const d = await r.json();
+        const feats = Array.isArray(d.features) ? d.features : [];
+        if (feats.length) {
+          const top = feats[0].properties || {};
+          qEl.textContent = `${feats.length} (M${Number(top.mag || 0).toFixed(1)} ${String(top.place || '').split(',').pop().trim()})`;
+        } else {
+          qEl.textContent = '0 M4.5+ (24h)';
+        }
+      } catch (_) {
+        qEl.textContent = 'Live USGS';
+      }
+    }
+
+    // 4c. Real Live Daily Exchange Rate (USD -> MMK / THB)
+    async function loadLiveWorldFx() {
+      const fxEl = document.getElementById('wdFxVal');
+      if (!fxEl) return;
+      try {
+        const r = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (!r.ok) return;
+        const d = await r.json();
+        const rates = d && d.rates ? d.rates : {};
+        if (rates.MMK && rates.THB) {
+          fxEl.textContent = `1$ ≈ ${Math.round(rates.MMK).toLocaleString()} K · ${Number(rates.THB).toFixed(1)}฿`;
+        } else if (rates.EUR) {
+          fxEl.textContent = `1$ = ${Number(rates.EUR).toFixed(2)} €`;
+        }
+      } catch (_) {
+        fxEl.textContent = 'Live FX';
+      }
+    }
+
+    loadLiveUsgsQuakes();
+    loadLiveWorldFx();
+    setInterval(loadLiveUsgsQuakes, 300000);
+    setInterval(loadLiveWorldFx, 600000);
+  }
+
+  // ---------------- 5. BOOT v28 ----------------
+  function bootV28() {
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 28.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 28.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 28.0 • Check Updates & Official Info';
+    const upLbl = document.getElementById('aboutUpdateStatusLbl');
+    if (upLbl) upLbl.textContent = 'Up to date — v28.0.0';
+
+    startWorldLiveDailyStrip();
+    setTimeout(pollAdminBroadcastNotifications, 3500);
+    setInterval(pollAdminBroadcastNotifications, 20000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV28, 220));
+  else setTimeout(bootV28, 220);
+})();
+
 </script>
 </body>
 </html>

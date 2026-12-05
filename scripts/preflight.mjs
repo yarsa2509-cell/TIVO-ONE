@@ -10,7 +10,7 @@ const pass = (name) => { checks.push({ name, ok: true }); };
 const fail = (name, detail) => { checks.push({ name, ok: false, detail }); };
 const run = (args) => spawnSync(process.execPath, args, { encoding: 'utf8' });
 
-for (const rel of ['backend/server.js']) {
+for (const rel of ['backend/server.js', 'scripts/configure-android.mjs']) {
   const r = run(['--check', path.join(root, rel)]);
   r.status === 0 ? pass(`${rel} syntax`) : fail(`${rel} syntax`, r.stderr || r.stdout);
 }

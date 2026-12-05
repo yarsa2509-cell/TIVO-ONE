@@ -1,24 +1,24 @@
 {
   "name": "TIVO ONE",
   "short_name": "TIVO ONE",
-  "description": "TIVO ONE Official Super Platform \u2014 AI, 3D World Atlas, NASA Space Hub, World News & 1M+ Apps",
+  "description": "TIVO ONE \u2014 Official All-in-One Multimodal AI, 3D World Atlas, NASA Space Hub, Global & Social News, and 1M+ Apps",
   "start_url": "/tivo-one.html",
-  "scope": "/",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#09090B",
-  "theme_color": "#2563EB",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "/app-logo.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/app-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/app-logo-android.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

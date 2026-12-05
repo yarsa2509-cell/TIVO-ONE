@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'App Version Name (e.g. 27.0.0)'
+        description: 'App Version Name (e.g. 28.0.0)'
         required: true
-        default: '27.0.0'
+        default: '28.0.0'
       version_code:
         description: 'Android Version Code (integer)'
         required: true
-        default: '27'
+        default: '28'
   push:
     branches:
       - main
@@ -54,75 +54,11 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure Official Permissions, Cookies, WebView Auth, Version & App Icon
+      - name: Configure Permissions, Native Notifications, Version & Real Black Logo
         env:
-          VER_NAME: ${{ github.event.inputs.version_name || '27.0.0' }}
-          VER_CODE: ${{ github.event.inputs.version_code || '27' }}
-        run: |
-          node -e '
-            const fs = require("fs");
-            const mp = "android/app/src/main/AndroidManifest.xml";
-            let mf = fs.readFileSync(mp, "utf8");
-            const perms = [
-              "android.permission.INTERNET",
-              "android.permission.RECORD_AUDIO",
-              "android.permission.MODIFY_AUDIO_SETTINGS",
-              "android.permission.CAMERA",
-              "android.permission.ACCESS_FINE_LOCATION",
-              "android.permission.ACCESS_COARSE_LOCATION",
-              "android.permission.POST_NOTIFICATIONS",
-              "android.permission.VIBRATE"
-            ];
-            const lines = perms.filter(p => !mf.includes(p)).map(p => `    <uses-permission android:name="${p}" />`).join("\n");
-            if (lines) mf = mf.replace("<application", lines + "\n    <application");
-            fs.writeFileSync(mp, mf);
-
-            const gp = "android/app/build.gradle";
-            let gd = fs.readFileSync(gp, "utf8");
-            gd = gd.replace(/versionCode\s+\d+/, "versionCode " + (parseInt(process.env.VER_CODE, 10) || 27));
-            gd = gd.replace(/versionName\s+"[^"]+"/, `versionName "${process.env.VER_NAME || "27.0.0"}"`);
-            fs.writeFileSync(gp, gd);
-
-            const maPath = "android/app/src/main/java/com/tivoone/app/MainActivity.java";
-            const maCode = `package com.tivoone.app;
-
-import android.os.Bundle;
-import android.webkit.CookieManager;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import com.getcapacitor.BridgeActivity;
-
-public class MainActivity extends BridgeActivity {
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        try {
-            WebView webView = getBridge().getWebView();
-            if (webView != null) {
-                WebSettings ws = webView.getSettings();
-                ws.setDomStorageEnabled(true);
-                ws.setJavaScriptEnabled(true);
-                ws.setJavaScriptCanOpenWindowsAutomatically(true);
-                ws.setMediaPlaybackRequiresUserGesture(false);
-                CookieManager cm = CookieManager.getInstance();
-                cm.setAcceptCookie(true);
-                cm.setAcceptThirdPartyCookies(webView, true);
-            }
-        } catch (Exception ignored) {}
-    }
-}
-`;
-            fs.writeFileSync(maPath, maCode);
-          '
-          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            d="android/app/src/main/res/mipmap-${density}"
-            if [ -d "$d" ]; then
-              rm -f "$d"/ic_launcher*.webp
-              cp frontend/app-logo.png "$d/ic_launcher.png"
-              cp frontend/app-logo.png "$d/ic_launcher_round.png"
-              cp frontend/app-logo.png "$d/ic_launcher_foreground.png"
-            fi
-          done
+          VER_NAME: ${{ github.event.inputs.version_name || '28.0.0' }}
+          VER_CODE: ${{ github.event.inputs.version_code || '28' }}
+        run: node scripts/configure-android.mjs
 
       - name: Build Official Debug & Release APK
         working-directory: android
@@ -132,7 +68,7 @@ public class MainActivity extends BridgeActivity {
 
       - name: Package & Name Final APK Files
         env:
-          VER_NAME: ${{ github.event.inputs.version_name || '27.0.0' }}
+          VER_NAME: ${{ github.event.inputs.version_name || '28.0.0' }}
         run: |
           mkdir -p dist-apk
           cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/TIVO-ONE-v${VER_NAME}-installable.apk"
