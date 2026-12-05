@@ -1,4 +1,4 @@
-const TIVO_SW_VERSION = "39.0.0";
+const TIVO_SW_VERSION = "40.0.0";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

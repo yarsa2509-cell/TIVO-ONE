@@ -1,8 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const VER_NAME = process.env.VER_NAME || '39.0.0';
-const VER_CODE = parseInt(process.env.VER_CODE || '39', 10) || 39;
+const VER_NAME = process.env.VER_NAME || '40.0.0';
+const VER_CODE = parseInt(process.env.VER_CODE || '40', 10) || 40;
+
+// 0. Auto-detect Google Web Client ID (for Native In-App Google Account Chooser Dialog!)
+let webClientId = String(process.env.GOOGLE_WEB_CLIENT_ID || '').trim();
+if (!webClientId && fs.existsSync('android/app/google-services.json')) {
+  try {
+    const gs = JSON.parse(fs.readFileSync('android/app/google-services.json', 'utf8'));
+    const clients = Array.isArray(gs.client) ? gs.client : [];
+    for (const c of clients) {
+      const oauths = Array.isArray(c.oauth_client) ? c.oauth_client : [];
+      const webO = oauths.find((o) => o && o.client_type === 3 && o.client_id);
+      if (webO) { webClientId = String(webO.client_id).trim(); break; }
+    }
+  } catch (_) {}
+}
 
 // 1. AndroidManifest.xml: permissions + tivoone://auth deep link
 const manifestPath = 'android/app/src/main/AndroidManifest.xml';
@@ -40,18 +54,31 @@ if (!manifest.includes('android:scheme="tivoone"')) {
 }
 fs.writeFileSync(manifestPath, manifest);
 
-// 2. app/build.gradle: version + Chrome Custom Tabs + WorkManager
+// 2. app/build.gradle: version + Chrome Custom Tabs + WorkManager + Android Credential Manager (Native Google Account Picker!)
 const gradlePath = 'android/app/build.gradle';
 let gradle = fs.readFileSync(gradlePath, 'utf8');
 gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${VER_CODE}`);
 gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "${VER_NAME}"`);
-if (!gradle.includes('androidx.browser:browser')) {
-  gradle = gradle.replace(/dependencies\s*\{/, 'dependencies {\n    implementation "androidx.browser:browser:1.7.0"');
-}
-if (!gradle.includes('androidx.work:work-runtime')) {
-  gradle = gradle.replace(/dependencies\s*\{/, 'dependencies {\n    implementation "androidx.work:work-runtime:2.9.0"');
+const extraDeps = [
+  'implementation "androidx.browser:browser:1.7.0"',
+  'implementation "androidx.work:work-runtime:2.9.0"',
+  'implementation "androidx.credentials:credentials:1.3.0"',
+  'implementation "androidx.credentials:credentials-play-services-auth:1.3.0"',
+  'implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"'
+];
+for (const dep of extraDeps) {
+  const key = dep.split(':')[1];
+  if (!gradle.includes(key)) {
+    gradle = gradle.replace(/dependencies\s*\{/, `dependencies {\n    ${dep}`);
+  }
 }
 fs.writeFileSync(gradlePath, gradle);
+
+// 2b. Save tivo_google_web_client_id string resource
+const tivoCfgResPath = 'android/app/src/main/res/values/tivo_config.xml';
+fs.mkdirSync(path.dirname(tivoCfgResPath), { recursive: true });
+const escXml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+fs.writeFileSync(tivoCfgResPath, `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="tivo_google_web_client_id">${escXml(webClientId)}</string>\n</resources>\n`);
 
 // 3. Monochrome Vector Status Bar Icon + REAL Full-Color Circular PNG for Left Notification Avatar
 const notifIconDir = 'android/app/src/main/res/drawable';
@@ -75,7 +102,7 @@ fs.writeFileSync(path.join(notifIconDir, 'ic_tivo_notif.xml'), notifIconXml);
 const notifLargeSrc = fs.existsSync('frontend/tivo-notif-large.png') ? 'frontend/tivo-notif-large.png' : 'frontend/app-logo.png';
 fs.copyFileSync(notifLargeSrc, path.join(nodpiDir, 'tivo_notif_large.png'));
 
-// 4. Unified 24/7 Background Sync Worker (REAL LEFT COLORED CIRCULAR LOGO + STRICT ZERO-DUPLICATE DEDUP!)
+// 4. Unified 24/7 Background Sync Worker (PERMANENT ONCE-ONLY DEDUP + REAL LEFT CIRCULAR LOGO + OFFICIAL TITLES)
 const javaDir = 'android/app/src/main/java/com/tivoone/app';
 fs.mkdirSync(javaDir, { recursive: true });
 
@@ -109,8 +136,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class TivoBackgroundSyncWorker extends Worker {
-    public static final String CHANNEL_UNIFIED = "tivo_one_all_alerts_v6";
-    public static final String CHANNEL_NEWS = "tivo_one_news_v6";
+    public static final String CHANNEL_UNIFIED = "tivo_one_all_alerts_v7";
+    public static final String CHANNEL_NEWS = "tivo_one_news_v7";
     public static final String PREFS = "tivo_bg_notif_prefs";
     public static final String KEY_MASTER_ENABLED = "master_notif_enabled";
     public static final String KEY_UID = "bg_uid";
@@ -146,7 +173,7 @@ public class TivoBackgroundSyncWorker extends Worker {
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(12000);
             conn.setReadTimeout(12000);
-            conn.setRequestProperty("User-Agent", "TIVO-ONE-Android/39.0");
+            conn.setRequestProperty("User-Agent", "TIVO-ONE-Android/40.0");
             if (conn.getResponseCode() != 200) {
                 conn.disconnect();
                 return Result.success();
@@ -160,29 +187,31 @@ public class TivoBackgroundSyncWorker extends Worker {
 
             JSONObject json = new JSONObject(sb.toString());
 
-            // 1. Official Notices
+            // 1. Official Notices (seed baseline on first sync; notify strictly ONCE for new IDs!)
             JSONArray broadcasts = json.optJSONArray("broadcasts");
             if (broadcasts != null && broadcasts.length() > 0) {
-                int lastId = sp.getInt("last_broadcast_id", 0);
+                int lastId = sp.getInt("last_broadcast_id", -1);
                 JSONObject top = broadcasts.getJSONObject(0);
                 int topId = top.optInt("id", 0);
-                if (topId > lastId) {
+                if (lastId == -1) {
+                    sp.edit().putInt("last_broadcast_id", topId).apply();
+                } else if (topId > lastId) {
                     sp.edit().putInt("last_broadcast_id", topId).apply();
                     postSystemNotification(ctx, top.optString("title", "TIVO ONE"), top.optString("body", ""), CHANNEL_UNIFIED, "", "ai");
                 }
             }
 
-            // 2. Support Officer Replies
+            // 2. Official Support Replies (NEVER notify on old historical replies!)
             JSONArray supArr = json.optJSONArray("supportReplies");
             if (supArr != null && supArr.length() > 0) {
                 String lastSup = sp.getString("last_support_id", "");
                 JSONObject top = supArr.getJSONObject(0);
                 String curSup = top.optString("id", "");
-                if (!curSup.isEmpty() && !curSup.equals(lastSup)) {
+                if (lastSup.isEmpty()) {
+                    if (!curSup.isEmpty()) sp.edit().putString("last_support_id", curSup).apply();
+                } else if (!curSup.isEmpty() && !curSup.equals(lastSup)) {
                     sp.edit().putString("last_support_id", curSup).apply();
-                    if (!lastSup.isEmpty()) {
-                        postSystemNotification(ctx, top.optString("title", "TIVO Support"), top.optString("body", ""), CHANNEL_UNIFIED, "", "settings");
-                    }
+                    postSystemNotification(ctx, "TIVO ONE Support", top.optString("body", ""), CHANNEL_UNIFIED, "", "settings");
                 }
             }
 
@@ -196,7 +225,7 @@ public class TivoBackgroundSyncWorker extends Worker {
                     sp.edit().putString("last_news_id", curId).apply();
                 } else if (!curId.isEmpty() && !curId.equals(lastSig)) {
                     sp.edit().putString("last_news_id", curId).apply();
-                    postSystemNotification(ctx, first.optString("title", "World News"), first.optString("body", ""), CHANNEL_NEWS, "", "news");
+                    postSystemNotification(ctx, first.optString("title", "TIVO ONE News"), first.optString("body", ""), CHANNEL_NEWS, "", "news");
                 }
             }
 
@@ -210,7 +239,7 @@ public class TivoBackgroundSyncWorker extends Worker {
                     sp.edit().putString("last_nasa_id", curId).apply();
                 } else if (!curId.isEmpty() && !curId.equals(lastNasa)) {
                     sp.edit().putString("last_nasa_id", curId).apply();
-                    postSystemNotification(ctx, first.optString("title", "NASA Space"), first.optString("body", ""), CHANNEL_UNIFIED, "", "nasa");
+                    postSystemNotification(ctx, first.optString("title", "TIVO ONE NASA"), first.optString("body", ""), CHANNEL_UNIFIED, "", "nasa");
                 }
             }
 
@@ -224,7 +253,7 @@ public class TivoBackgroundSyncWorker extends Worker {
                     sp.edit().putString("last_world_id", curId).apply();
                 } else if (!curId.isEmpty() && !curId.equals(lastWorld)) {
                     sp.edit().putString("last_world_id", curId).apply();
-                    postSystemNotification(ctx, first.optString("title", "World Atlas"), first.optString("body", ""), CHANNEL_UNIFIED, "", "world");
+                    postSystemNotification(ctx, first.optString("title", "TIVO ONE World"), first.optString("body", ""), CHANNEL_UNIFIED, "", "world");
                 }
             }
 
@@ -237,7 +266,7 @@ public class TivoBackgroundSyncWorker extends Worker {
                     sp.edit().putString("last_seen_update_ver", latestVer).apply();
                 } else if (!latestVer.isEmpty() && !latestVer.equals(seenVer)) {
                     sp.edit().putString("last_seen_update_ver", latestVer).apply();
-                    postSystemNotification(ctx, "TIVO ONE v" + latestVer, upd.optString("updateNotes", "Official update available."), CHANNEL_UNIFIED, "", "settings");
+                    postSystemNotification(ctx, "TIVO ONE Update v" + latestVer, upd.optString("updateNotes", "Official update available."), CHANNEL_UNIFIED, "", "settings");
                 }
             }
         } catch (Exception ignored) {}
@@ -255,8 +284,8 @@ public class TivoBackgroundSyncWorker extends Worker {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
 
-            NotificationChannel unified = new NotificationChannel(CHANNEL_UNIFIED, "TIVO ONE Official Alerts", NotificationManager.IMPORTANCE_HIGH);
-            unified.setDescription("Official notices, Support replies, World Atlas, NASA, AI and App Updates using your phone notification sound");
+            NotificationChannel unified = new NotificationChannel(CHANNEL_UNIFIED, "TIVO ONE Alerts", NotificationManager.IMPORTANCE_HIGH);
+            unified.setDescription("Official TIVO ONE notices, Support, World Atlas, NASA, AI and App Updates using your phone notification sound");
             unified.setSound(defaultSound, audioAttrs);
             unified.enableVibration(true);
             unified.enableLights(true);
@@ -264,8 +293,8 @@ public class TivoBackgroundSyncWorker extends Worker {
             unified.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(unified);
 
-            NotificationChannel news = new NotificationChannel(CHANNEL_NEWS, "TIVO ONE Breaking News", NotificationManager.IMPORTANCE_HIGH);
-            news.setDescription("Real-time World, Myanmar and Social breaking news using your phone notification sound");
+            NotificationChannel news = new NotificationChannel(CHANNEL_NEWS, "TIVO ONE News", NotificationManager.IMPORTANCE_HIGH);
+            news.setDescription("Real-time breaking World, Myanmar and Social news using your phone notification sound");
             news.setSound(defaultSound, audioAttrs);
             news.enableVibration(true);
             news.enableLights(true);
@@ -285,14 +314,14 @@ public class TivoBackgroundSyncWorker extends Worker {
             String safeTitle = (title != null && !title.trim().isEmpty()) ? title.trim() : "TIVO ONE";
             String safeBody = (body != null) ? body.trim() : "";
 
-            // STRICT CONTENT DEDUPLICATION (15-minute window): prevents duplicate notifications from ANY caller!
+            // PERMANENT ONCE-ONLY CONTENT DEDUPLICATION (7-day window -> NEVER fires twice!)
             String dedupKey = (safeTitle + "|" + safeBody).toLowerCase();
             int notifId = 10000 + Math.abs(dedupKey.hashCode() % 500000);
             SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-            String tsPrefKey = "dedup_ts_" + notifId;
+            String tsPrefKey = "dedup_once_" + notifId;
             long prevTs = sp.getLong(tsPrefKey, 0L);
             long nowMs = System.currentTimeMillis();
-            if (prevTs > 0L && (nowMs - prevTs) < 900000L) {
+            if (prevTs > 0L && (nowMs - prevTs) < 604800000L) {
                 return false;
             }
             sp.edit().putLong(tsPrefKey, nowMs).apply();
@@ -308,7 +337,6 @@ public class TivoBackgroundSyncWorker extends Worker {
             int smallIconId = ctx.getResources().getIdentifier("ic_tivo_notif", "drawable", ctx.getPackageName());
             if (smallIconId == 0) smallIconId = ctx.getApplicationInfo().icon;
 
-            // Load REAL FULL-COLOR CIRCULAR TIVO ONE LOGO for MessagingStyle left avatar (just like Telegram/Messenger!)
             Bitmap realLogoBmp = null;
             try {
                 int pngId = ctx.getResources().getIdentifier("tivo_notif_large", "drawable", ctx.getPackageName());
@@ -343,7 +371,6 @@ public class TivoBackgroundSyncWorker extends Worker {
                 b.setStyle(new NotificationCompat.BigTextStyle().bigText(safeBody).setBigContentTitle(safeTitle));
             }
 
-            // Deterministic notifId ensures Android NEVER displays 2 cards for the same message!
             nm.notify(notifId, b.build());
             return true;
         } catch (Exception e) {
@@ -354,7 +381,7 @@ public class TivoBackgroundSyncWorker extends Worker {
 `;
 fs.writeFileSync(path.join(javaDir, 'TivoBackgroundSyncWorker.java'), workerJava);
 
-// 5. MainActivity.java
+// 5. MainActivity.java (Adds Native Android Credential Manager In-App Google Account Picker + Graceful Fallback!)
 const mainActPath = path.join(javaDir, 'MainActivity.java');
 const mainActJava = `package com.tivoone.app;
 
@@ -367,6 +394,7 @@ import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.provider.Settings;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
@@ -375,16 +403,26 @@ import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import androidx.annotation.NonNull;
 import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialException;
 import androidx.work.Constraints;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.NetworkType;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 import com.getcapacitor.BridgeActivity;
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -393,7 +431,7 @@ import java.util.concurrent.TimeUnit;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
-    private static final int REQ_PERMS = 3901;
+    private static final int REQ_PERMS = 4001;
 
     private String pendingAuthCode = "";
     private String pendingAuthNonce = "";
@@ -456,6 +494,83 @@ public class MainActivity extends BridgeActivity {
         pushDeviceSystemStateToWeb();
     }
 
+    private String getConfiguredWebClientId() {
+        try {
+            int resId = getResources().getIdentifier("tivo_google_web_client_id", "string", getPackageName());
+            if (resId != 0) {
+                String v = getString(resId);
+                if (v != null && v.contains(".apps.googleusercontent.com")) return v.trim();
+            }
+            int defId = getResources().getIdentifier("default_web_client_id", "string", getPackageName());
+            if (defId != 0) {
+                String v = getString(defId);
+                if (v != null && v.contains(".apps.googleusercontent.com")) return v.trim();
+            }
+        } catch (Exception ignored) {}
+        return "";
+    }
+
+    private void launchNativeGoogleAccountPicker(final String fallbackAuthUrl) {
+        final String clientId = getConfiguredWebClientId();
+        if (clientId.isEmpty()) {
+            openInChromeCustomTab(fallbackAuthUrl);
+            return;
+        }
+        runOnUiThread(() -> {
+            try {
+                CredentialManager cm = CredentialManager.create(MainActivity.this);
+                GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
+                        .setFilterByAuthorizedAccounts(false)
+                        .setAutoSelectEnabled(false)
+                        .setServerClientId(clientId)
+                        .build();
+                GetCredentialRequest request = new GetCredentialRequest.Builder()
+                        .addCredentialOption(googleIdOption)
+                        .build();
+                cm.getCredentialAsync(
+                        MainActivity.this,
+                        request,
+                        new CancellationSignal(),
+                        ContextCompat.getMainExecutor(MainActivity.this),
+                        new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                            @Override
+                            public void onResult(GetCredentialResponse result) {
+                                try {
+                                    Credential cred = result.getCredential();
+                                    if (cred instanceof CustomCredential
+                                            && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(cred.getType())) {
+                                        GoogleIdTokenCredential gid = GoogleIdTokenCredential.createFrom(cred.getData());
+                                        final String idToken = gid.getIdToken();
+                                        if (idToken != null && !idToken.isEmpty()) {
+                                            WebView wv = getBridge().getWebView();
+                                            if (wv != null) {
+                                                String js = "if(typeof window.onTivoNativeGoogleIdToken==='function'){window.onTivoNativeGoogleIdToken("
+                                                        + JSONObject.quote(idToken) + ");}";
+                                                wv.evaluateJavascript(js, null);
+                                                return;
+                                            }
+                                        }
+                                    }
+                                } catch (Exception ignored) {}
+                                openInChromeCustomTab(fallbackAuthUrl);
+                            }
+
+                            @Override
+                            public void onError(@NonNull GetCredentialException e) {
+                                String type = e.getType() != null ? e.getType() : "";
+                                if (type.toLowerCase().contains("canceled")) {
+                                    return;
+                                }
+                                openInChromeCustomTab(fallbackAuthUrl);
+                            }
+                        }
+                );
+            } catch (Exception e) {
+                openInChromeCustomTab(fallbackAuthUrl);
+            }
+        });
+    }
+
     private String buildDeviceSystemJson() {
         try {
             Locale loc = Locale.getDefault();
@@ -474,6 +589,7 @@ public class MainActivity extends BridgeActivity {
             obj.put("darkMode", isDark);
             obj.put("notificationsEnabled", notifOk);
             obj.put("masterNotifEnabled", TivoBackgroundSyncWorker.isMasterEnabled(this));
+            obj.put("hasNativeGooglePicker", !getConfiguredWebClientId().isEmpty());
             return obj.toString();
         } catch (Exception e) {
             return "{}";
@@ -563,6 +679,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void openInChromeCustomTab(String url) {
+        if (url == null || !url.startsWith("https://")) return;
         runOnUiThread(() -> {
             try {
                 Uri uri = Uri.parse(url);
@@ -645,7 +762,7 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public boolean startGoogleSignIn(String authUrl) {
             if (authUrl == null || !authUrl.startsWith("https://")) return false;
-            openInChromeCustomTab(authUrl);
+            launchNativeGoogleAccountPicker(authUrl);
             return true;
         }
 
@@ -795,4 +912,4 @@ public class TivoFirebaseMessagingService extends FirebaseMessagingService {
   }
 }
 
-console.log(`Configured Official TIVO ONE Android v${VER_NAME} (${VER_CODE}) with MessagingStyle REAL Circular Left Logo & Strict Zero-Duplicate Deduplication.`);
+console.log(`Configured Official TIVO ONE Android v${VER_NAME} (${VER_CODE}) with Native Google Credential Manager Picker, 7-Day Once-Only Notif Dedup & Real Circular Logo.`);

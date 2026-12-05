@@ -1,16 +1,16 @@
-name: Build Official TIVO ONE Android APK
+name: Build Official TIVO ONE Android APK & Play Store AAB
 
 on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'App Version Name (e.g. 39.0.0)'
+        description: 'App Version Name (e.g. 40.0.0)'
         required: true
-        default: '39.0.0'
+        default: '40.0.0'
       version_code:
         description: 'Android Version Code (integer)'
         required: true
-        default: '39'
+        default: '40'
   push:
     branches:
       - main
@@ -57,7 +57,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Restore Optional Firebase google-services.json (for Instant Native FCM)
+      - name: Restore Optional Firebase google-services.json (for Instant Native FCM & Native Google Sign-In)
         env:
           GS_B64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
@@ -71,21 +71,22 @@ jobs:
             echo "No google-services.json configured yet (WorkManager 24/7 notifications active)."
           fi
 
-      - name: Configure Permissions, Native Notifications, FCM, Version & Real Black Logo
+      - name: Configure Permissions, Native One-Tap Google Auth, Notifications, Version & Real Circular Logo
         env:
-          VER_NAME: ${{ github.event.inputs.version_name || '39.0.0' }}
-          VER_CODE: ${{ github.event.inputs.version_code || '39' }}
+          VER_NAME: ${{ github.event.inputs.version_name || '40.0.0' }}
+          VER_CODE: ${{ github.event.inputs.version_code || '40' }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: node scripts/configure-android.mjs
 
-      - name: Build Official Debug & Release APK
+      - name: Build Official APK & Google Play Store AAB
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease
+          ./gradlew assembleDebug assembleRelease bundleRelease
 
-      - name: Sign Release APK (If Keystore Secrets Configured) & Package Final APKs
+      - name: Sign Release APK & AAB (If Keystore Secrets Configured) & Package Deliverables
         env:
-          VER_NAME: ${{ github.event.inputs.version_name || '39.0.0' }}
+          VER_NAME: ${{ github.event.inputs.version_name || '40.0.0' }}
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -93,36 +94,47 @@ jobs:
         run: |
           mkdir -p dist-apk
           cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/TIVO-ONE-v${VER_NAME}-installable.apk"
-          UNSIGNED="android/app/build/outputs/apk/release/app-release-unsigned.apk"
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -f "$UNSIGNED" ]; then
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          UNSIGNED_AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ]; then
             echo "$KS_B64" | base64 -d > /tmp/tivo-release.keystore
             BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-            "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED" /tmp/tivo-aligned.apk
-            "$BUILD_TOOLS/apksigner" sign               --ks /tmp/tivo-release.keystore               --ks-pass "pass:${KS_PASS}"               --ks-key-alias "${KEY_ALIAS}"               --key-pass "pass:${KEY_PASS:-$KS_PASS}"               --out "dist-apk/TIVO-ONE-v${VER_NAME}-release-signed.apk"               /tmp/tivo-aligned.apk
-            cp "dist-apk/TIVO-ONE-v${VER_NAME}-release-signed.apk" "dist-apk/TIVO-ONE-latest.apk"
-            rm -f /tmp/tivo-release.keystore /tmp/tivo-aligned.apk
-            echo "Signed Release APK built successfully!"
+            if [ -f "$UNSIGNED_APK" ]; then
+              "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" /tmp/tivo-aligned.apk
+              "$BUILD_TOOLS/apksigner" sign                 --ks /tmp/tivo-release.keystore                 --ks-pass "pass:${KS_PASS}"                 --ks-key-alias "${KEY_ALIAS}"                 --key-pass "pass:${KEY_PASS:-$KS_PASS}"                 --out "dist-apk/TIVO-ONE-v${VER_NAME}-release-signed.apk"                 /tmp/tivo-aligned.apk
+              cp "dist-apk/TIVO-ONE-v${VER_NAME}-release-signed.apk" "dist-apk/TIVO-ONE-latest.apk"
+              rm -f /tmp/tivo-aligned.apk
+            fi
+            if [ -f "$UNSIGNED_AAB" ]; then
+              cp "$UNSIGNED_AAB" "dist-apk/TIVO-ONE-v${VER_NAME}-playstore-signed.aab"
+              jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256                 -keystore /tmp/tivo-release.keystore                 -storepass "${KS_PASS}"                 -keypass "${KEY_PASS:-$KS_PASS}"                 "dist-apk/TIVO-ONE-v${VER_NAME}-playstore-signed.aab"                 "${KEY_ALIAS}"
+            fi
+            rm -f /tmp/tivo-release.keystore
+            echo "Signed Release APK & Play Store AAB built successfully!"
           else
             cp "dist-apk/TIVO-ONE-v${VER_NAME}-installable.apk" "dist-apk/TIVO-ONE-latest.apk"
-            echo "Packaged installable APK (add ANDROID_KEYSTORE_* secrets to enable release signing)."
+            if [ -f "$UNSIGNED_AAB" ]; then
+              cp "$UNSIGNED_AAB" "dist-apk/TIVO-ONE-v${VER_NAME}-playstore-unsigned.aab"
+            fi
+            echo "Packaged installable APK + Play Store AAB."
           fi
           ls -lh dist-apk
 
-      - name: Upload Official TIVO ONE APK Artifact
+      - name: Upload Official TIVO ONE APK & AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: TIVO-ONE-Official-APK
-          path: dist-apk/*.apk
+          path: dist-apk/*
           retention-days: 30
 
-      - name: Publish Public GitHub Release for Direct User APK Download
+      - name: Publish Public GitHub Release for Direct User Download
         env:
           GH_TOKEN: ${{ github.token }}
-          VER_NAME: ${{ github.event.inputs.version_name || '39.0.0' }}
+          VER_NAME: ${{ github.event.inputs.version_name || '40.0.0' }}
         run: |
           TAG="v${VER_NAME}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist-apk/*.apk --clobber
           else
-            gh release create "$TAG" dist-apk/*.apk               --title "TIVO ONE v${VER_NAME} Official Release"               --notes "Official TIVO ONE v${VER_NAME} Android APK — Direct 1-Tap Download (no GitHub account required)."               --latest
+            gh release create "$TAG" dist-apk/*.apk               --title "TIVO ONE v${VER_NAME} Official Release"               --notes "Official TIVO ONE v${VER_NAME} Android APK & Google Play Store Ready Release."               --latest
           fi

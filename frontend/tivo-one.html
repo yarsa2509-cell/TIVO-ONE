@@ -44,8 +44,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Myanmar:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/png" href="/app-logo.png?v=39">
-<link rel="apple-touch-icon" href="/app-logo.png?v=39">
+<link rel="icon" type="image/png" href="/app-logo.png?v=40">
+<link rel="apple-touch-icon" href="/app-logo.png?v=40">
 
 <style>
   /* === EXACT LUMEN PURE WHITE & JET BLACK DESIGN SYSTEM (REFERENCE IMAGE 2) === */
@@ -4823,6 +4823,169 @@
     }
   }
 
+
+  /* ============================================================================
+     TIVO ONE v40.0 — 6-DIGIT PIN & 3x3 PATTERN LOCK, SMART UPGRADE/PLAN PILL,
+     PLAY STORE WEB-ONLY BUTTON & FLAGSHIP MOBILE POLISH
+     ============================================================================ */
+
+  /* 1. Smart Header Upgrade / Active Plan Pill */
+  #hdrPlanPill.plan-pill {
+    padding: 5px 11px !important;
+    min-height: 30px !important;
+    font-size: 11px !important;
+    font-weight: 850 !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    letter-spacing: 0.1px !important;
+    border: none !important;
+    cursor: pointer !important;
+  }
+  #hdrPlanPill.plan-pill.p-free {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3) !important;
+  }
+  #hdrPlanPill.plan-pill.p-go {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%) !important;
+    color: #93c5fd !important;
+    border: 1px solid rgba(96, 165, 250, 0.5) !important;
+  }
+  #hdrPlanPill.plan-pill.p-plus {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 12px rgba(2, 132, 199, 0.36) !important;
+  }
+
+  /* 2. Sleek 6-Digit PIN + 3x3 Draw Pattern Lock Overlay */
+  .lock-shell-v40 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    max-width: 310px;
+    padding: 16px 12px;
+  }
+  .lock-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    width: 100%;
+    max-width: 248px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .lock-mode-tab {
+    padding: 7px 8px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.8px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lock-mode-tab.active {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+  }
+  .pin-dots.pin-dots-6 {
+    display: flex !important;
+    gap: 11px !important;
+    justify-content: center !important;
+  }
+  .pin-dots.pin-dots-6 span {
+    width: 13px !important;
+    height: 13px !important;
+    border-radius: 50% !important;
+    border: 2px solid #2563eb !important;
+    background: transparent;
+    transition: background 0.14s ease, transform 0.14s ease;
+  }
+  .pin-dots.pin-dots-6 span.filled {
+    background: #2563eb !important;
+    transform: scale(1.12);
+  }
+  .pattern-pad {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+  .pattern-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .pattern-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    z-index: 3;
+  }
+  .pat-node {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pat-node span {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.5px solid #94a3b8;
+    background: var(--surface);
+    transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .pat-node.active span {
+    background: #2563eb;
+    border-color: #2563eb;
+    transform: scale(1.22);
+    box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.2);
+  }
+  .pat-node.err span {
+    background: #dc2626;
+    border-color: #dc2626;
+    box-shadow: 0 0 0 8px rgba(220, 38, 38, 0.2);
+  }
+
+  /* 3. World Atlas Deep-Zoom Fullscreen & Toolbar Polish */
+  .globe-stage-3d.expanded {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9800 !important;
+    height: 100dvh !important;
+    border-radius: 0 !important;
+  }
+  .globe-toolbar-v38.is-expanded {
+    position: fixed !important;
+    top: calc(10px + var(--safe-t)) !important;
+    left: 10px !important;
+    right: 10px !important;
+    z-index: 9810 !important;
+    margin: 0 !important;
+  }
+
 </style>
 </head>
 <body>
@@ -4835,7 +4998,7 @@
 <div class="modal-bg" id="appUpdateModal" style="z-index:9996;" onclick="if(event.target===this && !window._tivoForceUpd)closeModal('appUpdateModal')">
   <div class="modal-card" style="max-width:390px;padding:22px 20px;text-align:center;">
     <div style="width:62px;height:62px;border-radius:18px;overflow:hidden;margin:0 auto 12px;box-shadow:0 12px 28px rgba(37,99,235,0.32);">
-      <img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <img src="/app-logo.png?v=40" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
     </div>
     <span class="badge b-ind" id="updVerBadge" style="margin-bottom:8px;">NEW UPDATE</span>
     <h3 id="updModalTitle" style="font-size:18px;font-weight:900;margin:4px 0 6px;">TIVO ONE Update အသစ်ထွက်ရှိပါပြီ</h3>
@@ -5020,7 +5183,7 @@
   <div class="ob-card">
     <div class="ob-head">
       <div class="ob-brand-mini">
-        <img src="/app-logo.png?v=39" alt="TIVO ONE" class="ob-logo">
+        <img src="/app-logo.png?v=40" alt="TIVO ONE" class="ob-logo">
         <div>
           <div class="ob-brand-name">TIVO ONE</div>
           <div class="ob-brand-sub" id="obEmailLabel">Account Setup</div>
@@ -5045,7 +5208,7 @@
       <!-- Optional Profile Photo Picker -->
       <div class="ob-av-row">
         <label class="ob-av-pick" for="obAvatarIn" title="ပရိုဖိုင်ပုံ ရွေးရန်">
-          <img id="obAvatarImg" src="/app-logo.png?v=39" alt="Profile" style="display:none;">
+          <img id="obAvatarImg" src="/app-logo.png?v=40" alt="Profile" style="display:none;">
           <span id="obAvatarIni">U</span>
           <span class="ob-av-cam">+</span>
         </label>
@@ -5257,12 +5420,12 @@
           <button class="ico-btn" id="btnAiHist" onclick="openAIHistory()" title="Menu &amp; History"></button>
           <div class="lumen-logo" id="aiOrbLogo"></div>
           <div style="min-width:0;overflow:hidden;">
-            <div class="hdr-title" style="white-space:nowrap;">TIVO ONE</div>
+            <div class="hdr-title" style="white-space:nowrap;display:inline-flex;align-items:center;gap:4px;"><span>TIVO ONE</span><svg viewBox="0 0 24 24" width="14" height="14" fill="#2563EB" aria-label="Official Verified"><path d="M12 2l2.39 1.9 3.05-.26 1.24 2.8 2.8 1.24-.26 3.05L23 12l-1.78 2.27.26 3.05-2.8 1.24-1.24 2.8-3.05-.26L12 22l-2.39-1.9-3.05.26-1.24-2.8-2.8-1.24.26-3.05L1 12l1.78-2.27-.26-3.05 2.8-1.24 1.24-2.8 3.05.26L12 2zm-1.1 13.7 5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></div>
             <div class="hdr-sub" id="aiSubMeta" style="display:none;"></div>
           </div>
         </div>
         <div class="hdr-actions" style="flex-shrink:0;gap:5px;">
-          <button class="plan-pill p-free" id="hdrPlanPill" onclick="openPlanModal()">GO+</button>
+          <button type="button" class="plan-pill p-free" id="hdrPlanPill" onclick="openPlanModal()">အဆင့်မြှင့်တင်ပါ</button>
           <button class="ico-btn" id="btnAiNewTop" onclick="createNewAIChat()" title="New Chat" style="background:var(--primary);color:var(--primary-fg);border-color:var(--primary);"></button>
           <button class="ico-btn" id="btnThemeTop" onclick="toggleTheme()" title="Theme"></button>
           <span style="display:none;"><button id="btnBellTop"><span id="notifBellBadge">0</span></button></span>
@@ -5379,12 +5542,13 @@
             <div class="globe-toolbar-v38">
               <div class="gtb-group">
                 <button type="button" class="globe-hud-btn active" id="btnGlobeMode3D" onclick="setWorldGlobeMode('3d')">3D ကမ္ဘာ</button>
-                <button type="button" class="globe-hud-btn" id="btnGlobeModeSat" onclick="setWorldGlobeMode('sat')">ဂြိုဟ်တု</button>
+                <button type="button" class="globe-hud-btn" id="btnGlobeModeSat" onclick="setWorldGlobeMode('sat')">ဂြိုဟ်တု (21x)</button>
               </div>
               <div class="gtb-group" id="globe3dCtrls">
                 <button type="button" class="globe-hud-btn active" id="btnGlobeSpin" onclick="toggleGlobeSpin()">လှည့်</button>
-                <button type="button" class="globe-hud-btn gtb-sq" onclick="zoomGlobe3D(0.18)" title="Zoom In">+</button>
-                <button type="button" class="globe-hud-btn gtb-sq" onclick="zoomGlobe3D(-0.18)" title="Zoom Out">-</button>
+                <button type="button" class="globe-hud-btn gtb-sq" onclick="zoomWorldDeep(1)" title="Zoom In">+</button>
+                <button type="button" class="globe-hud-btn gtb-sq" onclick="zoomWorldDeep(-1)" title="Zoom Out">-</button>
+                <button type="button" class="globe-hud-btn" id="btnGlobeMaxZoom" onclick="zoomWorldMaxStreet()" title="Street Level Max Zoom">အဆုံးထိချဲ့</button>
                 <button type="button" class="globe-hud-btn" onclick="resetGlobe3D()">ပြန်စ</button>
                 <button type="button" class="globe-hud-btn" id="btnGlobeExpand" onclick="toggleGlobeFullscreen()">အပြည့်</button>
               </div>
@@ -5879,7 +6043,7 @@
             <button class="set-row-btn" onclick="openSettingsSub('sec-support')">
               <span class="set-row-ic" id="setIcHelp"></span>
               <div class="set-row-body">
-                <div class="set-row-title" id="setTitleSupport">အကူအညီနှင့် တာဝန်ရှိသူ (Help &amp; Support)</div>
+                <div class="set-row-title" id="setTitleSupport">TIVO ONE အကူအညီစင်တာ (Help &amp; Support)</div>
                 <div class="set-row-sub" id="setSubTxtHelp">TIVO Support Bot &amp; Live Officer Desk</div>
               </div>
               <span class="set-row-chev set-chev-slot"></span>
@@ -6126,7 +6290,7 @@
         <div class="card" id="sec-sec">
           <div class="sec-title"><span>လုံခြုံရေးနှင့် App PIN Lock</span><span class="badge b-ind" id="pinLockStatusBadge">OFF</span></div>
           <div class="toggle-row">
-            <div><div style="font-weight:700;font-size:13px;">ဂဏန်း ၄ လုံး PIN လော့ခ်</div><div class="muted">TIVO ONE ကို ကိုယ်ပိုင် ဂဏန်း ၄ လုံး PIN ဖြင့် ပိတ်ထားမည်</div></div>
+            <div><div style="font-weight:700;font-size:13px;">ဂဏန်း ၆ လုံး PIN နှင့် Pattern လော့ခ်</div><div class="muted">TIVO ONE ကို ဂဏန်း ၆ လုံး PIN သို့မဟုတ် လက်ဖြင့်ဆွဲသော Pattern ဖြင့် ကာကွယ်မည်</div></div>
             <div class="switch" id="swAppPin" onclick="toggleAppPinLock()"></div>
           </div>
           <div class="toggle-row">
@@ -6134,7 +6298,7 @@
             <div class="switch" id="swPrivBlur" onclick="togglePrivacyBlur()"></div>
           </div>
           <div style="display:flex;gap:7px;margin-top:9px;margin-bottom:14px;">
-            <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" onclick="openPinSetupModal()">PIN သတ်မှတ် / ပြောင်းမည်</button>
+            <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" onclick="openPinSetupModal()">PIN / Pattern သတ်မှတ်</button>
             <button type="button" class="btn btn-black btn-sm" style="flex:1;" onclick="lockAppNow()">ယခု လော့ခ်ချမည်</button>
           </div>
 
@@ -6147,10 +6311,10 @@
 
         <!-- DEDICATED SUB-SCREEN A: HELP & LIVE SUPPORT CENTER -->
         <div class="card" id="sec-support-card">
-          <div class="sec-title"><span id="lblSupCardTitle">အကူအညီနှင့် တာဝန်ရှိသူ (Help &amp; Support)</span><span class="badge b-ok" id="supStatusPill">ONLINE</span></div>
+          <div class="sec-title"><span id="lblSupCardTitle">TIVO ONE အကူအညီစင်တာ (Help &amp; Support)</span><span class="badge b-ok" id="supStatusPill">ONLINE</span></div>
           <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
             <div id="setBotAvatar" style="width:50px;height:50px;border-radius:50%;overflow:hidden;flex-shrink:0;">
-              <img src="/bot-logo.png?v=39" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <img src="/bot-logo.png?v=40" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">
             </div>
             <div style="flex:1;min-width:0;">
               <div style="font-weight:900;font-size:14px;" id="lblSupBotName">TIVO Support Bot &amp; Live Officer</div>
@@ -6184,7 +6348,7 @@
         <div class="card" id="sec-about">
           <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px 14px;border-bottom:1px solid var(--border);margin-bottom:12px;">
             <div id="aboutOrbSlot" style="width:68px;height:68px;border-radius:50%;overflow:hidden;box-shadow:0 10px 26px rgba(37,99,235,0.28);margin-bottom:9px;">
-              <img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;">
+              <img src="/app-logo.png?v=40" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;">
             </div>
             <div style="display:inline-flex;align-items:center;gap:6px;">
               <span style="font-size:18px;font-weight:900;letter-spacing:-0.3px;">TIVO ONE</span>
@@ -6200,7 +6364,7 @@
           </div>
 
           <div class="set-group-card about-info-list" style="margin-bottom:12px;box-shadow:none;">
-            <div class="about-info-row"><span class="muted" id="lblAbVer">အပ်ဗားရှင်း</span><strong class="mono">v39.0.0 (Official)</strong></div>
+            <div class="about-info-row"><span class="muted" id="lblAbVer">အပ်ဗားရှင်း</span><strong class="mono">v40.0.0 (Official)</strong></div>
             <div class="about-info-row"><span class="muted" id="lblAbLang">ဘာသာစကား</span><strong>30 Global Languages</strong></div>
             <div class="about-info-row"><span class="muted" id="lblAbPlat">စက်အမျိုးအစား</span><strong>Phone • Tablet • PC</strong></div>
             <div class="about-info-row"><span class="muted" id="lblAbSec">လုံခြုံရေးစနစ်</span><span class="badge b-ok">Per-User Encrypted</span></div>
@@ -6213,7 +6377,7 @@
 
           <div class="about-btn-pair">
             <button type="button" class="btn btn-indigo" id="btnCheckUpdateAbout" onclick="checkForAppUpdates(true)">Update စစ်မည်</button>
-            <button type="button" class="btn btn-black" id="btnDownloadApkAbout" onclick="downloadOfficialApk()">APK ဒေါင်းမည်</button>
+            <button type="button" class="btn btn-black" id="btnDownloadApkAbout" onclick="downloadOfficialApk()">Google Play မှ ဒေါင်းမည်</button>
           </div>
           <button type="button" class="btn btn-ghost about-share-btn" id="btnShareTivoAbout" onclick="shareTivoOfficialApp()">TIVO ONE မျှဝေမည် (Share Official App)</button>
           <div class="muted mono" id="aboutUpdateStatusLbl" style="font-size:10.8px;text-align:center;margin-top:7px;">Up to date — v39.0.0</div>
@@ -6279,7 +6443,7 @@
   </div>
   <div class="sup-mode-bar">
     <button class="sup-mode-pill active" id="btnSupModeBot" onclick="resetSupportToBot()">AI Support Bot</button>
-    <button class="sup-mode-pill" id="btnSupModeOfficer" onclick="switchSupportToLiveOfficer()">Live Officer (တာဝန်ရှိသူ)</button>
+    <button class="sup-mode-pill" id="btnSupModeOfficer" onclick="switchSupportToLiveOfficer()">TIVO ONE Support</button>
   </div>
   <div class="chat-scroll" id="supMessages"></div>
   <div class="voice-rec-pill" id="supVoiceRecBar">
@@ -6632,7 +6796,7 @@
   <div class="modal-card share-sheet-v38">
     <div class="row-between" style="margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-        <img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+        <img src="/app-logo.png?v=40" alt="TIVO ONE" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;">
         <div style="min-width:0;">
           <div style="font-size:14.5px;font-weight:900;line-height:1.2;">TIVO ONE မျှဝေမည်</div>
           <div class="muted" style="font-size:11px;margin-top:1px;">တရားဝင် App &amp; APK ဒေါင်းလုဒ်လင့်ခ်</div>
@@ -6841,12 +7005,47 @@
 
 <!-- ==================== 4-DIGIT APP PIN LOCK OVERLAY ==================== -->
 <div class="pin-lock-overlay" id="pinLockOverlay">
-  <div style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:300px;">
-    <div id="pinLockLogo"></div>
-    <div style="font-size:17px;font-weight:900;" id="pinLockTitle">Enter TIVO ONE PIN</div>
-    <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
-    <div class="pin-keypad" id="pinKeypad"></div>
-    <button class="btn btn-ghost btn-sm" id="btnPinCancel" style="display:none;" onclick="closePinOverlay()">Cancel</button>
+  <div class="lock-shell-v40">
+    <div id="pinLockLogo" style="width:56px;height:56px;border-radius:50%;overflow:hidden;">
+      <img src="/app-logo.png?v=40" alt="TIVO ONE" style="width:56px;height:56px;border-radius:50%;object-fit:cover;display:block;">
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:17px;font-weight:900;" id="pinLockTitle">ဂဏန်း ၆ လုံး PIN သတ်မှတ်မည်</div>
+      <div class="muted" style="font-size:11.8px;margin-top:3px;" id="pinLockSub">သင့်အကောင့်လုံခြုံရေးအတွက် PIN သို့မဟုတ် Pattern ရွေးချယ်ပါ</div>
+    </div>
+
+    <!-- Lock Mode Switcher: 6-Digit PIN vs 3x3 Draw Pattern -->
+    <div class="lock-mode-switch" id="lockModeSwitch">
+      <button type="button" class="lock-mode-tab active" id="lockTabPin" onclick="setAppLockTypeUI('pin')">6-Digit PIN</button>
+      <button type="button" class="lock-mode-tab" id="lockTabPattern" onclick="setAppLockTypeUI('pattern')">Pattern ဆွဲမည်</button>
+    </div>
+
+    <!-- Mode A: 6-Digit PIN -->
+    <div id="lockPinPane" style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;">
+      <div class="pin-dots pin-dots-6" id="pinDots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="pin-keypad" id="pinKeypad"></div>
+    </div>
+
+    <!-- Mode B: 3x3 Interactive Touch/Drag Pattern Lock -->
+    <div id="lockPatternPane" style="display:none;flex-direction:column;align-items:center;gap:10px;width:100%;">
+      <div class="pattern-pad" id="patternPad">
+        <svg class="pattern-svg" id="patternSvg" viewBox="0 0 240 240"></svg>
+        <div class="pattern-grid" id="patternGrid">
+          <div class="pat-node" data-idx="0"><span></span></div>
+          <div class="pat-node" data-idx="1"><span></span></div>
+          <div class="pat-node" data-idx="2"><span></span></div>
+          <div class="pat-node" data-idx="3"><span></span></div>
+          <div class="pat-node" data-idx="4"><span></span></div>
+          <div class="pat-node" data-idx="5"><span></span></div>
+          <div class="pat-node" data-idx="6"><span></span></div>
+          <div class="pat-node" data-idx="7"><span></span></div>
+          <div class="pat-node" data-idx="8"><span></span></div>
+        </div>
+      </div>
+      <div class="muted" id="patternHintTxt" style="font-size:11.5px;text-align:center;">အနည်းဆုံး အစက် ၄ ခုကို လက်ဖြင့်ဆွဲချိတ်ပါ</div>
+    </div>
+
+    <button type="button" class="btn btn-ghost btn-sm" id="btnPinCancel" style="display:none;min-width:110px;" onclick="closePinOverlay()">ပယ်ဖျက်</button>
   </div>
 </div>
 
@@ -9312,7 +9511,7 @@ function syncState() {
     }
     // 3. Support Replies
     const newSup = (st.supportThreads[me.id] && st.supportThreads[me.id].unreadByUser) || 0;
-    if (newSup > prevSup) showHeadsUp('TIVO Support Reply', 'TIVO Support တာဝန်ခံမှ အကြောင်းပြန်စာအသစ် ပို့လိုက်ပါပြီ။', 'support');
+    if (newSup > prevSup) showHeadsUp('TIVO Support Reply', 'TIVO ONE Support မှ အကြောင်းပြန်စာအသစ် ဝင်ရောက်လာပါသည်။', 'support');
   }
   renderAllScreens();
 }
@@ -11370,7 +11569,7 @@ sendTivoAI = async function() {
     if (wrap && (!sess || !sess.messages || !sess.messages.length)) {
       wrap.innerHTML = `
         <div class="ai-hero-welcome">
-          <div class="ai-hero-emblem" style="background:transparent;box-shadow:none;"><img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:68px;height:68px;object-fit:contain;display:block;background:transparent;"></div>
+          <div class="ai-hero-emblem" style="background:transparent;box-shadow:none;"><img src="/app-logo.png?v=40" alt="TIVO ONE" style="width:68px;height:68px;object-fit:contain;display:block;background:transparent;"></div>
           <div class="ai-hero-title">ဘာကူညီပေးရမလဲ?</div>
           <div class="ai-hero-sub">ပုံ၊ ဗီဒီယို၊ အသံ၊ ဖိုင်နှင့် မေးခွန်းအားလုံးကို တိကျမြန်ဆန်စွာ ဖြေကြားဖန်တီးပေးပါမည်။</div>
           <div class="ai-hero-caps">
@@ -16841,13 +17040,13 @@ sendTivoAI = async function() {
 (function initTivoV20Complete() {
   // ---------------- 1. OFFICIAL BRAND LOGOS (/app-logo.png & /bot-logo.png) ----------------
   window.lumenOrbSVG = function(size = 32) {
-    return `<img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;">`;
+    return `<img src="/app-logo.png?v=40" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;">`;
   };
   window.angularBrandSVG = function(size = 42) {
-    return `<img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 4px 14px rgba(37,99,235,0.34);">`;
+    return `<img src="/app-logo.png?v=40" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 4px 14px rgba(37,99,235,0.34);">`;
   };
   window.cuteBotSVG = function(size = 36) {
-    return `<img src="/bot-logo.png?v=39" alt="TIVO Support Bot" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 3px 10px rgba(37,99,235,0.3);">`;
+    return `<img src="/bot-logo.png?v=40" alt="TIVO Support Bot" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 3px 10px rgba(37,99,235,0.3);">`;
   };
 
   function paintOfficialV20Logos() {
@@ -16860,9 +17059,9 @@ sendTivoAI = async function() {
       if (el) el.innerHTML = window.angularBrandSVG(sz);
     });
     const ab = document.getElementById('aboutOrbSlot');
-    if (ab) ab.innerHTML = `<img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+    if (ab) ab.innerHTML = `<img src="/app-logo.png?v=40" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">`;
     const bot1 = document.getElementById('setBotAvatar');
-    if (bot1) bot1.innerHTML = `<img src="/bot-logo.png?v=39" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+    if (bot1) bot1.innerHTML = `<img src="/bot-logo.png?v=40" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">`;
     const bot2 = document.getElementById('supHdrBot');
     if (bot2) bot2.innerHTML = window.cuteBotSVG(34);
   }
@@ -17642,7 +17841,7 @@ sendTivoAI = async function() {
     if (!wrap) return;
     wrap.innerHTML = (th.messages || []).map(m => {
       const isMe = m.sender === 'user';
-      const av = !isMe ? `<div class="sup-bot-av"><img src="/bot-logo.png?v=39" alt="Bot"></div>` : '';
+      const av = !isMe ? `<div class="sup-bot-av"><img src="/bot-logo.png?v=40" alt="Bot"></div>` : '';
       let body = '';
       if (m.mediaType === 'image' && m.mediaData) body += `<div class="media-box"><img class="chat-img" src="${m.mediaData}" onclick="openImageLightbox(this.src)"></div>`;
       if (m.text) body += renderFormattedAI(m.text, true);
@@ -17724,12 +17923,12 @@ sendTivoAI = async function() {
     const setSelT = (sel, v) => { const el = document.querySelector(sel); if (el) el.textContent = v; };
 
     if (isMy) {
-      setT('setTitleSupport', 'အကူအညီနှင့် တာဝန်ရှိသူ (Help & Support)');
+      setT('setTitleSupport', 'TIVO ONE အကူအညီစင်တာ (Help & Support)');
       setT('setSubTxtHelp', 'TIVO Support Bot နှင့် တိုက်ရိုက်တာဝန်ရှိသူ');
       setT('setTitleAbout', 'အပ်အကြောင်း (About TIVO ONE)');
       setT('setSubTxtAbout', 'ဗားရှင်း 20.0 • တရားဝင်အချက်အလက်နှင့် လုံခြုံရေး');
       setT('lblSetGrpSup', 'အကူအညီနှင့် အပ်အကြောင်း');
-      setT('lblSupCardTitle', 'အကူအညီနှင့် တာဝန်ရှိသူ');
+      setT('lblSupCardTitle', 'TIVO ONE အကူအညီစင်တာ');
       setT('btnOpenSupChat', 'Live Support Chat ဖွင့်မည်');
       setT('lblAboutTagline', 'တရားဝင် AI၊ 3D ကမ္ဘာ၊ NASA နှင့် 1M+ Apps ပလက်ဖောင်း');
       setT('lblAbVer', 'အပ်ဗားရှင်း');
@@ -17753,7 +17952,7 @@ sendTivoAI = async function() {
       document.querySelectorAll('#nasaTabsBar .chip').forEach((c, i) => { if (nasaMy[i]) c.textContent = nasaMy[i]; });
       // Settings Sub-screen titles in Burmese
       const sRows = document.querySelectorAll('#settingsHomeMenu .set-row-title');
-      ['TIVO AI စတင်နှင့် မှတ်ဉာဏ်', 'GO နှင့် PLUS Membership', 'ဘာသာစကား ၃၀၊ Theme နှင့် Display', 'Mini Apps စတင်', 'ကမ္ဘာ့သတင်း စတင်', 'လုံခြုံရေး၊ Lock-Screen နိုတီနှင့် Storage', 'အကူအညီနှင့် တာဝန်ရှိသူ', 'အပ်အကြောင်း (About TIVO ONE)'].forEach((t, i) => { if (sRows[i]) sRows[i].textContent = t; });
+      ['TIVO AI စတင်နှင့် မှတ်ဉာဏ်', 'GO နှင့် PLUS Membership', 'ဘာသာစကား ၃၀၊ Theme နှင့် Display', 'Mini Apps စတင်', 'ကမ္ဘာ့သတင်း စတင်', 'လုံခြုံရေး၊ Lock-Screen နိုတီနှင့် Storage', 'TIVO ONE အကူအညီစင်တာ', 'အပ်အကြောင်း (About TIVO ONE)'].forEach((t, i) => { if (sRows[i]) sRows[i].textContent = t; });
     } else {
       setT('setTitleSupport', 'Help & Live Support');
       setT('setSubTxtHelp', 'TIVO Support Bot & Live Officer Desk');
@@ -17830,7 +18029,7 @@ sendTivoAI = async function() {
     const isMy = (curLangCode || 'my') === 'my';
     const tEl = document.getElementById('setHdrTitle');
     if (secId === 'sec-support') {
-      if (tEl) tEl.textContent = isMy ? 'အကူအညီနှင့် တာဝန်ရှိသူ' : 'Help & Live Support';
+      if (tEl) tEl.textContent = isMy ? 'TIVO ONE အကူအညီစင်တာ' : 'Help & Live Support';
       window.loadUserSupportTickets();
     } else if (secId === 'sec-about') {
       if (tEl) tEl.textContent = isMy ? 'အပ်အကြောင်း' : 'About TIVO ONE';
@@ -18359,9 +18558,7 @@ sendTivoAI = async function() {
         th.messages.sort((a, b) => (a.time || 0) - (b.time || 0));
         saveState(st);
         window.renderSupportMessages();
-        if (!silent && officerMsgCount > v21LastOfficerCount) {
-          toast('တာဝန်ရှိသူမှ အကြောင်းပြန်စာအသစ် ဝင်ရောက်လာပါပြီ', 'ok');
-        }
+        /* v40: handled strictly once-only by unified official notification engine */
       }
       v21LastOfficerCount = officerMsgCount;
     } catch (_) {}
@@ -18509,7 +18706,7 @@ sendTivoAI = async function() {
       nasaApodTit: 'နေ့စဉ် အာကာသဓာတ်ပုံ (APOD)', nasaLoadDate: 'ရက်စွဲဖွင့်', nasaToday: 'ယနေ့', nasaRand: 'ကျပန်း ၆ ပုံ',
       setProfTit: 'ပရိုဖိုင်အချက်အလက်', setAiTit: 'TIVO AI စတင်', setNewsTit: 'ကမ္ဘာ့သတင်း စတင်', setAppsTit: 'Mini Apps စတင်',
       setLangTit: 'စနစ်၊ ဘာသာစကားနှင့် နိုတီ', setSecTit: 'လုံခြုံရေးနှင့် App PIN Lock',
-      supBotPill: 'AI Support Bot', supOffPill: 'တာဝန်ရှိသူ (Live Officer)',
+      supBotPill: 'AI Support Bot', supOffPill: 'TIVO ONE Support',
       visaCountry: 'နိုင်ငံရွေးချယ်ပါ (Billing Country)', visaHolder: 'ကတ်ပိုင်ရှင်အမည်', visaNum: 'Visa ကတ်နံပါတ် (၁၆ လုံး)',
       visaExp: 'သက်တမ်း (MM/YY)', visaRef: 'ငွေပေးချေမှု Ref (ရှိလျှင်)', visaRcpt: 'ပြေစာဓာတ်ပုံ (ရှိလျှင်)',
       paySubmit: 'ငွေပေးချေပြီး အသက်သွင်းမည်'
@@ -19128,7 +19325,7 @@ sendTivoAI = async function() {
     if (!st.supportThreads[me.id]) {
       st.supportThreads[me.id] = {
         escalated: false, status: 'OPEN', unreadByUser: 0, unreadByCore: 0, updatedAt: Date.now(),
-        messages: [{ id: 'SB-INIT', sender: 'bot', text: 'မင်္ဂလာပါ။ TIVO ONE Support ဖြစ်ပါသည်။ AI Bot နှင့် မေးနိုင်သလို အပေါ်ရှိ "တာဝန်ရှိသူ (Live Officer)" ကို နှိပ်၍ စာ၊ ပုံ၊ အသံဖိုင်များဖြင့် တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။', mediaType: '', mediaData: '', time: Date.now() }]
+        messages: [{ id: 'SB-INIT', sender: 'bot', text: 'မင်္ဂလာပါ။ TIVO ONE Support ဖြစ်ပါသည်။ AI Bot နှင့် မေးနိုင်သလို အပေါ်ရှိ "TIVO ONE Support" ကို နှိပ်၍ စာ၊ ပုံ၊ အသံဖိုင်များဖြင့် တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။', mediaType: '', mediaData: '', time: Date.now() }]
       };
     }
     const th = st.supportThreads[me.id];
@@ -19193,7 +19390,7 @@ sendTivoAI = async function() {
         th.messages.sort((a, b) => (a.time || 0) - (b.time || 0));
         saveState(st);
         window.renderSupportMessages();
-        if (!silent) toast('တာဝန်ရှိသူထံမှ စာ/မီဒီယာအသစ် ဝင်ရောက်လာပါပြီ', 'ok');
+        /* v40: handled strictly once-only by unified official notification engine */
       }
     } catch (_) {}
   }
@@ -19251,7 +19448,7 @@ sendTivoAI = async function() {
       const replyTxt = (res.text || '').replace(/\[ESCALATE\]/gi, '').trim() || 'အကူအညီလိုအပ်ပါက အသေးစိတ် ထပ်မံမေးမြန်းနိုင်ပါသည်။';
       th.messages.push({ id: 'SB-' + Date.now(), sender: 'bot', text: replyTxt, mediaType: '', mediaData: '', time: Date.now() });
     } catch (_) {
-      th.messages.push({ id: 'SB-' + Date.now(), sender: 'bot', text: 'တာဝန်ရှိသူနှင့် တိုက်ရိုက်ဆက်သွယ်လိုပါက အပေါ်ရှိ "တာဝန်ရှိသူ (Live Officer)" ခလုတ်ကို နှိပ်၍ စာ၊ ပုံ၊ အသံ ပို့နိုင်ပါသည်။', mediaType: '', mediaData: '', time: Date.now() });
+      th.messages.push({ id: 'SB-' + Date.now(), sender: 'bot', text: 'တာဝန်ရှိသူနှင့် တိုက်ရိုက်ဆက်သွယ်လိုပါက အပေါ်ရှိ "TIVO ONE Support" ခလုတ်ကို နှိပ်၍ စာ၊ ပုံ၊ အသံ ပို့နိုင်ပါသည်။', mediaType: '', mediaData: '', time: Date.now() });
     }
     saveState(st);
     window.renderSupportMessages();
@@ -19324,11 +19521,11 @@ sendTivoAI = async function() {
       'White': 'အဖြူ',
       'Blue': 'အပြာ',
       'Black': 'အမဲ',
-      '4-Digit App PIN Lock': 'ဂဏန်း ၄ လုံး PIN လော့ခ်',
+      '4-Digit App PIN Lock': 'ဂဏန်း ၆ လုံး PIN နှင့် Pattern လော့ခ်',
       'Lock TIVO ONE with a personal 4-digit PIN': 'TIVO ONE ကို ဂဏန်း ၄ လုံး PIN ဖြင့် ပိတ်ထားမည်',
       'Privacy Screen Blur': 'စခရင်ဝါးထားမည့် လုံခြုံရေး',
       'Blur screen contents when switching apps': 'အခြား App ပြောင်းချိန်တွင် မျက်နှာပြင်ကို ဝါးထားမည်',
-      'Set / Change PIN': 'PIN သတ်မှတ် / ပြောင်းမည်',
+      'Set / Change PIN': 'PIN / Pattern သတ်မှတ်',
       'Lock Now': 'ယခု လော့ခ်ချမည်',
       'Lock-Screen & Screen-Off Push': 'ဖုန်းပိတ်ထားချိန် နိုတီဝင်စနစ်',
       'Enable Lock-Screen Push': 'Lock-Screen နိုတီ ဖွင့်မည်',
@@ -19504,7 +19701,7 @@ sendTivoAI = async function() {
           const prevTxt = last ? (last.text || (last.mediaType === 'image' ? '[Photo]' : '[Voice Note]')) : v23CanonThread.message;
           box.innerHTML = `
             <div class="sup-ticket-card" onclick="openSupportDrawer();switchSupportToLiveOfficer();" style="cursor:pointer;display:flex;align-items:center;gap:10px;">
-              <div class="sup-bot-av" style="width:40px;height:40px;"><img src="/admin-logo.png?v=39" alt="Officer"></div>
+              <div class="sup-bot-av" style="width:40px;height:40px;"><img src="/admin-logo.png?v=40" alt="Officer"></div>
               <div style="flex:1;min-width:0;">
                 <div class="row-between">
                   <strong style="font-size:13px;">TIVO Official Officer</strong>
@@ -19520,9 +19717,7 @@ sendTivoAI = async function() {
       // Check for new Officer message toast
       const srvMsgs = (v23CanonThread && Array.isArray(v23CanonThread.messages_json)) ? v23CanonThread.messages_json : [];
       const admCnt = srvMsgs.filter(m => m.sender === 'admin').length;
-      if (!silent && admCnt > v23LastSrvCount) {
-        toast(curLangCode === 'my' ? 'တာဝန်ရှိသူထံမှ စာအသစ် ဝင်ရောက်လာပါပြီ' : 'New reply from Support Officer', 'ok');
-      }
+      /* v40: handled strictly once-only by unified official notification engine */
       v23LastSrvCount = admCnt;
 
       if (document.getElementById('supportDrawer')?.classList.contains('open')) {
@@ -19556,7 +19751,7 @@ sendTivoAI = async function() {
         v23BotMessages = [{
           id: 'BOT-WELCOME', sender: 'bot',
           text: curLangCode === 'my'
-            ? 'မင်္ဂလာပါ။ TIVO ONE Support Bot ဖြစ်ပါသည်။ App အသုံးပြုပုံများကို မေးနိုင်သလို အပေါ်ရှိ "တာဝန်ရှိသူ (Live Officer)" ကို နှိပ်၍ စာ၊ ပုံ၊ အသံဖိုင်များဖြင့် တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။'
+            ? 'မင်္ဂလာပါ။ TIVO ONE Support Bot ဖြစ်ပါသည်။ App အသုံးပြုပုံများကို မေးနိုင်သလို အပေါ်ရှိ "TIVO ONE Support" ကို နှိပ်၍ စာ၊ ပုံ၊ အသံဖိုင်များဖြင့် တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။'
             : 'Hello! I am TIVO ONE Support Bot. Ask any app question here, or tap "Live Officer" above to message our team directly with text, photos, or voice notes.',
           time: Date.now()
         }];
@@ -19678,7 +19873,7 @@ sendTivoAI = async function() {
       const replyTxt = (res.text || '').replace(/\[ESCALATE\]/gi, '').trim() || 'အကူအညီလိုအပ်သည်ကို ထပ်မံမေးနိုင်ပါသည်။';
       v23BotMessages.push({ id: 'BB-' + Date.now(), sender: 'bot', text: replyTxt, time: Date.now() });
     } catch (_) {
-      v23BotMessages.push({ id: 'BB-' + Date.now(), sender: 'bot', text: 'တာဝန်ရှိသူနှင့် တိုက်ရိုက်ဆက်သွယ်ရန် အပေါ်ရှိ "တာဝန်ရှိသူ (Live Officer)" ကို နှိပ်ပါ။', time: Date.now() });
+      v23BotMessages.push({ id: 'BB-' + Date.now(), sender: 'bot', text: 'တာဝန်ရှိသူနှင့် တိုက်ရိုက်ဆက်သွယ်ရန် အပေါ်ရှိ "TIVO ONE Support" ကို နှိပ်ပါ။', time: Date.now() });
     }
     window.renderSupportMessages();
   };
@@ -20657,7 +20852,7 @@ sendTivoAI = async function() {
         const latest = admMsgs[admMsgs.length - 1];
         const body = (latest && latest.text) || (latest && latest.mediaType === 'image' ? 'Sent a photo' : 'Sent a voice message');
         await window.sendRealStatusBarNotification(
-          curLangCode === 'my' ? 'TIVO Support တာဝန်ရှိသူ' : 'TIVO Official Officer',
+          curLangCode === 'my' ? 'TIVO ONE Support' : 'TIVO Official Officer',
           body,
           'tivo-officer-reply',
           'support'
@@ -20814,7 +21009,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '39.0.0';
+  const APP_CLIENT_VERSION = '40.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -21141,7 +21336,7 @@ sendTivoAI = async function() {
         const latest = admMsgs[admMsgs.length - 1];
         const body = (latest && latest.text) || (latest && latest.mediaType === 'image' ? 'Sent a photo' : 'Sent a voice message');
         await window.sendRealStatusBarNotification(
-          curLangCode === 'my' ? 'TIVO Support တာဝန်ရှိသူ' : 'TIVO Official Officer',
+          curLangCode === 'my' ? 'TIVO ONE Support' : 'TIVO Official Officer',
           body,
           'tivo-officer-reply',
           'support'
@@ -24539,7 +24734,7 @@ sendTivoAI = async function() {
 
     // Ensure crisp v38 cache-busted logo
     document.querySelectorAll('img[src*="/app-logo.png"]').forEach(im => {
-      if (!im.src.includes('v=38')) im.src = '/app-logo.png?v=39';
+      if (!im.src.includes('v=38')) im.src = '/app-logo.png?v=40';
     });
 
     const vb = document.querySelector('#sec-about .badge.b-ind');
@@ -24631,8 +24826,8 @@ sendTivoAI = async function() {
         const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.ready.catch(() => null) : null;
         const opts = {
           body: safeBody,
-          icon: '/app-logo.png?v=39',
-          badge: '/app-logo.png?v=39',
+          icon: '/app-logo.png?v=40',
+          badge: '/app-logo.png?v=40',
           tag: detTag,
           renotify: false,
           timestamp: Date.now(),
@@ -24668,7 +24863,7 @@ sendTivoAI = async function() {
           _lastSeenSupMsgKey = sig;
           const drawerOpen = document.getElementById('supportDrawer')?.classList.contains('open');
           if (!drawerOpen) {
-            await window.sendRealStatusBarNotification('TIVO Support တာဝန်ရှိသူ', txt, 'tivo-sup-' + sig, 'settings');
+            await window.sendRealStatusBarNotification('TIVO ONE Support', txt, 'tivo-sup-' + sig, 'settings');
           }
         }
       }
@@ -24705,12 +24900,528 @@ sendTivoAI = async function() {
 
     // Ensure v39 cache-busted circular logos everywhere
     document.querySelectorAll('img[src*="/app-logo.png"]').forEach(im => {
-      if (!im.src.includes('v=39')) im.src = '/app-logo.png?v=39';
+      if (!im.src.includes('v=39')) im.src = '/app-logo.png?v=40';
     });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV39, 170));
   else setTimeout(bootV39, 170);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v40.0 — NATIVE GOOGLE PICKER, 6-DIGIT PIN + PATTERN LOCK,
+// DEEP STREET-LEVEL WORLD ZOOM, SMART UPGRADE/GO+ PILL & PLAY STORE WEB-ONLY
+// ============================================================================
+(function initTivoV40Master() {
+  const isInsideAndroidApk = () => Boolean(window.Capacitor || window.TivoAndroidNative || /;\s*wv\)/i.test(navigator.userAgent || ''));
+
+  // ---------------- A. NATIVE ANDROID IN-APP GOOGLE ACCOUNT PICKER HANDLER ----------------
+  window.onTivoNativeGoogleIdToken = async function(googleIdToken) {
+    if (!googleIdToken) return;
+    try {
+      if (typeof window.showAuthAlert === 'function') window.showAuthAlert('Google အကောင့်ဖြင့် တိုက်ရိုက်ဝင်ရောက်နေပါသည်...', 'info');
+      const fb = await getTivoFirebaseAuth();
+      const gCred = fb.GoogleAuthProvider.credential(googleIdToken);
+      const userCred = await fb.signInWithCredential(fb.auth, gCred);
+      await window.finishFirebaseSignIn(userCred, 'Google');
+      if (typeof window.showAuthAlert === 'function') window.showAuthAlert('');
+      toast(curLangCode === 'my' ? 'Google အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ' : 'Signed in with Google', 'ok');
+    } catch (e) {
+      if (typeof window.showAuthAlert === 'function') window.showAuthAlert('Google ဝင်ရောက်မှု မအောင်မြင်ပါ — ထပ်မံကြိုးစားပါ', 'err');
+    }
+  };
+
+  // ---------------- B. SMART TOP-RIGHT PLAN BUTTON ("အဆင့်မြှင့်တင်ပါ" / "TIVO GO" / "GO PLUS") ----------------
+  const _origRefreshPlan40 = window.refreshPlanIndicators;
+  window.refreshPlanIndicators = function() {
+    if (typeof _origRefreshPlan40 === 'function') _origRefreshPlan40();
+    const me = (typeof getMe === 'function') ? getMe() : null;
+    const pCode = (me && typeof getUserActivePlan === 'function') ? String(getUserActivePlan(me) || 'FREE').toUpperCase() : 'FREE';
+    const hdrPill = document.getElementById('hdrPlanPill');
+    if (hdrPill) {
+      const isMy = (curLangCode || 'my') === 'my';
+      if (pCode === 'PLUS' || pCode === 'GO_PLUS' || pCode === 'GO PLUS') {
+        hdrPill.className = 'plan-pill p-plus';
+        hdrPill.textContent = 'GO PLUS';
+      } else if (pCode === 'GO') {
+        hdrPill.className = 'plan-pill p-go';
+        hdrPill.textContent = 'TIVO GO';
+      } else {
+        hdrPill.className = 'plan-pill p-free';
+        hdrPill.textContent = isMy ? 'အဆင့်မြှင့်တင်ပါ' : 'Upgrade';
+      }
+    }
+  };
+
+  // Real Server Billing & Order History Sync (ensures purchased GO / GO PLUS shows immediately!)
+  async function syncBillingAndOrdersV40() {
+    const me = (typeof getMe === 'function') ? getMe() : null;
+    if (!me) return;
+    try {
+      const d = await tivoMessengerRequest('/api/billing/my-status');
+      if (!d) return;
+      const srvPlan = String(d.plan || 'FREE').toUpperCase();
+      const expMs = d.planExpiresAt ? new Date(d.planExpiresAt).getTime() : 0;
+      const stMs = d.planStartedAt ? new Date(d.planStartedAt).getTime() : Date.now();
+      if (srvPlan !== 'FREE' && (!expMs || expMs > Date.now())) {
+        me.plan = srvPlan;
+        me.planActivatedAt = stMs;
+        me.planExpiresAt = expMs || (Date.now() + 30 * 86400000);
+      } else if (srvPlan === 'FREE' && me.planExpiresAt && me.planExpiresAt <= Date.now()) {
+        me.plan = 'FREE';
+      }
+      if (Array.isArray(d.orders) && st) {
+        const mapped = d.orders.map(o => ({
+          id: o.id,
+          userId: me.id,
+          plan: o.plan,
+          months: Number(o.months || 1),
+          amount: Number(o.amount || 0),
+          currency: o.currency || 'MMK',
+          method: o.method || 'kbzpay',
+          txRef: o.tx_ref || '',
+          status: String(o.status || 'pending').toUpperCase(),
+          createdAt: o.created_at ? new Date(o.created_at).getTime() : Date.now()
+        }));
+        const others = (st.payments || []).filter(p => p.userId !== me.id);
+        st.payments = [...mapped, ...others];
+      }
+      saveState(st);
+      window.refreshPlanIndicators();
+    } catch (_) {}
+  }
+
+  // ---------------- C. FULL 6-DIGIT PIN + 3x3 INTERACTIVE DRAW PATTERN LOCK ----------------
+  const PIN6_KEY = 'TIVO_APP_PIN6_V40';
+  const PAT_KEY = 'TIVO_APP_PATTERN_V40';
+  const LOCK_TYPE_KEY = 'TIVO_APP_LOCK_TYPE_V40'; // 'pin' | 'pattern'
+  const LOCK_ON_KEY = 'TIVO_APP_PIN_ON_V15';
+
+  let lockMode = 'unlock'; // 'setup' | 'unlock'
+  let lockType = 'pin';    // 'pin' | 'pattern'
+  let pinBuf6 = '';
+  let pinFirstEntry = '';
+  let patSeq = [];
+  let patFirstEntry = '';
+  let patDrawing = false;
+
+  const NODE_CENTERS = [
+    [40, 40], [120, 40], [200, 40],
+    [40, 120], [120, 120], [200, 120],
+    [40, 200], [120, 200], [200, 200]
+  ];
+
+  function hasAnyLockConfigured() {
+    return Boolean(localStorage.getItem(PIN6_KEY) || localStorage.getItem(PAT_KEY) || localStorage.getItem('TIVO_APP_PIN_V15'));
+  }
+
+  function updatePinDots6() {
+    document.querySelectorAll('#pinDots span').forEach((sp, i) => sp.classList.toggle('filled', i < pinBuf6.length));
+  }
+
+  function renderPatternSvg(curPt = null, isErr = false) {
+    const svg = document.getElementById('patternSvg');
+    if (!svg) return;
+    if (!patSeq.length) { svg.innerHTML = ''; return; }
+    const pts = patSeq.map(i => NODE_CENTERS[i]);
+    let d = `M ${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) d += ` L ${pts[i][0]} ${pts[i][1]}`;
+    if (curPt) d += ` L ${curPt.x} ${curPt.y}`;
+    const stroke = isErr ? '#dc2626' : '#2563eb';
+    svg.innerHTML = `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>`;
+  }
+
+  function resetPatternVisual(isErr = false) {
+    const nodes = document.querySelectorAll('#patternGrid .pat-node');
+    if (isErr) {
+      nodes.forEach(n => { if (n.classList.contains('active')) n.classList.add('err'); });
+      renderPatternSvg(null, true);
+      setTimeout(() => {
+        patSeq = [];
+        nodes.forEach(n => n.classList.remove('active', 'err'));
+        renderPatternSvg(null, false);
+      }, 480);
+    } else {
+      patSeq = [];
+      nodes.forEach(n => n.classList.remove('active', 'err'));
+      renderPatternSvg(null, false);
+    }
+  }
+
+  function finishPatternStroke() {
+    if (!patDrawing) return;
+    patDrawing = false;
+    renderPatternSvg(null, false);
+    if (patSeq.length < 4) {
+      toast('အနည်းဆုံး အစက် ၄ ခု ချိတ်ဆက်ဆွဲပါ', 'warn');
+      return resetPatternVisual(true);
+    }
+    const seqStr = patSeq.join('-');
+    if (lockMode === 'setup') {
+      if (!patFirstEntry) {
+        patFirstEntry = seqStr;
+        const sub = document.getElementById('pinLockSub');
+        if (sub) sub.textContent = 'အတည်ပြုရန် တူညီသော Pattern ကို နောက်တစ်ကြိမ် ပြန်ဆွဲပါ';
+        const hint = document.getElementById('patternHintTxt');
+        if (hint) hint.textContent = 'အတည်ပြုရန် ထပ်မံဆွဲပါ';
+        resetPatternVisual(false);
+      } else if (patFirstEntry === seqStr) {
+        localStorage.setItem(PAT_KEY, seqStr);
+        localStorage.setItem(LOCK_TYPE_KEY, 'pattern');
+        localStorage.setItem(LOCK_ON_KEY, '1');
+        patFirstEntry = '';
+        resetPatternVisual(false);
+        window.closePinOverlay();
+        if (typeof refreshSecurityUI === 'function') refreshSecurityUI();
+        toast('Pattern လော့ခ် သတ်မှတ်ပြီးပါပြီ', 'ok');
+      } else {
+        patFirstEntry = '';
+        toast('Pattern နှစ်ခု မတူညီပါ — ပြန်လည်ဆွဲပါ', 'err');
+        const sub = document.getElementById('pinLockSub');
+        if (sub) sub.textContent = 'မတူညီပါ — Pattern အသစ် ပြန်ဆွဲပါ';
+        resetPatternVisual(true);
+      }
+    } else {
+      const saved = localStorage.getItem(PAT_KEY) || '';
+      if (seqStr === saved) {
+        resetPatternVisual(false);
+        window.closePinOverlay();
+      } else {
+        toast('Pattern မှားနေပါသည်', 'err');
+        resetPatternVisual(true);
+      }
+    }
+  }
+
+  function bindPatternEvents() {
+    const pad = document.getElementById('patternPad');
+    if (!pad || pad.dataset.v40Bound === '1') return;
+    pad.dataset.v40Bound = '1';
+
+    function getLocalPt(ev) {
+      const r = pad.getBoundingClientRect();
+      const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+      const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+      return {
+        x: Math.max(0, Math.min(240, ((clientX - r.left) / r.width) * 240)),
+        y: Math.max(0, Math.min(240, ((clientY - r.top) / r.height) * 240))
+      };
+    }
+
+    function hitCheck(pt) {
+      for (let i = 0; i < NODE_CENTERS.length; i++) {
+        if (patSeq.includes(i)) continue;
+        const dx = pt.x - NODE_CENTERS[i][0];
+        const dy = pt.y - NODE_CENTERS[i][1];
+        if (Math.sqrt(dx * dx + dy * dy) <= 29) {
+          patSeq.push(i);
+          const node = pad.querySelector(`.pat-node[data-idx="${i}"]`);
+          if (node) node.classList.add('active');
+          if (typeof window.tivoVibrate === 'function') window.tivoVibrate([20]);
+          break;
+        }
+      }
+      renderPatternSvg(pt, false);
+    }
+
+    pad.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+      patDrawing = true;
+      patSeq = [];
+      pad.querySelectorAll('.pat-node').forEach(n => n.classList.remove('active', 'err'));
+      hitCheck(getLocalPt(e));
+    });
+    pad.addEventListener('pointermove', (e) => {
+      if (!patDrawing) return;
+      e.preventDefault();
+      hitCheck(getLocalPt(e));
+    });
+    pad.addEventListener('pointerup', finishPatternStroke);
+    pad.addEventListener('pointercancel', finishPatternStroke);
+  }
+
+  function buildPinKeypad6() {
+    const kp = document.getElementById('pinKeypad');
+    if (!kp) return;
+    kp.innerHTML = '';
+    ['1','2','3','4','5','6','7','8','9','C','0','←'].forEach(k => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pin-key'; b.textContent = k;
+      b.onclick = () => onPinKey6(k);
+      kp.appendChild(b);
+    });
+  }
+
+  function onPinKey6(k) {
+    if (k === 'C') pinBuf6 = '';
+    else if (k === '←') pinBuf6 = pinBuf6.slice(0, -1);
+    else if (pinBuf6.length < 6) pinBuf6 += k;
+    updatePinDots6();
+
+    const saved6 = localStorage.getItem(PIN6_KEY) || '';
+    const legacy4 = localStorage.getItem('TIVO_APP_PIN_V15') || '';
+    const targetLen = (lockMode === 'unlock' && !saved6 && legacy4.length === 4) ? 4 : 6;
+
+    if (pinBuf6.length === targetLen) {
+      if (lockMode === 'setup') {
+        if (!pinFirstEntry) {
+          pinFirstEntry = pinBuf6;
+          pinBuf6 = '';
+          updatePinDots6();
+          const sub = document.getElementById('pinLockSub');
+          if (sub) sub.textContent = 'အတည်ပြုရန် ဂဏန်း ၆ လုံးကို နောက်တစ်ကြိမ် ပြန်ရိုက်ပါ';
+        } else if (pinFirstEntry === pinBuf6) {
+          localStorage.setItem(PIN6_KEY, pinBuf6);
+          localStorage.setItem(LOCK_TYPE_KEY, 'pin');
+          localStorage.setItem(LOCK_ON_KEY, '1');
+          pinFirstEntry = ''; pinBuf6 = ''; updatePinDots6();
+          window.closePinOverlay();
+          if (typeof refreshSecurityUI === 'function') refreshSecurityUI();
+          toast('ဂဏန်း ၆ လုံး PIN လော့ခ် သတ်မှတ်ပြီးပါပြီ', 'ok');
+        } else {
+          pinFirstEntry = ''; pinBuf6 = ''; updatePinDots6();
+          const sub = document.getElementById('pinLockSub');
+          if (sub) sub.textContent = 'PIN မတူညီပါ — ဂဏန်း ၆ လုံးအသစ် ပြန်ရိုက်ပါ';
+          toast('PIN နှစ်ခု မတူညီပါ', 'err');
+        }
+      } else {
+        const expected = saved6 || legacy4;
+        if (pinBuf6 === expected) {
+          pinBuf6 = ''; updatePinDots6();
+          window.closePinOverlay();
+        } else {
+          pinBuf6 = ''; updatePinDots6();
+          toast('PIN မှားနေပါသည်', 'err');
+        }
+      }
+    }
+  }
+
+  window.setAppLockTypeUI = function(type) {
+    lockType = (type === 'pattern') ? 'pattern' : 'pin';
+    pinBuf6 = ''; pinFirstEntry = ''; patFirstEntry = '';
+    updatePinDots6();
+    resetPatternVisual(false);
+    document.getElementById('lockTabPin')?.classList.toggle('active', lockType === 'pin');
+    document.getElementById('lockTabPattern')?.classList.toggle('active', lockType === 'pattern');
+    const pinPane = document.getElementById('lockPinPane');
+    const patPane = document.getElementById('lockPatternPane');
+    if (pinPane) pinPane.style.display = (lockType === 'pin') ? 'flex' : 'none';
+    if (patPane) patPane.style.display = (lockType === 'pattern') ? 'flex' : 'none';
+    const title = document.getElementById('pinLockTitle');
+    const sub = document.getElementById('pinLockSub');
+    if (lockMode === 'setup') {
+      if (title) title.textContent = (lockType === 'pattern') ? 'Pattern လော့ခ် ဆွဲသတ်မှတ်မည်' : 'ဂဏန်း ၆ လုံး PIN သတ်မှတ်မည်';
+      if (sub) sub.textContent = (lockType === 'pattern') ? 'အနည်းဆုံး အစက် ၄ ခုကို လက်ဖြင့်ဆွဲချိတ်ပါ' : 'ကိုယ်ပိုင် ဂဏန်း ၆ လုံး ရိုက်ထည့်ပါ';
+    } else {
+      if (title) title.textContent = (lockType === 'pattern') ? 'TIVO ONE Pattern ဆွဲဖွင့်ပါ' : 'TIVO ONE 6-Digit PIN ထည့်ပါ';
+      if (sub) sub.textContent = (lockType === 'pattern') ? 'သတ်မှတ်ထားသော Pattern ကို လက်ဖြင့်ဆွဲပါ' : 'လော့ခ်ဖွင့်ရန် ဂဏန်း ၆ လုံး ရိုက်ထည့်ပါ';
+    }
+    bindPatternEvents();
+  };
+
+  window.openPinSetupModal = function() {
+    buildPinKeypad6();
+    bindPatternEvents();
+    lockMode = 'setup';
+    const sw = document.getElementById('lockModeSwitch');
+    if (sw) sw.style.display = 'grid';
+    document.getElementById('btnPinCancel').style.display = 'inline-flex';
+    const curType = localStorage.getItem(LOCK_TYPE_KEY) || 'pin';
+    window.setAppLockTypeUI(curType);
+    document.getElementById('pinLockOverlay').classList.add('open');
+  };
+
+  window.lockAppNow = function() {
+    if (!hasAnyLockConfigured()) return window.openPinSetupModal();
+    buildPinKeypad6();
+    bindPatternEvents();
+    lockMode = 'unlock';
+    const hasPin = Boolean(localStorage.getItem(PIN6_KEY) || localStorage.getItem('TIVO_APP_PIN_V15'));
+    const hasPat = Boolean(localStorage.getItem(PAT_KEY));
+    const sw = document.getElementById('lockModeSwitch');
+    if (sw) sw.style.display = (hasPin && hasPat) ? 'grid' : 'none';
+    document.getElementById('btnPinCancel').style.display = 'none';
+    const prefType = localStorage.getItem(LOCK_TYPE_KEY) || (hasPat && !hasPin ? 'pattern' : 'pin');
+    window.setAppLockTypeUI(prefType);
+    document.getElementById('pinLockOverlay').classList.add('open');
+  };
+
+  window.toggleAppPinLock = function() {
+    const isOn = localStorage.getItem(LOCK_ON_KEY) === '1';
+    if (!isOn && !hasAnyLockConfigured()) {
+      return window.openPinSetupModal();
+    }
+    localStorage.setItem(LOCK_ON_KEY, isOn ? '0' : '1');
+    if (typeof refreshSecurityUI === 'function') refreshSecurityUI();
+    toast(isOn ? 'App Lock ပိတ်ထားပါပြီ' : 'App Lock ဖွင့်ထားပါပြီ', 'ok');
+  };
+
+  // ---------------- D. WORLD ATLAS DEEP INFINITE ZOOM (3D EARTH -> 21x STREET-LEVEL SATELLITE HYBRID!) ----------------
+  let worldSatZoom = 6;
+  let worldSatLat = 16.8409;
+  let worldSatLon = 96.1735;
+  let worldDeepMode = '3d';
+
+  function updateSatIframe(lat, lon, z) {
+    const fr = document.getElementById('worldLiveSatFrame');
+    if (!fr) return;
+    worldSatLat = Number.isFinite(Number(lat)) ? Number(lat) : worldSatLat;
+    worldSatLon = Number.isFinite(Number(lon)) ? Number(lon) : worldSatLon;
+    worldSatZoom = Math.min(21, Math.max(2, Math.round(z)));
+    // t=h = Official Satellite + Street/Building Hybrid Map up to Zoom 21 (individual roofs/roads)!
+    fr.src = `https://maps.google.com/maps?q=${worldSatLat.toFixed(6)},${worldSatLon.toFixed(6)}&t=h&z=${worldSatZoom}&output=embed`;
+    const pl = document.getElementById('globePinLabel');
+    if (pl) {
+      pl.style.display = 'block';
+      pl.textContent = `ဂြိုဟ်တုမြေပုံ Zoom ${worldSatZoom}x / 21x • ${worldSatLat.toFixed(4)}, ${worldSatLon.toFixed(4)}`;
+    }
+  }
+
+  const _origSetWorldMode40 = window.setWorldGlobeMode;
+  window.setWorldGlobeMode = function(mode) {
+    worldDeepMode = mode;
+    if (typeof _origSetWorldMode40 === 'function') _origSetWorldMode40(mode);
+    // Keep zoom/reset/fullscreen toolbar ALWAYS visible in both 3D & Satellite modes!
+    const ct = document.getElementById('globe3dCtrls');
+    if (ct) ct.style.display = 'flex';
+    const spBtn = document.getElementById('btnGlobeSpin');
+    if (spBtn) spBtn.style.display = (mode === 'sat') ? 'none' : 'inline-flex';
+    if (mode === 'sat') {
+      const la = (curLoc && Number.isFinite(Number(curLoc.lat))) ? Number(curLoc.lat) : worldSatLat;
+      const lo = (curLoc && Number.isFinite(Number(curLoc.lon))) ? Number(curLoc.lon) : worldSatLon;
+      updateSatIframe(la, lo, Math.max(worldSatZoom, 6));
+    }
+  };
+
+  window.zoomWorldDeep = function(step) {
+    if (worldDeepMode === 'sat') {
+      const nextZ = worldSatZoom + (step > 0 ? 2 : -2);
+      if (nextZ < 3) {
+        window.setWorldGlobeMode('3d');
+        return;
+      }
+      updateSatIframe(worldSatLat, worldSatLon, nextZ);
+      return;
+    }
+    // In 3D Globe mode: zoom deeper and seamlessly transition into high-res 21x Satellite when zooming past 3.0!
+    if (typeof window.zoomGlobe3D === 'function') {
+      window.zoomGlobe3D(step > 0 ? 0.45 : -0.45);
+    }
+    window._v40GlobeStep = Math.max(0, (window._v40GlobeStep || 0) + (step > 0 ? 1 : -1));
+    if (step > 0 && window._v40GlobeStep >= 4) {
+      window._v40GlobeStep = 3;
+      worldSatZoom = 10;
+      window.setWorldGlobeMode('sat');
+    }
+  };
+
+  window.zoomWorldMaxStreet = function() {
+    const la = (curLoc && Number.isFinite(Number(curLoc.lat))) ? Number(curLoc.lat) : worldSatLat;
+    const lo = (curLoc && Number.isFinite(Number(curLoc.lon))) ? Number(curLoc.lon) : worldSatLon;
+    worldSatZoom = 19;
+    window.setWorldGlobeMode('sat');
+    updateSatIframe(la, lo, 19);
+    toast('အနီးကပ်ဆုံး ဂြိုဟ်တုမြေပုံ (19x–21x) သို့ ချဲ့ထားပါပြီ', 'ok');
+  };
+
+  const _origFocusGlobe40 = window.focusGlobeOn;
+  window.focusGlobeOn = function(lat, lon, label = '') {
+    worldSatLat = Number(lat) || worldSatLat;
+    worldSatLon = Number(lon) || worldSatLon;
+    if (typeof _origFocusGlobe40 === 'function') _origFocusGlobe40(lat, lon, label);
+    if (worldDeepMode === 'sat') {
+      updateSatIframe(worldSatLat, worldSatLon, Math.max(worldSatZoom, 12));
+    }
+  };
+
+  const _origExpandGlobe40 = window.toggleGlobeFullscreen;
+  window.toggleGlobeFullscreen = function() {
+    if (typeof _origExpandGlobe40 === 'function') _origExpandGlobe40();
+    const stage = document.getElementById('worldGlobeStage');
+    const tb = document.querySelector('.globe-toolbar-v38');
+    if (stage && tb) tb.classList.toggle('is-expanded', stage.classList.contains('expanded'));
+  };
+
+  // ---------------- E. WEB-ONLY GOOGLE PLAY DOWNLOAD BUTTON (HIDDEN INSIDE APK!) ----------------
+  let cachedPlayStoreUrl = 'https://play.google.com/store/apps/details?id=com.tivoone.app';
+  let cachedApkFallbackUrl = 'https://github.com/yarsa2509-cell/TIVO-ONE/releases/latest';
+
+  function applyWebOnlyPlayStoreVisibility() {
+    const inApk = isInsideAndroidApk();
+    const apkBtn = document.getElementById('btnDownloadApkAbout');
+    if (apkBtn) {
+      if (inApk) {
+        apkBtn.style.display = 'none';
+        const pair = apkBtn.closest('.about-btn-pair');
+        if (pair) pair.style.gridTemplateColumns = '1fr';
+      } else {
+        apkBtn.style.display = 'inline-flex';
+        apkBtn.textContent = 'Google Play မှ ဒေါင်းမည်';
+      }
+    }
+  }
+
+  window.downloadOfficialApk = function() {
+    if (isInsideAndroidApk()) {
+      return toast('သင်သည် TIVO ONE Official App ကို အသုံးပြုနေပါပြီ', 'ok');
+    }
+    const target = cachedPlayStoreUrl || cachedApkFallbackUrl;
+    window.open(target, '_blank', 'noopener');
+  };
+
+  // ---------------- F. STRICT ZERO-OVERLAP SCREEN SWITCHER ----------------
+  const _origGoScreen40 = window.goScreen;
+  window.goScreen = function(id) {
+    // Always close any open drawers, modals, or expanded globe before switching screen!
+    document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open'));
+    document.getElementById('aiHistDrawerBg')?.classList.remove('open');
+    document.getElementById('supportDrawer')?.classList.remove('open');
+    document.getElementById('voiceOrbOverlay')?.classList.remove('open');
+    document.getElementById('worldGlobeStage')?.classList.remove('expanded');
+    document.querySelector('.globe-toolbar-v38')?.classList.remove('is-expanded');
+    if (typeof _origGoScreen40 === 'function') _origGoScreen40(id);
+    window.refreshPlanIndicators();
+  };
+
+  // ---------------- G. BOOT v40 ----------------
+  function bootV40() {
+    applyWebOnlyPlayStoreVisibility();
+    window.refreshPlanIndicators();
+    syncBillingAndOrdersV40();
+    setInterval(syncBillingAndOrdersV40, 25000);
+
+    // Fetch public Play Store URL from backend
+    fetch((window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '') + '/api/platform/public-config')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        const c = d && d.controls;
+        if (c && c.playStoreUrl) cachedPlayStoreUrl = c.playStoreUrl;
+        if (c && c.apkDownloadUrl) cachedApkFallbackUrl = c.apkDownloadUrl;
+      }).catch(() => {});
+
+    // Tune default AI voice speed slightly warmer & livelier like Gemini Live
+    if (!localStorage.getItem('TIVO_VOICE_SPEED_V20')) {
+      localStorage.setItem('TIVO_VOICE_SPEED_V20', '1.08');
+    }
+
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 40.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 40.0 • တရားဝင်အတည်ပြုချက်နှင့် Update' : 'Version 40.0 • Official Verification & Updates';
+    const upLbl = document.getElementById('aboutUpdateStatusLbl');
+    if (upLbl) upLbl.textContent = 'Up to date — v40.0.0';
+
+    document.querySelectorAll('img[src*="/app-logo.png"]').forEach(im => {
+      if (!im.src.includes('v=40')) im.src = '/app-logo.png?v=40';
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV40, 160));
+  else setTimeout(bootV40, 160);
 })();
 
 </script>

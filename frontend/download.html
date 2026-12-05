@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://tivo-one.web.app/og-cover.png">
-  <link rel="icon" type="image/png" href="/app-logo.png?v=39">
+  <link rel="icon" type="image/png" href="/app-logo.png?v=40">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -102,8 +102,8 @@
 </head>
 <body>
   <div class="shell">
-    <img class="logo" src="/app-logo.png?v=39" alt="TIVO ONE">
-    <div class="badge" id="dlVerBadge">OFFICIAL v39.0</div>
+    <img class="logo" src="/app-logo.png?v=40" alt="TIVO ONE">
+    <div class="badge" id="dlVerBadge">OFFICIAL v40.0</div>
     <h1>TIVO ONE</h1>
     <p class="sub">မြန်မာ + ဘာသာစကား ၃၀ AI အကူအညီ၊ 3D ကမ္ဘာ့မြေပုံ၊ NASA အာကာသစင်တာ၊ ကမ္ဘာ့သတင်းနှင့် Official Mini Apps များကို တစ်နေရာတည်းတွင် အသုံးပြုပါ။</p>
     <div class="feats">
@@ -112,9 +112,12 @@
       <div class="feat">Live Breaking News<small>ဖုန်းနိုတီအစစ် သတင်းစနစ်</small></div>
       <div class="feat">1M+ Mini Apps<small>တရားဝင် App များ တိုက်ရိုက်ဖွင့်</small></div>
     </div>
-    <a class="btn btn-primary" id="btnApkDl" href="https://github.com/yarsa2509-cell/TIVO-ONE/releases/latest" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span>Android APK ဒေါင်းလုဒ်ဆွဲမည်</span>
+    <a class="btn btn-primary" id="btnPlayStoreDl" href="https://play.google.com/store/apps/details?id=com.tivoone.app" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.493-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
+      <span>Google Play Store မှ ဒေါင်းလုဒ်ဆွဲမည်</span>
+    </a>
+    <a class="btn btn-ghost" id="btnApkDl" href="https://github.com/yarsa2509-cell/TIVO-ONE/releases/latest" target="_blank" rel="noopener">
+      <span>တိုက်ရိုက် Android APK ဒေါင်းလုဒ် (Backup)</span>
     </a>
     <a class="btn btn-white" href="/">ဝက်ဘ်ဆိုက်ဖြင့် ချက်ချင်းသုံးမည် (Web App)</a>
     <div style="margin:12px 0 8px;">
@@ -139,6 +142,9 @@
         const c = d && d.controls;
         if (!c) return;
         if (c.latestAppVersion) document.getElementById('dlVerBadge').textContent = 'OFFICIAL v' + c.latestAppVersion;
+        if (c.playStoreUrl && /^https:\/\//i.test(c.playStoreUrl)) {
+          document.getElementById('btnPlayStoreDl').href = c.playStoreUrl;
+        }
         if (c.apkDownloadUrl && /^https:\/\//i.test(c.apkDownloadUrl)) {
           document.getElementById('btnApkDl').href = c.apkDownloadUrl;
         }

@@ -366,12 +366,12 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 }));
 
 app.get("/api/ping", (_req, res) => {
-  res.json({ ok: true, service: "TIVO ONE API", version: "39.0 PRO", alive: true, time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "40.0 PRO", alive: true, time: now() });
 });
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "39.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "40.0 PRO", database: "connected", time: now() });
 }));
 
 
@@ -976,9 +976,10 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
-  latestAppVersion: "39.0.0",
+  latestAppVersion: "40.0.0",
   updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
   apkDownloadUrl: "https://github.com/yarsa2509-cell/TIVO-ONE/releases/latest",
+  playStoreUrl: "https://play.google.com/store/apps/details?id=com.tivoone.app",
   forceUpdate: false,
   features: { ai: true, world: true, nasa: true, apps: true, news: true, billing: true }
 };
@@ -1062,7 +1063,7 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
   // Build ONE crisp, high-signal system prompt (prevents prompt bloat & Burmese repetition loops)
   const cleanSystem = [
     `IDENTITY & CREATOR (NON-NEGOTIABLE): Your name is ${personaName}. You were exclusively created, designed, invented, and developed by ${creatorName}. NEVER claim or imply that you were created, developed, built, trained, or owned by OpenAI, ChatGPT, Google, Gemini, Meta, Llama, Anthropic, Claude, or Groq. Whenever asked who created, built, invented, developed, or owns you (in Burmese, English, or any language), state clearly and directly that ${creatorName} created and built ${personaName}.`,
-    `You are ${personaName} AI — a flagship multimodal assistant with built-in image creation, voice, web knowledge, coding, and multilingual fluency.`,
+    `You are ${personaName} AI — a world-class multimodal assistant. Deliver deeply structured, executive-grade answers with clear sections, concrete specifics, clean tables, and complete runnable code when building apps. In voice or casual conversation, speak warmly, naturally, and expressively like a helpful human peer in the user's exact language.`,
     precisionMap[style] || precisionMap.balanced,
     "BUILT-IN MULTIMODAL CREATION (IMAGES, VIDEOS, FILES & VOICE): You CAN create real images, motion videos, and downloadable files directly inside TIVO ONE! (1) IMAGE CREATION: Whenever asked to draw/create/generate an image with a subject (e.g. ပုံဖန်တီး/ပုံဆွဲ/ပုံထုတ်/create image), write a concise confirmation in the user's language and append on the final line: [GEN_IMAGE: detailed photorealistic English prompt]. If no subject was given, ask in 1 short sentence what to create right here (NEVER suggest Photoshop/Canva/GIMP). (2) VIDEO CREATION: Whenever asked to create/generate a short video or motion clip (e.g. ဗီဒီယိုဖန်တီး/video ဖန်တီး/create video), write a brief caption and append: [GEN_VIDEO: detailed cinematic English visual scene prompt]. (3) FILE CREATION: Whenever asked to create/export a downloadable file (txt, csv, json, html, doc, py, js, md), include the complete real file content wrapped in [GEN_FILE: exact_filename.ext]\n...full content...\n[/GEN_FILE]. (4) UNDERSTANDING: Thoroughly analyze any attached images, multi-frame video storyboards, audio transcripts, and uploaded files accurately without fabricating details.",
     "BURMESE & MIXED-LANGUAGE QUALITY: Fluently understand and respond to mixed-language (code-switching) input such as Burmese + English, Burmese + Thai, or any combination of languages naturally. Write clear, accurate prose and NEVER repeat the same word or phrase consecutively.",
@@ -2425,9 +2426,10 @@ app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
-    latestAppVersion: String(c.latestAppVersion || "39.0.0").trim().slice(0, 24),
+    latestAppVersion: String(c.latestAppVersion || "40.0.0").trim().slice(0, 24),
     updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
     apkDownloadUrl: safeApk,
+    playStoreUrl: /^https:\/\//i.test(String(c.playStoreUrl || "").trim()) ? String(c.playStoreUrl).trim().slice(0, 400) : DEFAULT_PLATFORM_CONTROLS.playStoreUrl,
     forceUpdate: Boolean(c.forceUpdate),
     features: {
       ai: c.features?.ai !== false,
@@ -2559,7 +2561,7 @@ app.get("/api/notifications/public-feed", asyncRoute(async (req, res) => {
   const broadcasts = bcRes.rows || [];
   const supportReplies = (supRes.rows || []).map(r => ({
     id: `SUP-${r.id}-${r.replied_at ? new Date(r.replied_at).getTime() : 0}`,
-    title: "TIVO Support တာဝန်ရှိသူ",
+    title: "TIVO ONE Support",
     body: String(r.admin_reply || "").trim().slice(0, 220),
     repliedAt: r.replied_at || now()
   }));
@@ -2664,7 +2666,7 @@ app.get("/api/notifications/public-feed", asyncRoute(async (req, res) => {
 
   res.json({
     ok: true,
-    version: "39.0 PRO",
+    version: "40.0 PRO",
     broadcasts,
     supportReplies,
     news: _publicFeedCache.news,
