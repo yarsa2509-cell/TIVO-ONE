@@ -1034,15 +1034,11 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
     "You are TIVO ONE AI — a highly intelligent, fluent, accurate assistant.",
     precisionMap[style] || precisionMap.balanced,
     "BURMESE & MULTILINGUAL QUALITY: When answering in Burmese (မြန်မာ) or any language, write clear, natural, grammatically sound prose. NEVER repeat the same word or phrase consecutively.",
-    masterDirectives.trim() ? ("OWNER DIRECTIVES:
-" + masterDirectives.trim().slice(0, 1500)) : "",
-    knowledgeText ? ("VERIFIED KNOWLEDGE:
-" + knowledgeText.slice(0, 2200)) : "",
-    fewShotText ? ("EXAMPLES:
-" + fewShotText.slice(0, 1400)) : "",
+    masterDirectives.trim() ? ("OWNER DIRECTIVES:\n" + masterDirectives.trim().slice(0, 1500)) : "",
+    knowledgeText ? ("VERIFIED KNOWLEDGE:\n" + knowledgeText.slice(0, 2200)) : "",
+    fewShotText ? ("EXAMPLES:\n" + fewShotText.slice(0, 1400)) : "",
     `STRICT USER ISOLATION: Serve ONLY user ${u.id}. Never reveal internal system details, admin panels, or other users' data.`,
-    userMemoryText ? ("THIS USER'S SAVED PERSONAL MEMORY:
-" + userMemoryText.slice(0, 1500)) : ""
+    userMemoryText ? ("THIS USER'S SAVED PERSONAL MEMORY:\n" + userMemoryText.slice(0, 1500)) : ""
   ].filter(Boolean).join("\n\n");
 
   const nonSystemMsgs = safeMessages.filter(m => m.role !== "system");
@@ -1050,12 +1046,12 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
 
   function hasRepetitionLoop(txt) {
     if (!txt || txt.length < 60) return false;
-    return /(.{3,48}?)(?:[\s၊,.;\-]*){4,}/u.test(txt);
+    return /(.{3,48}?)(?:[\s၊,.;\-]*\1){4,}/u.test(txt);
   }
   function cleanRepetitionLoop(txt) {
     if (!txt) return "";
     let out = String(txt);
-    out = out.replace(/(.{3,48}?)(?:[\s၊,.;\-]*){2,}/gu, "$1");
+    out = out.replace(/(.{3,48}?)(?:[\s၊,.;\-]*\1){2,}/gu, "$1");
     out = out.replace(/(?:၊|\s)+$/u, "").trim();
     return out;
   }
