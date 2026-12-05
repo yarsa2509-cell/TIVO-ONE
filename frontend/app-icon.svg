@@ -1,24 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0E172A"/>
-      <stop offset="55%" stop-color="#09090B"/>
-      <stop offset="100%" stop-color="#132554"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#60A5FA"/>
-      <stop offset="50%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#1D4ED8"/>
-    </linearGradient>
-    <linearGradient id="star" x1="15%" y1="10%" x2="85%" y2="90%">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="58%" stop-color="#DBEAFE"/>
-      <stop offset="100%" stop-color="#60A5FA"/>
-    </linearGradient>
+    <radialGradient id="bgGrad" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="65%" stop-color="#090d1a"/>
+      <stop offset="100%" stop-color="#05070e"/>
+    </radialGradient>
   </defs>
-  <rect x="12" y="12" width="488" height="488" rx="124" fill="url(#bg)" stroke="#3B82F6" stroke-opacity="0.45" stroke-width="10"/>
-  <circle cx="256" cy="256" r="162" fill="none" stroke="url(#ring)" stroke-width="18" stroke-dasharray="330 72 200 72" stroke-linecap="round"/>
-  <circle cx="256" cy="256" r="114" fill="none" stroke="#93C5FD" stroke-width="8" stroke-opacity="0.34"/>
-  <path d="M256 102 C270 188 324 242 410 256 C324 270 270 324 256 410 C242 324 188 270 102 256 C188 242 242 188 256 102 Z" fill="url(#star)"/>
-  <circle cx="256" cy="256" r="27" fill="#09090B" stroke="#FFFFFF" stroke-width="11"/>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <circle cx="256" cy="256" r="186" fill="none" stroke="#2563eb" stroke-width="10"/>
+  <path d="M 116 144 A 164 164 0 0 1 356 112" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <rect x="170" y="170" width="174" height="34" rx="17" fill="#ffffff"/>
+  <rect x="238" y="170" width="38" height="176" rx="19" fill="#ffffff"/>
+  <rect x="314" y="236" width="32" height="110" rx="16" fill="#3b82f6"/>
 </svg>

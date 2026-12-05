@@ -3903,7 +3903,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">26.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">27.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -18410,11 +18410,42 @@ sendTivoAI = async function() {
 
 
 
+
+
 // ============================================================================
-// TIVO ONE v26.0 — APK AUTH FIX (GOOGLE REDIRECT + PASSWORD POLICY) & SOLID BLOCKED SCREEN
+// TIVO ONE v27.0 — APK & WEB AUTH SYNC (NO AUTO-GOOGLE PROMPT ON LAUNCH)
+// + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
-(function initTivoV26Fixes() {
-  const isCapacitorOrWebView = () => Boolean(window.Capacitor) || /; wv\)/i.test(navigator.userAgent || '');
+(function initTivoV27Sync() {
+  const APP_CLIENT_VERSION = '27.0.0';
+  let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
+  let lastOfficerAlertedCount = -1;
+  let hasExplicitGoogleIntent = false;
+
+  const isNativeAndroidWebView = () => Boolean(window.Capacitor) || /;\s*wv\)/i.test(navigator.userAgent || '');
+
+  function cmpSemver(a, b) {
+    const pa = String(a || '0').replace(/[^0-9.]/g, '').split('.').map(Number);
+    const pb = String(b || '0').replace(/[^0-9.]/g, '').split('.').map(Number);
+    for (let i = 0; i < 3; i++) {
+      const da = pa[i] || 0, db = pb[i] || 0;
+      if (da !== db) return da > db ? 1 : -1;
+    }
+    return 0;
+  }
+
+  window.tivoVibrate = function(pattern = [90, 45, 90]) {
+    if (localStorage.getItem('TIVO_DEV_VIBRATE_V25') === 'off') return;
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {}
+  };
+
+  window.toggleDeviceVibration = function() {
+    const off = localStorage.getItem('TIVO_DEV_VIBRATE_V25') === 'off';
+    localStorage.setItem('TIVO_DEV_VIBRATE_V25', off ? 'on' : 'off');
+    document.getElementById('swDevVibrate')?.classList.toggle('on', off);
+    if (off) window.tivoVibrate([60]);
+    toast(off ? 'ဖုန်းတုန်ခါမှု ဖွင့်ထားပါပြီ' : 'ဖုန်းတုန်ခါမှု ပိတ်ထားပါပြီ', 'ok');
+  };
 
   window.updateRegPassHints = function(val) {
     const s = String(val || '');
@@ -18445,7 +18476,7 @@ sendTivoAI = async function() {
     return msg || 'Authentication failed';
   }
 
-  // Upgrade finishFirebaseSignIn to catch 403 ACCOUNT_BLOCKED & show solid blocked gate (ZERO app UI behind it!)
+  // Solid full-screen blocked gate (hidden by default; hides all underlying UI only when blocked === true)
   window.showSolidBlockedGate = function(info) {
     const gate = document.getElementById('accountBlockedGate');
     if (!gate) return;
@@ -18470,14 +18501,14 @@ sendTivoAI = async function() {
     setT('blkGateReasonTxt', info.banReason || (isMy ? 'စနစ်စည်းကမ်းချိုးဖောက်မှုကြောင့် ပိတ်ပင်ထားပါသည်။' : 'Policy violation.'));
 
     const tBox = document.getElementById('blkGateTimerBox');
-    clearInterval(window._v26BlkTimer);
+    clearInterval(window._v27BlkTimer);
     if (isTemp && tBox) {
       tBox.style.display = 'block';
       const targetMs = new Date(info.banUntil).getTime();
       setT('blkGateExactDate', new Date(targetMs).toLocaleString());
       const tick = () => {
         const diff = targetMs - Date.now();
-        if (diff <= 0) { clearInterval(window._v26BlkTimer); window.checkMyBanStatus(true); return; }
+        if (diff <= 0) { clearInterval(window._v27BlkTimer); window.checkMyBanStatus(true); return; }
         const d = Math.floor(diff / 86400000);
         const h = Math.floor((diff % 86400000) / 3600000);
         const m = Math.floor((diff % 3600000) / 60000);
@@ -18485,7 +18516,7 @@ sendTivoAI = async function() {
         setT('blkGateCountdown', (d > 0 ? `${d}d ` : '') + `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`);
       };
       tick();
-      window._v26BlkTimer = setInterval(tick, 1000);
+      window._v27BlkTimer = setInterval(tick, 1000);
     } else if (tBox) {
       tBox.style.display = 'none';
     }
@@ -18503,13 +18534,10 @@ sendTivoAI = async function() {
       if (showToastOnOk && d && !d.blocked) {
         toast(curLangCode === 'my' ? 'သင့်အကောင့် ပုံမှန်အသုံးပြုနိုင်ပါပြီ' : 'Your account is active!', 'ok');
       }
-    } catch (_) {
-      // Never falsely lock a user if network/health check fails transiently
-    }
+    } catch (_) {}
   };
 
-  // Override finishFirebaseSignIn so blocked users see solid full-screen notice immediately on sign in
-  const _origFinishFB26 = window.finishFirebaseSignIn;
+  const _origFinishFB27 = window.finishFirebaseSignIn;
   window.finishFirebaseSignIn = async function(credential, authMethod) {
     try {
       const idToken = await credential.user.getIdToken(true);
@@ -18525,19 +18553,18 @@ sendTivoAI = async function() {
         }
       }
     } catch (_) {}
-    if (typeof _origFinishFB26 === 'function') return _origFinishFB26(credential, authMethod);
+    if (typeof _origFinishFB27 === 'function') return _origFinishFB27(credential, authMethod);
   };
 
-  // Override doLogout to also dismiss blocked overlay cleanly so user can sign into another account
-  const _origLogout26 = window.doLogout;
+  const _origLogout27 = window.doLogout;
   window.doLogout = async function(skipConfirm) {
+    hasExplicitGoogleIntent = false;
     window.showSolidBlockedGate({ blocked: false });
-    clearInterval(window._v26BlkTimer);
-    if (typeof _origLogout26 === 'function') return _origLogout26(skipConfirm);
+    clearInterval(window._v27BlkTimer);
+    if (typeof _origLogout27 === 'function') return _origLogout27(skipConfirm);
   };
 
-  // Override doRegister with pre-validation of Firebase Password Policy + friendly Burmese errors
-  const _origDoReg26 = window.doRegister;
+  const _origDoReg27 = window.doRegister;
   window.doRegister = async function() {
     const name = (document.getElementById('rgName')?.value || '').trim();
     const email = (document.getElementById('rgEmail')?.value || '').trim().toLowerCase();
@@ -18555,14 +18582,15 @@ sendTivoAI = async function() {
       );
     }
     try {
-      return await _origDoReg26();
+      return await _origDoReg27();
     } catch (e) {
       toast(friendlyAuthErr(e), 'err');
     }
   };
 
-  // Override doGoogleOneStep to work smoothly in BOTH Chrome AND Android APK (signInWithRedirect fallback!)
+  // Explicit user-initiated Google Sign-In (never triggered automatically on page/APK open!)
   window.doGoogleOneStep = async function() {
+    hasExplicitGoogleIntent = true;
     const btns = document.querySelectorAll('.google-auth-btn');
     btns.forEach(b => { b.disabled = true; });
     try {
@@ -18570,8 +18598,9 @@ sendTivoAI = async function() {
       const provider = new fb.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
 
-      if (isCapacitorOrWebView() && typeof fb.signInWithRedirect === 'function') {
-        toast(curLangCode === 'my' ? 'Google အကောင့်ဝင်ရန် ဖွင့်နေပါသည်...' : 'Opening Google Sign-In...', 'ok');
+      if (isNativeAndroidWebView() && typeof fb.signInWithRedirect === 'function') {
+        sessionStorage.setItem('TIVO_GOOGLE_REDIRECT_PENDING_V27', '1');
+        toast(curLangCode === 'my' ? 'Google အကောင့်ရွေးချယ်ရန် ဖွင့်နေပါသည်...' : 'Opening Google Sign-In...', 'ok');
         await fb.signInWithRedirect(fb.auth, provider);
         return;
       }
@@ -18581,6 +18610,7 @@ sendTivoAI = async function() {
       } catch (popErr) {
         if (popErr && (popErr.code === 'auth/popup-blocked' || popErr.code === 'auth/operation-not-supported-in-this-environment' || popErr.code === 'auth/unauthorized-domain')) {
           if (typeof fb.signInWithRedirect === 'function') {
+            sessionStorage.setItem('TIVO_GOOGLE_REDIRECT_PENDING_V27', '1');
             await fb.signInWithRedirect(fb.auth, provider);
             return;
           }
@@ -18588,6 +18618,7 @@ sendTivoAI = async function() {
         throw popErr;
       }
     } catch (e) {
+      hasExplicitGoogleIntent = false;
       if (e && e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
         toast('Google Sign-In: ' + friendlyAuthErr(e), 'err');
       }
@@ -18596,8 +18627,12 @@ sendTivoAI = async function() {
     }
   };
 
-  // Complete Google Sign-In redirect result automatically on APK / Mobile launch!
-  async function handleGoogleRedirectReturn() {
+  // Only process getRedirectResult if the user explicitly initiated a redirect sign-in in this session!
+  async function handleExplicitGoogleRedirectReturn() {
+    if (sessionStorage.getItem('TIVO_GOOGLE_REDIRECT_PENDING_V27') !== '1' && !hasExplicitGoogleIntent) {
+      return;
+    }
+    sessionStorage.removeItem('TIVO_GOOGLE_REDIRECT_PENDING_V27');
     try {
       const fb = await getTivoFirebaseAuth();
       if (fb && typeof fb.getRedirectResult === 'function') {
@@ -18613,20 +18648,242 @@ sendTivoAI = async function() {
     }
   }
 
-  function bootV26() {
-    // Ensure blocked gate is strictly hidden on startup until real server ban-status confirms blocked=true
-    window.showSolidBlockedGate({ blocked: false });
-    handleGoogleRedirectReturn();
-    const vb = document.querySelector('#sec-about .badge.b-ind');
-    if (vb) vb.textContent = 'Version 26.0.0';
-    const subAb = document.getElementById('setSubTxtAbout');
-    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 26.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 26.0 • Check Updates & Official Info';
+  // Real OS Status-Bar Notifications (Breaking News + Officer Replies + Billing)
+  window.sendRealStatusBarNotification = async function(title, body, tag = 'tivo-alert', tab = 'ai') {
+    const me = getMe();
+    if (me && me.notifs && me.notifs.master === false) return false;
+    window.tivoVibrate([130, 60, 130]);
+    if (typeof showHeadsUp === 'function') showHeadsUp(title, body, tab);
+
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    try {
+      const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.ready.catch(() => null) : null;
+      const opts = {
+        body: String(body || '').slice(0, 220),
+        icon: '/app-logo.png',
+        badge: '/app-logo.png',
+        tag: String(tag || 'tivo-alert'),
+        renotify: true,
+        vibrate: [140, 70, 140],
+        data: { url: '/tivo-one.html', tab }
+      };
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(String(title || 'TIVO ONE'), opts);
+        return true;
+      }
+      const n = new Notification(String(title || 'TIVO ONE'), opts);
+      n.onclick = () => { window.focus(); if (tab && typeof switchScreen === 'function') switchScreen(tab); n.close(); };
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  window.toggleBreakingNewsAlerts = async function() {
+    togglePref('news', 'breakingAlerts');
+    const me = getMe();
+    const enabled = me && me.prefs && me.prefs.news && me.prefs.news.breakingAlerts !== false;
+    if (enabled && 'Notification' in window && Notification.permission === 'default') {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') toast('သတင်းအသစ်တက်တိုင်း ဖုန်းထိပ်ဘားတွင် နိုတီကျလာပါမည်', 'ok');
+      } catch (_) {}
+    }
+  };
+
+  window.testBreakingNewsOSNotification = async function() {
+    if ('Notification' in window && Notification.permission !== 'granted') {
+      const perm = await Notification.requestPermission().catch(() => 'denied');
+      if (perm !== 'granted') return toast('ဖုန်း Chrome Settings တွင် Notification ခွင့်ပြုပေးပါ', 'warn');
+    }
+    const ok = await window.sendRealStatusBarNotification(
+      curLangCode === 'my' ? 'TIVO ONE — ကမ္ဘာ့သတင်း အသစ်' : 'TIVO ONE — Breaking World News',
+      curLangCode === 'my' ? 'သတင်းနိုတီစနစ် အောင်မြင်စွာ ချိတ်ဆက်ပြီးပါပြီ။' : 'Breaking News status bar notifications are active!',
+      'tivo-news-test',
+      'news'
+    );
+    toast(ok ? 'ဖုန်းထိပ်ဘားသို့ သတင်းနိုတီ ပို့ပြီးပါပြီ' : 'In-App နိုတီ ပြသပြီးပါပြီ', 'ok');
+  };
+
+  async function pollBreakingNewsForOSAlert() {
+    const me = getMe();
+    if (!me || (me.notifs && me.notifs.master === false)) return;
+    if (me.prefs && me.prefs.news && me.prefs.news.breakingAlerts === false) return;
+    const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+    if (!apiBase) return;
+    try {
+      const cat = (me.prefs && me.prefs.news && me.prefs.news.defaultCat) || 'world';
+      const r = await fetch(`${apiBase}/api/news/world?category=${encodeURIComponent(cat)}&limit=5`);
+      if (!r.ok) return;
+      const d = await r.json();
+      const first = Array.isArray(d.articles) ? d.articles[0] : null;
+      if (!first || !first.title) return;
+      const sig = String(first.link || first.title).slice(0, 160);
+      const prevSig = localStorage.getItem('TIVO_SEEN_NEWS_V25') || '';
+      localStorage.setItem('TIVO_SEEN_NEWS_V25', sig);
+      if (prevSig && prevSig !== sig) {
+        await window.sendRealStatusBarNotification(
+          curLangCode === 'my' ? 'TIVO ONE — သတင်းအသစ်' : 'TIVO ONE — Breaking News',
+          `${first.title}${first.source ? ' · ' + first.source : ''}`,
+          'tivo-breaking-news',
+          'news'
+        );
+      }
+    } catch (_) {}
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV26, 150));
-  else setTimeout(bootV26, 150);
-})();
+  const _origLoadSup27 = window.loadUserSupportTickets;
+  window.loadUserSupportTickets = async function(silent = true) {
+    if (typeof _origLoadSup27 === 'function') await _origLoadSup27(silent);
+    try {
+      const d = await tivoMessengerRequest('/api/support/my-tickets');
+      const thread = (d.tickets || [])[0];
+      const msgs = (thread && Array.isArray(thread.messages_json)) ? thread.messages_json : [];
+      const admMsgs = msgs.filter(m => m.sender === 'admin');
+      if (lastOfficerAlertedCount >= 0 && admMsgs.length > lastOfficerAlertedCount) {
+        const latest = admMsgs[admMsgs.length - 1];
+        const body = (latest && latest.text) || (latest && latest.mediaType === 'image' ? 'Sent a photo' : 'Sent a voice message');
+        await window.sendRealStatusBarNotification(
+          curLangCode === 'my' ? 'TIVO Support တာဝန်ရှိသူ' : 'TIVO Official Officer',
+          body,
+          'tivo-officer-reply',
+          'support'
+        );
+      }
+      lastOfficerAlertedCount = admMsgs.length;
+    } catch (_) {}
+  };
 
+  const _origSendSup27 = window.sendSupportMsg;
+  window.sendSupportMsg = async function(mediaType = '', mediaData = '') {
+    const inp = document.getElementById('supInput');
+    const txt = (inp ? inp.value : '').trim();
+    const isUrgent = /အရေးကြီး|urgent|emergency|ပိုက်ဆံ|ငွေလွှဲ|block|hack|ပျက်|error|မဝင်ရ|ပြေစာ|တာဝန်ရှိသူ|admin/i.test(txt);
+    const me = getMe();
+    if (isUrgent && me) {
+      if (!st.supportThreads) st.supportThreads = {};
+      if (!st.supportThreads[me.id]) st.supportThreads[me.id] = { escalated: true, status: 'ESCALATED', updatedAt: Date.now(), messages: [] };
+      st.supportThreads[me.id].escalated = true;
+      saveState(st);
+    }
+    return typeof _origSendSup27 === 'function' ? _origSendSup27(mediaType, mediaData) : undefined;
+  };
+
+  const osDarkMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  window.applyPhoneAutoTheme = function() {
+    localStorage.setItem('TIVO_THEME_AUTO_V25', '1');
+    const wantDark = osDarkMedia ? osDarkMedia.matches : false;
+    if (typeof applyAppTheme === 'function') applyAppTheme(wantDark ? 'dark' : 'light');
+    document.querySelectorAll('#theme3Grid .theme-pill-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-th') === 'auto'));
+    toast(curLangCode === 'my' ? 'ဖုန်းစနစ် Theme နှင့် အလိုအလျောက် ချိတ်ဆက်ပြီးပါပြီ' : 'Synced with Phone OS Theme', 'ok');
+  };
+  const _origApplyTheme27 = window.applyAppTheme;
+  window.applyAppTheme = function(th) {
+    if (th !== 'auto') localStorage.setItem('TIVO_THEME_AUTO_V25', '0');
+    if (typeof _origApplyTheme27 === 'function') _origApplyTheme27(th);
+  };
+  if (osDarkMedia && osDarkMedia.addEventListener) {
+    osDarkMedia.addEventListener('change', (ev) => {
+      if (localStorage.getItem('TIVO_THEME_AUTO_V25') === '1' && typeof _origApplyTheme27 === 'function') {
+        _origApplyTheme27(ev.matches ? 'dark' : 'light');
+      }
+    });
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      const tab = ev.data && ev.data.type === 'OPEN_TAB' ? ev.data.tab : '';
+      if (!tab) return;
+      if (tab === 'support' && typeof openSupportDrawer === 'function') openSupportDrawer();
+      else if (typeof switchScreen === 'function') switchScreen(tab);
+    });
+  }
+
+  window.checkForAppUpdates = async function(manual = false) {
+    const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+    if (!apiBase) return;
+    try {
+      const r = await fetch(apiBase + '/api/system/public-config');
+      if (!r.ok) return;
+      const d = await r.json();
+      const c = (d && d.controls) || {};
+      latestUpdateInfo = {
+        latestAppVersion: c.latestAppVersion || APP_CLIENT_VERSION,
+        updateNotes: c.updateNotes || '',
+        apkDownloadUrl: c.apkDownloadUrl || '',
+        forceUpdate: Boolean(c.forceUpdate)
+      };
+
+      const apkAbBtn = document.getElementById('btnDownloadApkAbout');
+      if (apkAbBtn) apkAbBtn.style.display = latestUpdateInfo.apkDownloadUrl ? 'inline-flex' : 'none';
+      const stLbl = document.getElementById('aboutUpdateStatusLbl');
+      const hasNewer = cmpSemver(latestUpdateInfo.latestAppVersion, APP_CLIENT_VERSION) > 0;
+
+      if (stLbl) {
+        stLbl.textContent = hasNewer
+          ? `Update available: v${latestUpdateInfo.latestAppVersion} (current v${APP_CLIENT_VERSION})`
+          : `Up to date — v${APP_CLIENT_VERSION}`;
+      }
+
+      if (hasNewer) {
+        window._tivoForceUpd = latestUpdateInfo.forceUpdate;
+        document.getElementById('updVerBadge').textContent = `VERSION ${latestUpdateInfo.latestAppVersion}`;
+        document.getElementById('updModalNotes').textContent = latestUpdateInfo.updateNotes || (curLangCode === 'my' ? 'လုပ်ဆောင်ချက်အသစ်များနှင့် အမြန်နှုန်းတိုးတက်မှုများ ပါဝင်ပါသည်။' : 'New features, security updates, and performance improvements.');
+        const apkM = document.getElementById('btnUpdApkModal');
+        if (apkM) apkM.style.display = latestUpdateInfo.apkDownloadUrl ? 'inline-flex' : 'none';
+        const laterBtn = document.getElementById('btnUpdLater');
+        if (laterBtn) laterBtn.style.display = latestUpdateInfo.forceUpdate ? 'none' : 'inline-flex';
+        openModal('appUpdateModal');
+      } else if (manual) {
+        toast(curLangCode === 'my' ? `နောက်ဆုံးဗားရှင်း (v${APP_CLIENT_VERSION}) ဖြစ်နေပါပြီ` : `You are on the latest version (v${APP_CLIENT_VERSION})`, 'ok');
+      }
+    } catch (_) {
+      if (manual) toast('Update စစ်ဆေး၍မရပါ — အင်တာနက် စစ်ပါ', 'warn');
+    }
+  };
+
+  window.applyWebAppUpdateNow = async function() {
+    toast(curLangCode === 'my' ? 'Update တင်နေပါသည်...' : 'Updating TIVO ONE...', 'ok');
+    try {
+      if ('caches' in window) {
+        const ks = await caches.keys();
+        await Promise.all(ks.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(reg => reg.update().catch(() => {})));
+      }
+    } catch (_) {}
+    location.replace(`${location.pathname}?v=${encodeURIComponent(latestUpdateInfo.latestAppVersion || Date.now())}`);
+  };
+
+  window.downloadOfficialApk = function() {
+    if (!latestUpdateInfo.apkDownloadUrl) return toast('Official APK link not published yet', 'warn');
+    window.open(latestUpdateInfo.apkDownloadUrl, '_blank', 'noopener');
+  };
+
+  function bootV27() {
+    window.showSolidBlockedGate({ blocked: false });
+    handleExplicitGoogleRedirectReturn();
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 27.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 27.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 27.0 • Check Updates & Official Info';
+    document.getElementById('swDevVibrate')?.classList.toggle('on', localStorage.getItem('TIVO_DEV_VIBRATE_V25') !== 'off');
+    if (localStorage.getItem('TIVO_THEME_AUTO_V25') === '1') {
+      document.querySelectorAll('#theme3Grid .theme-pill-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-th') === 'auto'));
+    }
+    if (location.hash.includes('tab=support') && typeof openSupportDrawer === 'function') setTimeout(openSupportDrawer, 500);
+    else if (location.hash.includes('tab=news') && typeof switchScreen === 'function') setTimeout(() => switchScreen('news'), 500);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    setTimeout(() => window.checkForAppUpdates(false), 1800);
+    setTimeout(pollBreakingNewsForOSAlert, 6000);
+    setInterval(pollBreakingNewsForOSAlert, 180000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV27, 150));
+  else setTimeout(bootV27, 150);
+})();
 </script>
 </body>
 </html>
