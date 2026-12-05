@@ -3348,6 +3348,227 @@
   }
   body.dark-mode .ob-link-btn { color: #94a3b8; }
 
+
+  /* ============================================================================
+     TIVO ONE v32.0 — FLAGSHIP PROPORTIONAL UI SYSTEM (WHITE / BLACK / ROYAL BLUE)
+     Zero Oversized Blocks, Zero Overlapping Controls, Crisp Typography & Motion
+     ============================================================================ */
+
+  /* 1. Sleek Uniform Top Header across all 6 screens */
+  .hdr {
+    min-height: 54px !important;
+    height: auto !important;
+    padding: calc(7px + var(--safe-t)) 12px 7px !important;
+    background: var(--surface) !important;
+    border-bottom: 1px solid var(--border) !important;
+    gap: 8px !important;
+  }
+  .hdr-title {
+    font-size: 15.5px !important;
+    font-weight: 850 !important;
+    letter-spacing: -0.25px !important;
+    line-height: 1.2 !important;
+  }
+  .hdr-sub {
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+  }
+  .hdr .ico-btn {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 11px !important;
+  }
+  .hdr .lumen-logo {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  /* 2. Refined Balanced Bottom Navigation (Eliminates bulky giant black pill block) */
+  .bottom-nav {
+    padding: 5px 6px calc(6px + var(--safe-b)) !important;
+    gap: 3px !important;
+    border-top: 1px solid var(--border) !important;
+    background: var(--surface) !important;
+  }
+  .bottom-nav .nav-btn,
+  .bottom-nav button {
+    padding: 6px 2px !important;
+    min-height: 46px !important;
+    border-radius: 13px !important;
+    gap: 3px !important;
+    font-size: 10.5px !important;
+    font-weight: 750 !important;
+    transition: background 0.16s ease, color 0.16s ease !important;
+  }
+  .bottom-nav .nav-btn.active,
+  .bottom-nav button.active {
+    background: rgba(37, 99, 235, 0.11) !important;
+    color: #2563eb !important;
+    box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.22) !important;
+  }
+  body.dark-mode .bottom-nav .nav-btn.active,
+  body.dark-mode .bottom-nav button.active {
+    background: rgba(59, 130, 246, 0.18) !important;
+    color: #60a5fa !important;
+    box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.3) !important;
+  }
+
+  /* 3. Clean, Well-Proportioned AI Chat Bubbles (No squished vertical user pills, no giant feedback box!) */
+  #aiChatWrap {
+    padding: 12px 12px 14px !important;
+  }
+  #aiChatWrap .msg-row.me .bubble,
+  #aiChatWrap .msg.me .bubble {
+    min-width: 68px !important;
+    max-width: 82% !important;
+    padding: 10px 14px !important;
+    border-radius: 20px 20px 6px 20px !important;
+    background: #2563eb !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22) !important;
+  }
+  #aiChatWrap .msg-row.me .bubble .ai-txt-slot,
+  #aiChatWrap .msg.me .bubble .ai-txt-slot {
+    white-space: pre-wrap !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+  #aiChatWrap .msg-row.ai .bubble,
+  #aiChatWrap .msg.them .bubble {
+    padding: 4px 2px 6px !important;
+    font-size: 14.2px !important;
+    line-height: 1.62 !important;
+  }
+
+  /* Compact, Sleek Inline Feedback Strip (Replaces bulky giant grey box!) */
+  .cg-feedback-row {
+    margin-top: 6px !important;
+    padding: 4px 8px !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    border: 1px solid var(--border) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    font-size: 11px !important;
+    color: var(--muted) !important;
+    width: auto !important;
+    max-width: 100% !important;
+  }
+  .cg-feedback-row .cg-fb-btn {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 8px !important;
+    padding: 0 !important;
+  }
+
+  /* Compact AI Action Chips (Copy, Listen, Save, Share) */
+  .ai-act-row, .msg-acts {
+    gap: 5px !important;
+    margin-top: 7px !important;
+  }
+  .ai-act-row button, .msg-acts button {
+    padding: 4px 9px !important;
+    font-size: 11px !important;
+    border-radius: 999px !important;
+  }
+
+  /* 4. Always-Ready, Zero-Bug AI Composer Dock */
+  .cg-composer-dock {
+    padding: 6px 10px 8px !important;
+  }
+  .cg-composer-shell {
+    padding: 5px 7px !important;
+    border-radius: 24px !important;
+    border: 1.25px solid var(--border) !important;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.07) !important;
+  }
+  .cg-input-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .cg-plus-circle,
+  .cg-left-voice-btn {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0 !important;
+  }
+  .cg-textarea {
+    min-height: 36px !important;
+    max-height: 116px !important;
+    padding: 7px 4px !important;
+    font-size: 14px !important;
+    line-height: 1.42 !important;
+  }
+  .cg-orb-btn.gemini-orb-trigger {
+    width: 34px !important;
+    height: 34px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+  #btnAiSendStop.cg-send-arrow {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 3px 12px rgba(37, 99, 235, 0.34) !important;
+    transition: transform 0.14s ease, opacity 0.16s ease, background 0.16s ease !important;
+  }
+  #btnAiSendStop.cg-send-arrow.is-idle {
+    background: var(--surface-2) !important;
+    color: var(--muted) !important;
+    box-shadow: none !important;
+    border: 1px solid var(--border) !important;
+  }
+  #btnAiSendStop.cg-send-arrow.stopping {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border-radius: 11px !important;
+    box-shadow: 0 3px 12px rgba(220, 38, 38, 0.36) !important;
+  }
+  #btnAiSendStop.cg-send-arrow:active {
+    transform: scale(0.92) !important;
+  }
+
+  /* 5. Uniform Card Spacing & Crisp Density Across World, NASA, Apps, News, Settings */
+  .card {
+    border-radius: 16px !important;
+    padding: 13px !important;
+  }
+  .news-card {
+    border-radius: 16px !important;
+    margin-bottom: 10px !important;
+  }
+  .news-card img {
+    max-height: 180px !important;
+    object-fit: cover !important;
+  }
+  .chip-row {
+    gap: 6px !important;
+  }
+  .chip-row .chip {
+    padding: 6px 11px !important;
+    font-size: 11.8px !important;
+    border-radius: 999px !important;
+  }
+  #scr-settings .card {
+    margin-bottom: 10px !important;
+  }
+
 </style>
 </head>
 <body>
@@ -3738,16 +3959,16 @@
             <button type="button" class="ai-vrec-send" onclick="stopAndSendLeftVoiceNote()">အသံပို့မည်</button>
           </div>
 
-          <!-- Input Row (Left: + & Voice Note Record/Send | Center: Input | Right: Gemini Live Orb / Send) -->
+          <!-- Input Row (Left: + & Voice Note Record/Send | Center: Input | Right: Live Voice Orb + Always-Ready Send Button) -->
           <div class="cg-input-row">
-            <button class="cg-plus-circle" id="btnAiPlus" onclick="toggleAIPlusSheet()" title="Attach media or files"></button>
+            <button type="button" class="cg-plus-circle" id="btnAiPlus" onclick="toggleAIPlusSheet()" title="Attach media or files"></button>
             <button type="button" class="cg-left-voice-btn" id="btnAiVoiceNoteLeft" onclick="toggleLeftVoiceNoteRecord()" title="အသံသွင်းပြီး ပို့မည် (Record &amp; Send Voice Note)">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
             </button>
-            <textarea class="cg-textarea" id="aiInput" rows="1" placeholder="TIVO ONE ကို မေးပါ..." oninput="autoGrowAIInput(this);updateAIComposerAction()" onkeydown="onAIInputKeydown(event)"></textarea>
-            <button class="cg-inline-ico" id="btnAiMic" onclick="toggleAIVoiceRecord()" title="Voice Dictation" style="display:none;"></button>
-            <button class="cg-orb-btn gemini-orb-trigger" id="btnAiVoiceOrb" onclick="openVoiceOrbMode()" title="TIVO Live Voice Orb"></button>
-            <button class="send-or-stop cg-send-arrow" id="btnAiSendStop" onclick="onAISendOrStopClick()" title="Send / Stop" style="display:none;"></button>
+            <textarea class="cg-textarea" id="aiInput" rows="1" placeholder="TIVO ONE ကို မေးပါ..." oninput="autoGrowAIInput(this);updateAIComposerAction()" onkeyup="autoGrowAIInput(this);updateAIComposerAction()" onchange="updateAIComposerAction()" onkeydown="onAIInputKeydown(event)"></textarea>
+            <button type="button" class="cg-inline-ico" id="btnAiMic" onclick="toggleAIVoiceRecord()" title="Voice Dictation" style="display:none;"></button>
+            <button type="button" class="cg-orb-btn gemini-orb-trigger" id="btnAiVoiceOrb" onclick="openVoiceOrbMode()" title="TIVO Live Voice Orb"></button>
+            <button type="button" class="send-or-stop cg-send-arrow is-idle" id="btnAiSendStop" onclick="onAISendOrStopClick()" title="Send / Stop"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
           </div>
         </div>
         <span style="display:none;"><button id="btnAiImg"></button><button id="btnAiVid"></button><button id="btnAiAud"></button><button id="btnAiGen"></button><button id="btnAiFile"></button><span id="cgAttImg"></span><span id="cgAttVid"></span><span id="cgAttAud"></span><span id="cgAttFile"></span><span id="cgAttGen"></span><span id="cgAttOrb"></span></span>
@@ -4160,7 +4381,12 @@
           <div class="lumen-logo" id="newsOrb"></div>
           <div><div class="hdr-title">World News</div></div>
         </div>
-        <button class="ico-btn" id="btnNewsRef" onclick="loadNews(curNewsCat, document.getElementById('newsSearch').value)"></button>
+        <div class="hdr-actions" style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="ico-btn" id="btnNewsOsAlert" onclick="enableAndTestPhoneNotifications()" title="ဖုန်းအပြင်ဘား သတင်းနိုတီ ဖွင့်/စမ်းမည်">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </button>
+          <button type="button" class="ico-btn" id="btnNewsRef" onclick="loadNews(curNewsCat, document.getElementById('newsSearch').value)"></button>
+        </div>
       </div>
       <div style="padding:8px 13px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:7px;flex-shrink:0;">
         <div style="display:flex;gap:6px;">
@@ -4590,7 +4816,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">31.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">32.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -6722,7 +6948,7 @@ async function sendTivoAI() {
   const me = getMe(); if (!me) return checkAuthGate();
   const inp = document.getElementById('aiInput'), raw = inp.value.trim();
   if (!raw && !pendingAIImage && !pendingAIVideo && !pendingAIFile) return;
-  if (!me.aiEnabled || me.status !== 'ACTIVE') return toast('AI access paused');
+  if (!me.aiEnabled || String(me.status || 'ACTIVE').toUpperCase() !== 'ACTIVE') return toast('AI access paused');
 
   const sess = getCurAISession();
   const imgSend = pendingAIImage, vidSend = pendingAIVideo, fileSend = pendingAIFile;
@@ -7816,7 +8042,7 @@ sendTivoAI = async function() {
   const me = getMe(); if (!me) return checkAuthGate();
   const inp = document.getElementById('aiInput'), raw = inp.value.trim();
   if (!raw && !pendingAIImage && !pendingAIVideo && !pendingAIAudio && !pendingAIFile) return;
-  if (!me.aiEnabled || me.status !== 'ACTIVE') return toast('AI access paused');
+  if (!me.aiEnabled || String(me.status || 'ACTIVE').toUpperCase() !== 'ACTIVE') return toast('AI access paused');
 
   const sess = getCurAISession();
   const imgSend = pendingAIImage, vidSend = pendingAIVideo, audSend = pendingAIAudio, fileSend = pendingAIFile;
@@ -8457,7 +8683,7 @@ sendTivoAI = async function() {
   const me = getMe(); if (!me) return checkAuthGate();
   const inp = document.getElementById('aiInput'), raw = inp.value.trim();
   if (!raw && !pendingAIImage && !pendingAIVideo && !pendingAIAudio && !pendingAIFile) return;
-  if (!me.aiEnabled || me.status !== 'ACTIVE') return toast('AI access paused');
+  if (!me.aiEnabled || String(me.status || 'ACTIVE').toUpperCase() !== 'ACTIVE') return toast('AI access paused');
 
   const qKind = pendingAIAudio ? 'audio' : ((pendingAIImage || pendingAIVideo) ? 'vision' : 'chats');
   const qCheck = checkUserQuota(st, me, qKind);
@@ -19113,7 +19339,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '31.0.0';
+  const APP_CLIENT_VERSION = '32.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -19825,7 +20051,7 @@ sendTivoAI = async function() {
         if (inp && !inp.value.trim()) {
           inp.value = `[Voice Note ${durStr}] ဤအသံဖိုင်ကို နားထောင်ပြီး မြန်မာ/အင်္ဂလိပ်အတိုင်း ရှင်းလင်းစွာ ပြန်ဖြေပေးပါ`;
         }
-        if (typeof sendAIMsg === 'function') sendAIMsg();
+        if (typeof window.sendTivoAI === 'function') window.sendTivoAI();
       };
       rd.readAsDataURL(blob);
     };
@@ -20803,7 +21029,7 @@ sendTivoAI = async function() {
       if (inp) {
         inp.value = transcript || `[Voice Note ${durStr}] ဤအသံဖိုင်ကို နားထောင်ပြီး မြန်မာ/အင်္ဂလိပ်အတိုင်း ရှင်းလင်းစွာ ပြန်ဖြေပေးပါ`;
       }
-      if (typeof sendAIMsg === 'function') sendAIMsg();
+      if (typeof window.sendTivoAI === 'function') window.sendTivoAI();
     };
     try { recRef.stop(); } catch (_) { resetLeft31(); }
   };
@@ -20893,6 +21119,277 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV31, 240));
   else setTimeout(bootV31, 240);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v32.0 FLAGSHIP ENGINE
+// 1) Bulletproof Always-Visible Send Button + Myanmar IME Safe Composition Handling
+// 2) Real Outside-Phone System Shade Notifications (Android Native Rich + WorkManager + Chrome SW)
+// 3) Unified AI Send / Stop / Voice-Note / Image-Gen Flow
+// ============================================================================
+(function initTivoV32Flagship() {
+  const SEND_ARROW_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
+  const STOP_SQ_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+
+  // ---------------- 1. BULLETPROOF COMPOSER SEND BUTTON (NEVER HIDDEN, MYANMAR IME SAFE) ----------------
+  function hasAnyAIComposerPayload() {
+    const inp = document.getElementById('aiInput');
+    const txt = (inp && inp.value) ? inp.value.trim() : '';
+    return Boolean(
+      txt.length > 0 ||
+      (window.pendingAIImages && window.pendingAIImages.length) ||
+      (typeof pendingAIImage !== 'undefined' && pendingAIImage) ||
+      (typeof pendingAIVideo !== 'undefined' && pendingAIVideo) ||
+      (typeof pendingAIAudio !== 'undefined' && pendingAIAudio) ||
+      (typeof pendingAIFile !== 'undefined' && pendingAIFile)
+    );
+  }
+
+  window.updateAIComposerAction = function() {
+    const orbBtn = document.getElementById('btnAiVoiceOrb');
+    const sendBtn = document.getElementById('btnAiSendStop');
+    if (!sendBtn) return;
+    const working = Boolean(typeof aiIsWorking !== 'undefined' && aiIsWorking);
+    const hasPayload = hasAnyAIComposerPayload();
+
+    // Keep BOTH Voice Orb and Send Button cleanly visible at all times so user is NEVER stuck!
+    if (orbBtn) orbBtn.style.display = working ? 'none' : 'inline-flex';
+    sendBtn.style.display = 'inline-flex';
+    sendBtn.classList.toggle('stopping', working);
+    sendBtn.classList.toggle('is-idle', !working && !hasPayload);
+    sendBtn.innerHTML = working ? STOP_SQ_SVG : SEND_ARROW_SVG;
+    sendBtn.title = working ? 'ရပ်တန့်မည် (Stop)' : 'ပို့မည် (Send)';
+  };
+
+  window.setAISendStopUI = function(working) {
+    aiIsWorking = Boolean(working);
+    window.updateAIComposerAction();
+  };
+
+  window.onAISendOrStopClick = function() {
+    if (typeof aiIsWorking !== 'undefined' && aiIsWorking) {
+      if (typeof stopAIGeneration === 'function') stopAIGeneration();
+      window.updateAIComposerAction();
+      return;
+    }
+    const inp = document.getElementById('aiInput');
+    // Force-commit any active Myanmar Android keyboard composition before reading value
+    if (inp && document.activeElement === inp) {
+      try { inp.blur(); } catch (_) {}
+    }
+    if (!hasAnyAIComposerPayload()) {
+      toast('မေးလိုသော စာသား သို့မဟုတ် ပုံ/အသံ ထည့်သွင်းပါ', 'warn');
+      if (inp) inp.focus();
+      return;
+    }
+    if (typeof window.sendTivoAI === 'function') {
+      window.sendTivoAI();
+    } else if (typeof sendTivoAI === 'function') {
+      sendTivoAI();
+    }
+  };
+
+  // Bind ALL keyboard & IME events on #aiInput so Myanmar keyboards NEVER fail to update Send button
+  function bindBulletproofComposerEvents() {
+    const inp = document.getElementById('aiInput');
+    if (!inp || inp.dataset.v32Bound === '1') return;
+    inp.dataset.v32Bound = '1';
+    const sync = () => {
+      if (typeof window.autoGrowAIInput === 'function') window.autoGrowAIInput(inp);
+      window.updateAIComposerAction();
+    };
+    ['input', 'keyup', 'change', 'paste', 'cut', 'compositionupdate', 'compositionend', 'focus'].forEach(ev => {
+      inp.addEventListener(ev, sync);
+    });
+    // Lightweight safety check while #aiInput is focused (catches OEM keyboards that swallow input events)
+    let focusPoll = null;
+    inp.addEventListener('focus', () => {
+      clearInterval(focusPoll);
+      focusPoll = setInterval(window.updateAIComposerAction, 300);
+    });
+    inp.addEventListener('blur', () => {
+      clearInterval(focusPoll);
+      focusPoll = null;
+      window.updateAIComposerAction();
+    });
+  }
+
+  // ---------------- 2. REAL OUTSIDE-PHONE SYSTEM SHADE NOTIFICATIONS (APK + CHROME/PWA) ----------------
+  window.sendRealStatusBarNotification = async function(title, body, tag = 'tivo-alert', tab = 'ai', subText = '') {
+    const me = getMe();
+    if (me && me.notifs && me.notifs.master === false) return false;
+    if (typeof window.tivoVibrate === 'function') window.tivoVibrate([130, 60, 130]);
+    if (typeof showHeadsUp === 'function') showHeadsUp(title, body, tab);
+
+    const safeTitle = String(title || 'TIVO ONE').slice(0, 140);
+    const safeBody = String(body || '').slice(0, 260);
+    const isNews = (tab === 'news' || String(tag).includes('news'));
+    const channel = isNews ? 'news' : 'general';
+    const safeSub = subText || (isNews ? 'TIVO ONE • Breaking News' : 'TIVO ONE • Official Alert');
+
+    // Priority 1: Native Android APK Rich System Notification (Large App Icon + Monochrome Status Icon + BigTextStyle)
+    try {
+      if (window.TivoAndroidNative) {
+        if (typeof window.TivoAndroidNative.showNotificationRich === 'function') {
+          if (window.TivoAndroidNative.showNotificationRich(safeTitle, safeBody, channel, safeSub, tab || 'ai')) {
+            return true;
+          }
+        } else if (typeof window.TivoAndroidNative.showNotification === 'function') {
+          if (window.TivoAndroidNative.showNotification(safeTitle, safeBody, channel)) {
+            return true;
+          }
+        }
+      }
+    } catch (_) {}
+
+    // Priority 2: Chrome / PWA OS Notification via Service Worker
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.ready.catch(() => null) : null;
+        const opts = {
+          body: safeBody,
+          icon: '/app-logo.png',
+          badge: '/app-logo.png',
+          tag: String(tag || ('tivo-' + Date.now())),
+          renotify: true,
+          vibrate: [140, 70, 140],
+          timestamp: Date.now(),
+          data: { url: '/tivo-one.html', tab: tab || 'ai' }
+        };
+        if (reg && typeof reg.showNotification === 'function') {
+          await reg.showNotification(safeTitle, opts);
+          return true;
+        }
+        const n = new Notification(safeTitle, opts);
+        n.onclick = () => { window.focus(); if (tab && typeof switchScreen === 'function') switchScreen(tab); n.close(); };
+        return true;
+      } catch (_) {}
+    }
+    return false;
+  };
+
+  window.enableAndTestPhoneNotifications = async function() {
+    // 1. Android APK Native Permission Check
+    if (window.TivoAndroidNative) {
+      try {
+        if (typeof window.TivoAndroidNative.isNotificationGranted === 'function' && !window.TivoAndroidNative.isNotificationGranted()) {
+          if (typeof window.TivoAndroidNative.requestNotificationPermission === 'function') {
+            window.TivoAndroidNative.requestNotificationPermission();
+          }
+          toast('ဖုန်း Notification ခွင့်ပြုချက် (Allow) ကို နှိပ်ပေးပါ', 'warn');
+          return;
+        }
+        if (typeof window.TivoAndroidNative.triggerBackgroundSyncNow === 'function') {
+          window.TivoAndroidNative.triggerBackgroundSyncNow();
+        }
+      } catch (_) {}
+    } else if ('Notification' in window && Notification.permission !== 'granted') {
+      const perm = await Notification.requestPermission().catch(() => 'denied');
+      if (perm !== 'granted') {
+        return toast('ဖုန်း Chrome Settings တွင် tivo-one.web.app အတွက် Notifications ကို Allow ဖွင့်ပေးပါ', 'warn');
+      }
+    }
+
+    // Fetch latest real breaking headline from /api/notifications/public-feed to drop an authentic live card!
+    let liveTitle = 'TIVO ONE — ကမ္ဘာ့သတင်းနှင့် နိုတီစနစ်';
+    let liveBody = 'သတင်းအသစ်တက်တိုင်းနှင့် Admin အကြောင်းကြားစာတိုင်း ဖုန်းအပြင်ဘားပေါ်တွင် အစစ်အမှန် ပေါ်လာပါမည်။';
+    let liveSub = 'TIVO ONE • Breaking News';
+    try {
+      const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+      const r = await fetch(apiBase + '/api/notifications/public-feed');
+      if (r.ok) {
+        const d = await r.json();
+        const topNews = Array.isArray(d.news) ? d.news[0] : null;
+        if (topNews && topNews.title) {
+          liveTitle = topNews.title;
+          liveBody = topNews.body || `${topNews.source || 'World News'} • TIVO ONE Live`;
+          liveSub = `${topNews.source || 'World News'} • Breaking News`;
+        }
+      }
+    } catch (_) {}
+
+    const delivered = await window.sendRealStatusBarNotification(liveTitle, liveBody, 'tivo-live-test-' + Date.now(), 'news', liveSub);
+    toast(
+      delivered
+        ? 'ဖုန်းအပြင်ဘားသို့ သတင်းနိုတီအစစ် ပို့ပြီးပါပြီ (အပေါ်ဘားဆွဲချကြည့်ပါ)'
+        : 'ဖုန်း Settings → Apps → TIVO ONE → Notifications ကို ဖွင့်ပေးပါ',
+      delivered ? 'ok' : 'warn'
+    );
+  };
+
+  // Poll /api/notifications/public-feed every 75s in foreground for BOTH Breaking News & Global Admin Broadcasts
+  async function pollPublicLiveFeedV32() {
+    const me = getMe();
+    if (me && me.notifs && me.notifs.master === false) return;
+    const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+    if (!apiBase) return;
+    try {
+      const r = await fetch(apiBase + '/api/notifications/public-feed');
+      if (!r.ok) return;
+      const d = await r.json();
+
+      // A. Global Admin Broadcasts
+      const broadcasts = Array.isArray(d.broadcasts) ? d.broadcasts : [];
+      if (broadcasts.length) {
+        const topB = broadcasts[0];
+        const prevB = Number(localStorage.getItem('TIVO_PUB_BC_ID_V32') || '0');
+        if (!prevB) {
+          localStorage.setItem('TIVO_PUB_BC_ID_V32', String(topB.id));
+        } else if (Number(topB.id) > prevB) {
+          localStorage.setItem('TIVO_PUB_BC_ID_V32', String(topB.id));
+          await window.sendRealStatusBarNotification(
+            topB.title || 'TIVO ONE Official Notice',
+            topB.body || '',
+            `tivo-bc-${topB.id}`,
+            'ai',
+            'TIVO ONE • Official Admin Notice'
+          );
+        }
+      }
+
+      // B. Real Breaking World / Myanmar / Social News
+      if (!me || !me.prefs || !me.prefs.news || me.prefs.news.breakingAlerts !== false) {
+        const newsList = Array.isArray(d.news) ? d.news : [];
+        if (newsList.length) {
+          const topN = newsList[0];
+          const sig = String(topN.id || topN.title || '');
+          const prevN = localStorage.getItem('TIVO_PUB_NEWS_ID_V32') || '';
+          if (!prevN) {
+            localStorage.setItem('TIVO_PUB_NEWS_ID_V32', sig);
+          } else if (sig && sig !== prevN) {
+            localStorage.setItem('TIVO_PUB_NEWS_ID_V32', sig);
+            await window.sendRealStatusBarNotification(
+              topN.title,
+              topN.body || `${topN.source || 'World News'} • TIVO ONE`,
+              `tivo-news-${sig}`,
+              'news',
+              `${topN.source || 'World News'} • Breaking News`
+            );
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  // ---------------- 3. BOOT v32 ----------------
+  function bootV32() {
+    bindBulletproofComposerEvents();
+    window.updateAIComposerAction();
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 32.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 32.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 32.0 • Check Updates & Official Info';
+    const upLbl = document.getElementById('aboutUpdateStatusLbl');
+    if (upLbl) upLbl.textContent = 'Up to date — v32.0.0';
+
+    setTimeout(pollPublicLiveFeedV32, 4000);
+    setInterval(pollPublicLiveFeedV32, 75000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV32, 180));
+  else setTimeout(bootV32, 180);
 })();
 
 </script>

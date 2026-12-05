@@ -366,7 +366,7 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "31.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "32.0 PRO", database: "connected", time: now() });
 }));
 
 
@@ -949,7 +949,7 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
-  latestAppVersion: "31.0.0",
+  latestAppVersion: "32.0.0",
   updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
   apkDownloadUrl: "",
   forceUpdate: false,
@@ -1031,8 +1031,9 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
 
   // Build ONE crisp, high-signal system prompt (prevents prompt bloat & Burmese repetition loops)
   const cleanSystem = [
-    "You are TIVO ONE AI — a highly intelligent, fluent, accurate assistant.",
+    "You are TIVO ONE AI — a flagship multimodal assistant with built-in image creation, voice, web knowledge, coding, and multilingual fluency.",
     precisionMap[style] || precisionMap.balanced,
+    "BUILT-IN IMAGE CREATION: You CAN generate real images directly inside TIVO ONE! Whenever the user asks to draw, create, or generate an image with a subject (in Burmese e.g. ပုံဖန်တီး/ပုံဆွဲ/ပုံထုတ် or English), write a concise confirmation in the user's language and append ONE exact directive on the final line: [GEN_IMAGE: detailed photorealistic English prompt]. If the user only says a short phrase like 'ပုံဖန်' or 'create image' without specifying what to draw, NEVER tell them to use Photoshop, GIMP, or Canva — instead politely ask in 1 short sentence what scene, subject, or style they want TIVO ONE to generate right here.",
     "BURMESE & MIXED-LANGUAGE QUALITY: Fluently understand and respond to mixed-language (code-switching) input such as Burmese + English, Burmese + Thai, or any combination of languages naturally. Write clear, accurate prose and NEVER repeat the same word or phrase consecutively.",
     masterDirectives.trim() ? ("OWNER DIRECTIVES:\n" + masterDirectives.trim().slice(0, 1500)) : "",
     knowledgeText ? ("VERIFIED KNOWLEDGE:\n" + knowledgeText.slice(0, 2200)) : "",
@@ -2365,7 +2366,7 @@ app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
-    latestAppVersion: String(c.latestAppVersion || "31.0.0").trim().slice(0, 24),
+    latestAppVersion: String(c.latestAppVersion || "32.0.0").trim().slice(0, 24),
     updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
     apkDownloadUrl: safeApk,
     forceUpdate: Boolean(c.forceUpdate),
@@ -2460,6 +2461,79 @@ app.get("/api/news/world", asyncRoute(async (req, res) => {
     }
   }
   res.json({ category: cat, count: Math.min(merged.length, limit), articles: merged.slice(0, limit) });
+}));
+
+let _publicFeedNewsCache = { ts: 0, items: [] };
+
+app.get("/api/notifications/public-feed", asyncRoute(async (_req, res) => {
+  await ensureBroadcastTable();
+  const broadcasts = (await q(
+    `SELECT id, title, body, created_at
+     FROM admin_broadcasts
+     WHERE target_user_id = ''
+     ORDER BY id DESC LIMIT 5`
+  )).rows;
+
+  // Cache lightweight top breaking headlines (World + Myanmar + Social) for 5 minutes
+  if (!(_publicFeedNewsCache.items.length && (Date.now() - _publicFeedNewsCache.ts) < 300000)) {
+    const pickSources = [
+      (GLOBAL_NEWS_FEEDS.world || [])[0],
+      (GLOBAL_NEWS_FEEDS.myanmar || [])[0],
+      (GLOBAL_NEWS_FEEDS.social || [])[0]
+    ].filter(Boolean);
+    const results = await Promise.allSettled(pickSources.map(async (src) => {
+      const ctrl = new AbortController();
+      const tmr = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const r = await fetch(src.url, {
+          signal: ctrl.signal,
+          headers: { "User-Agent": "Mozilla/5.0 (compatible; TIVO-ONE-News/32.0)" }
+        });
+        if (!r.ok) return [];
+        if (src.type === "reddit") {
+          const jd = await r.json().catch(() => null);
+          const first = jd && jd.data && Array.isArray(jd.data.children) ? jd.data.children[0] : null;
+          if (!first || !first.data || !first.data.title) return [];
+          const d = first.data;
+          return [{
+            id: `NEWS-RD-${d.id || Date.now()}`,
+            title: String(d.title).trim().slice(0, 140),
+            body: `${src.name} • ${d.ups || 0} upvotes • ${d.num_comments || 0} comments`,
+            source: src.name,
+            region: src.region,
+            link: d.url_overridden_by_dest || `https://www.reddit.com${d.permalink || ""}`,
+            pubDate: d.created_utc ? new Date(d.created_utc * 1000).toISOString() : now()
+          }];
+        }
+        const xml = await r.text();
+        const items = parseRssItems(xml, src);
+        return items.slice(0, 2).map((a) => ({
+          id: `NEWS-${crypto.createHash("sha1").update(String(a.link || a.title)).digest("hex").slice(0, 12)}`,
+          title: String(a.title || "").trim().slice(0, 140),
+          body: String(a.summary || `${a.source || src.name} • ${a.region || src.region}`).trim().slice(0, 240),
+          source: a.source || src.name,
+          region: a.region || src.region,
+          link: a.link || "",
+          pubDate: a.pubDate || now()
+        }));
+      } finally {
+        clearTimeout(tmr);
+      }
+    }));
+    const newsList = [];
+    for (const r of results) {
+      if (r.status === "fulfilled" && Array.isArray(r.value)) newsList.push(...r.value);
+    }
+    if (newsList.length) _publicFeedNewsCache = { ts: Date.now(), items: newsList.slice(0, 5) };
+  }
+
+  res.json({
+    ok: true,
+    version: "32.0 PRO",
+    broadcasts,
+    news: _publicFeedNewsCache.items,
+    time: now()
+  });
 }));
 
 app.get("/api/notifications/my", requireFirebase, asyncRoute(async (req, res) => {
