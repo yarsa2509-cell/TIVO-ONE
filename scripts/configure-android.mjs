@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const VER_NAME = process.env.VER_NAME || '30.0.0';
-const VER_CODE = parseInt(process.env.VER_CODE || '30', 10) || 30;
+const VER_NAME = process.env.VER_NAME || '31.0.0';
+const VER_CODE = parseInt(process.env.VER_CODE || '31', 10) || 31;
 
 // 1. Add required Android permissions + tivoone://auth deep-link intent-filter
 const manifestPath = 'android/app/src/main/AndroidManifest.xml';

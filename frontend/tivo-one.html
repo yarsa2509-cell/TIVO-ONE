@@ -3007,6 +3007,347 @@
     100% { transform: scale(1.36); opacity: 0; }
   }
 
+
+  /* ============================================================================
+     TIVO ONE v31.0 — VISIBLE AUTH ERRORS, CENTERED SOLID MODALS,
+     2-STEP ONBOARDING & SECURITY WIZARD, CLEAN UI CONSISTENCY ACROSS ALL THEMES
+     ============================================================================ */
+
+  /* 1. Toast always at TOP above mobile keyboard & modals */
+  .toast {
+    top: calc(14px + var(--safe-t)) !important;
+    bottom: auto !important;
+    z-index: 99999 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28) !important;
+    padding: 10px 16px !important;
+    font-size: 12.5px !important;
+    line-height: 1.4 !important;
+  }
+
+  /* 2. Inline Error & Status Banner inside Login/SignUp Card */
+  .auth-inline-alert {
+    display: none;
+    margin: 0 0 11px 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 12.2px;
+    font-weight: 700;
+    line-height: 1.48;
+    text-align: left;
+    word-break: break-word;
+  }
+  .auth-inline-alert.show { display: block; }
+  .auth-inline-alert.err {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+  }
+  .auth-inline-alert.info {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    color: #1d4ed8;
+  }
+  .auth-inline-alert.ok {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    color: #047857;
+  }
+
+  /* 3. Fix ALL Modals (.modal-card solid surface background, centered dialogs, crisp z-index) */
+  .modal-card {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    width: 100% !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.36) !important;
+  }
+  #tivoDialogModal,
+  #aiSessMenuModal,
+  #aiUserMsgMenu,
+  #appUpdateModal,
+  #msgActionModal,
+  #editMsgModal,
+  #forwardMsgModal {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 18px !important;
+  }
+  #aiSessMenuModal,
+  #aiUserMsgMenu {
+    z-index: 9990 !important;
+  }
+  #tivoDialogModal {
+    z-index: 9998 !important;
+  }
+  #tivoDialogModal .modal-card {
+    max-width: 360px !important;
+    padding: 22px 20px !important;
+    border-radius: 22px !important;
+  }
+  #tivoDialogModal .td-btn-row {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 10px !important;
+    margin-top: 6px !important;
+  }
+  #tivoDialogModal.danger-stack .td-btn-row {
+    flex-direction: column !important;
+    gap: 9px !important;
+  }
+  #tivoDialogModal.danger-stack #tdOkBtn,
+  #tivoDialogModal.danger-stack #tdCancelBtn {
+    width: 100% !important;
+    flex: none !important;
+    min-height: 44px !important;
+    padding: 11px 16px !important;
+    border-radius: 13px !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #tivoDialogModal.danger-stack #tdOkBtn {
+    order: -1 !important;
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+  #tivoDialogModal.danger-stack #tdCancelBtn {
+    background: var(--surface-2) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+  }
+
+  /* AI Chat History Drawer polish */
+  .cg-hist-item {
+    justify-content: space-between !important;
+  }
+  .cg-hist-item .ico-btn,
+  .cg-hist-item button {
+    flex-shrink: 0 !important;
+  }
+
+  /* 4. Mandatory 2-Step Onboarding & Security Wizard (Sleek White / Black / Blue) */
+  .tivo-onboarding-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 99950;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b));
+    background: radial-gradient(circle at 50% 18%, #0f1f4b 0%, #060b18 62%, #000000 100%);
+    overflow-y: auto;
+  }
+  .tivo-onboarding-gate.show { display: flex; }
+  .ob-card {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 24px;
+    padding: 24px 20px 18px;
+    border: 1px solid rgba(37, 99, 235, 0.22);
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
+    margin: auto;
+  }
+  body.dark-mode .ob-card {
+    background: #0b1120;
+    color: #f8fafc;
+    border-color: rgba(59, 130, 246, 0.32);
+  }
+  .ob-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .ob-logo {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    background: transparent !important;
+    display: block;
+  }
+  .ob-step-pill {
+    font-size: 11.5px;
+    font-weight: 850;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.12);
+    color: #2563eb;
+    border: 1px solid rgba(37, 99, 235, 0.28);
+  }
+  body.dark-mode .ob-step-pill {
+    background: rgba(59, 130, 246, 0.18);
+    color: #93c5fd;
+  }
+  .ob-progress-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.25);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .ob-progress-fill {
+    height: 100%;
+    background: #2563eb;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .ob-title {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    margin-bottom: 6px;
+    line-height: 1.35;
+  }
+  .ob-sub {
+    font-size: 12.5px;
+    color: #64748b;
+    line-height: 1.52;
+    margin-bottom: 16px;
+  }
+  body.dark-mode .ob-sub { color: #94a3b8; }
+  .ob-err-box {
+    display: none;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    font-size: 12.2px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  body.dark-mode .ob-err-box {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+  .ob-err-box.show { display: block; }
+  .ob-field { margin-bottom: 12px; }
+  .ob-lbl {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 5px;
+    color: inherit;
+  }
+  .ob-input {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .ob-input:focus { border-color: #2563eb; background: #ffffff; }
+  body.dark-mode .ob-input {
+    background: #111827;
+    border-color: #334155;
+    color: #f8fafc;
+  }
+  body.dark-mode .ob-input:focus { border-color: #3b82f6; background: #0f172a; }
+  .ob-hint {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 5px;
+    font-weight: 600;
+  }
+  body.dark-mode .ob-hint { color: #94a3b8; }
+  .ob-pin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ob-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 12px 0 16px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+  body.dark-mode .ob-checks {
+    background: rgba(15, 23, 42, 0.85);
+    border-color: #1e293b;
+  }
+  .ob-chk-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.48;
+    cursor: pointer;
+  }
+  .ob-chk-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+  }
+  .ob-btn-row {
+    display: flex;
+    gap: 9px;
+  }
+  .ob-btn-primary {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 13px;
+    border: none;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 13.8px;
+    font-weight: 850;
+    font-family: inherit;
+    cursor: pointer;
+    flex: 1;
+  }
+  .ob-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .ob-btn-ghost {
+    padding: 13px 16px;
+    border-radius: 13px;
+    border: 1.5px solid #cbd5e1;
+    background: transparent;
+    color: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  body.dark-mode .ob-btn-ghost { border-color: #334155; }
+  .ob-foot {
+    text-align: center;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .ob-link-btn {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  body.dark-mode .ob-link-btn { color: #94a3b8; }
+
 </style>
 </head>
 <body>
@@ -3101,6 +3442,7 @@
           <button class="auth-tab active" id="atLogin" onclick="setAuthMode('login')">Sign In</button>
           <button class="auth-tab" id="atReg" onclick="setAuthMode('register')">Sign Up</button>
         </div>
+        <div class="auth-inline-alert" id="authInlineAlert" role="alert"></div>
 
         <!-- Direct Email + Password Sign In (Zero OTP) -->
         <div id="authPaneLogin">
@@ -3179,6 +3521,85 @@
 <input type="file" id="avatarIn" accept="image/*" style="display:none" onchange="openCropForInput(this,'avatar')">
 <input type="file" id="storyImgIn" accept="image/*" style="display:none" onchange="openCropForInput(this,'story')">
 <input type="file" id="storyVidIn" accept="video/*" style="display:none" onchange="onStoryVidPicked(this)">
+
+
+<!-- ==================== MANDATORY 2-STEP ONBOARDING & ACCOUNT SECURITY WIZARD (v31.0) ==================== -->
+<div class="tivo-onboarding-gate" id="tivoOnboardingGate" aria-modal="true" role="dialog">
+  <div class="ob-card">
+    <div class="ob-head">
+      <img src="/app-logo.png" alt="TIVO ONE" class="ob-logo">
+      <div class="ob-step-pill" id="obStepPill">အဆင့် ၁ / ၂</div>
+    </div>
+    <div class="ob-progress-track"><div class="ob-progress-fill" id="obProgressFill" style="width:50%;"></div></div>
+
+    <div class="ob-err-box" id="obErrBox"></div>
+
+    <!-- STEP 1: Name & Birthday -->
+    <div id="obStep1Pane">
+      <h2 class="ob-title">ကိုယ်ရေးအချက်အလက် ဖြည့်သွင်းပါ</h2>
+      <p class="ob-sub">TIVO ONE ကို စတင်အသုံးမပြုမီ သင့်အမည်အပြည့်အစုံနှင့် မွေးနေ့အမှန်ကို ဖြည့်သွင်းပေးပါ။</p>
+
+      <div class="ob-field">
+        <label class="ob-lbl" for="obFullName">အမည်အပြည့်အစုံ (Full Name)</label>
+        <input class="ob-input" id="obFullName" type="text" placeholder="ဥပမာ - Kyaw Zin Htet" maxlength="80" autocomplete="name">
+      </div>
+
+      <div class="ob-field">
+        <label class="ob-lbl" for="obBirthday">မွေးနေ့ (Date of Birth)</label>
+        <input class="ob-input" id="obBirthday" type="date" onchange="obCalcAge()" oninput="obCalcAge()">
+        <div class="ob-hint" id="obAgeReadout">အသက် ၁၃ နှစ်နှင့်အထက် ရှိရမည်ဖြစ်ပါသည်။</div>
+      </div>
+
+      <button type="button" class="ob-btn-primary" id="obNextBtn" onclick="obGoStep(2)">နောက်တစ်ဆင့်သို့ (Next)</button>
+    </div>
+
+    <!-- STEP 2: Verification, Age/Terms Agreement & Account Security -->
+    <div id="obStep2Pane" style="display:none;">
+      <h2 class="ob-title">အတည်ပြုချက်နှင့် အကောင့်လုံခြုံရေး</h2>
+      <p class="ob-sub">သင့်အကောင့် လုံခြုံမှုရှိစေရန် အောက်ပါလုံခြုံရေးအချက်အလက်များနှင့် အတည်ပြုအမှန်ခြစ်များကို ပြည့်စုံစွာဖြည့်ပါ။</p>
+
+      <div class="ob-field">
+        <label class="ob-lbl" for="obPhone">လုံခြုံရေး ဖုန်းနံပါတ် / Recovery Contact</label>
+        <input class="ob-input" id="obPhone" type="tel" placeholder="ဥပမာ - 09xxxxxxxxx သို့မဟုတ် +959..." maxlength="32" autocomplete="tel">
+      </div>
+
+      <div class="ob-pin-grid">
+        <div class="ob-field">
+          <label class="ob-lbl" for="obPin">လုံခြုံရေး PIN (၄–၆ လုံး)</label>
+          <input class="ob-input mono" id="obPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+        </div>
+        <div class="ob-field">
+          <label class="ob-lbl" for="obPinConfirm">PIN ပြန်ရိုက်ပါ</label>
+          <input class="ob-input mono" id="obPinConfirm" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+        </div>
+      </div>
+
+      <div class="ob-checks">
+        <label class="ob-chk-row">
+          <input type="checkbox" id="obChkAccurate">
+          <span>ဖြည့်သွင်းထားသော အကောင့်အချက်အလက်များ မှန်ကန်ကြောင်း အတည်ပြုပါသည်။</span>
+        </label>
+        <label class="ob-chk-row">
+          <input type="checkbox" id="obChkAgeTerms">
+          <span>သတ်မှတ်အသက်ပြည့်မီပြီး TIVO ONE စည်းကမ်းချက်နှင့် ကိုယ်ရေးလုံခြုံမှုမူဝါဒကို သဘောတူပါသည်။</span>
+        </label>
+        <label class="ob-chk-row">
+          <input type="checkbox" id="obChkSecurity">
+          <span>အကောင့်လုံခြုံရေး PIN နှင့် ကာကွယ်မှုစနစ်ကို ဖွင့်လှစ်အသုံးပြုရန် အတည်ပြုပါသည်။</span>
+        </label>
+      </div>
+
+      <div class="ob-btn-row">
+        <button type="button" class="ob-btn-ghost" onclick="obGoStep(1)">နောက်သို့</button>
+        <button type="button" class="ob-btn-primary" id="obFinishBtn" onclick="obSubmitComplete()">အတည်ပြုပြီး အသုံးပြုမည်</button>
+      </div>
+    </div>
+
+    <div class="ob-foot">
+      <button type="button" class="ob-link-btn" onclick="obSwitchAccount()">အခြားအကောင့်ဖြင့် ဝင်ရန် (Sign Out)</button>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== AI CHAT HISTORY DRAWER ==================== -->
 <div class="side-drawer-bg" id="aiHistDrawerBg" onclick="if(event.target===this)closeAIHistory()">
@@ -4169,7 +4590,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">30.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">31.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -4619,6 +5040,15 @@
         <option value="nova" style="color:#000;">Nova (F)</option>
         <option value="coral" style="color:#000;">Lyra (F)</option>
         <option value="shimmer" style="color:#000;">Aria (F)</option>
+      </select>
+      <select id="orbLangModeSel" onchange="setOrbLangMode(this.value)" title="Voice Language Mode" style="background:rgba(37,99,235,0.28);color:#f8fafc;border:1px solid rgba(96,165,250,0.45);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;outline:none;">
+        <option value="mixed" style="color:#000;">Auto Mixed (All)</option>
+        <option value="my" style="color:#000;">မြန်မာ + EN</option>
+        <option value="en" style="color:#000;">English</option>
+        <option value="th" style="color:#000;">ไทย + EN</option>
+        <option value="zh" style="color:#000;">中文 + EN</option>
+        <option value="ja" style="color:#000;">日本語 + EN</option>
+        <option value="ko" style="color:#000;">한국어 + EN</option>
       </select>
     </div>
     <button class="ico-btn" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);color:#fff;" onclick="toggleVoiceOrbMute()" id="btnOrbMuteTop"></button>
@@ -18683,7 +19113,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '30.0.0';
+  const APP_CLIENT_VERSION = '31.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -19813,6 +20243,658 @@ sendTivoAI = async function() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV30, 220));
   else setTimeout(bootV30, 220);
 })();
+
+
+// ============================================================================
+// TIVO ONE v31.0 — UNIFIED AUTH & VISIBLE ERRORS + MANDATORY 2-STEP ONBOARDING
+// + FIXED AI CHAT DELETE SYNC + DETAILED MIXED-LANGUAGE VOICE ENGINE
+// ============================================================================
+(function initTivoV31Master() {
+
+  // ---------------- 1. INLINE AUTH ALERT & BULLETPROOF SIGN-IN / SIGN-UP ----------------
+  function friendlyV31AuthErr(err) {
+    const code = (err && err.code) || '';
+    const msg = String((err && err.message) || '');
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+      return 'Gmail သို့မဟုတ် Password မှားနေပါသည်။ ပြန်လည်စစ်ဆေးပြီး ထပ်ဝင်ပါ (အကောင့်မရှိသေးပါက Sign Up မှ ဖွင့်ပါ)။';
+    }
+    if (code === 'auth/invalid-email') return 'Gmail လိပ်စာ ပုံစံမှားနေပါသည်။';
+    if (code === 'auth/email-already-in-use') return 'ဤ Gmail ဖြင့် အကောင့်ဖွင့်ပြီးသားဖြစ်နေပါသည်။ Sign In မှ ဝင်ပါ။';
+    if (code === 'auth/too-many-requests') return 'ကြိုးစားမှုများလွန်းသဖြင့် ခေတ္တစောင့်ပြီးမှ ပြန်ဝင်ပါ။';
+    if (code === 'auth/network-request-failed') return 'အင်တာနက်ချိတ်ဆက်မှု စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။';
+    if (code === 'auth/password-does-not-meet-requirements' || /password.*requirements/i.test(msg)) {
+      return 'Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ၁ လုံးစီ ထည့်ပါ (ဥပမာ - Nay@12345)။';
+    }
+    if (code === 'auth/popup-blocked') return 'Browser Popup ပိတ်ထားသဖြင့် Redirect ဖြင့် ဆက်လက်ဝင်ရောက်နေပါသည်...';
+    return msg || 'အကောင့်ဝင်ရောက်မှု မအောင်မြင်ပါ — ထပ်မံကြိုးစားပါ။';
+  }
+
+  window.showAuthAlert = function(msg, tone = 'err') {
+    const box = document.getElementById('authInlineAlert');
+    if (box) {
+      if (!msg) {
+        box.textContent = '';
+        box.className = 'auth-inline-alert';
+      } else {
+        box.textContent = String(msg);
+        box.className = 'auth-inline-alert show ' + (tone || 'err');
+      }
+    }
+    if (msg) toast(msg, tone === 'info' ? 'ok' : tone);
+  };
+
+  const _origSetAuthMode31 = window.setAuthMode;
+  window.setAuthMode = function(mode) {
+    window.showAuthAlert('');
+    if (typeof _origSetAuthMode31 === 'function') _origSetAuthMode31(mode);
+  };
+
+  window.doSignIn = async function() {
+    const email = (document.getElementById('lgEmail')?.value || '').trim().toLowerCase();
+    const password = document.getElementById('lgPass')?.value || '';
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return window.showAuthAlert('မှန်ကန်သော Gmail လိပ်စာ ဖြည့်သွင်းပါ။', 'err');
+    }
+    if (!password) {
+      return window.showAuthAlert('Password ဖြည့်သွင်းပါ။', 'err');
+    }
+    const btn = document.getElementById('btnSignInMain');
+    if (btn) btn.disabled = true;
+    window.showAuthAlert('အကောင့်စစ်ဆေးဝင်ရောက်နေပါသည်...', 'info');
+    try {
+      const fb = await getTivoFirebaseAuth();
+      const credential = await fb.signInWithEmailAndPassword(fb.auth, email, password);
+      await window.finishFirebaseSignIn(credential, 'Email');
+      window.showAuthAlert('');
+    } catch (e) {
+      window.showAuthAlert(friendlyV31AuthErr(e), 'err');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  const _prevDoReg31 = window.doRegister;
+  window.doRegister = async function() {
+    const name = (document.getElementById('rgName')?.value || '').trim();
+    const email = (document.getElementById('rgEmail')?.value || '').trim().toLowerCase();
+    const pass = document.getElementById('rgPass')?.value || '';
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return window.showAuthAlert('အမည်နှင့် မှန်ကန်သော Gmail လိပ်စာ ဖြည့်သွင်းပါ။', 'err');
+    }
+    if (pass.length < 8 || !/[A-Z]/.test(pass) || !/[0-9]/.test(pass) || !/[^A-Za-z0-9]/.test(pass)) {
+      if (typeof window.updateRegPassHints === 'function') window.updateRegPassHints(pass);
+      return window.showAuthAlert('Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ထည့်ပါ (ဥပမာ - Nay@12345)။', 'err');
+    }
+    window.showAuthAlert('အကောင့်အသစ် ဖန်တီးနေပါသည်...', 'info');
+    try {
+      const fb = await getTivoFirebaseAuth();
+      const credential = await fb.createUserWithEmailAndPassword(fb.auth, email, pass);
+      try { if (fb.updateProfile) await fb.updateProfile(credential.user, { displayName: name }); } catch (_) {}
+      await window.finishFirebaseSignIn(credential, 'Email');
+      window.showAuthAlert('');
+    } catch (e) {
+      window.showAuthAlert(friendlyV31AuthErr(e), 'err');
+    }
+  };
+
+  // ---------------- 2. MANDATORY 2-STEP ONBOARDING & ACCOUNT SECURITY WIZARD ----------------
+  function obDoneKey(uid) { return `TIVO_ONBOARD_V31_DONE_${uid || 'anon'}`; }
+
+  function setObErr(msg) {
+    const el = document.getElementById('obErrBox');
+    if (!el) return;
+    if (!msg) { el.textContent = ''; el.classList.remove('show'); }
+    else { el.textContent = msg; el.classList.add('show'); }
+  }
+
+  window.obCalcAge = function() {
+    const dob = (document.getElementById('obBirthday')?.value || '').trim();
+    const out = document.getElementById('obAgeReadout');
+    if (!dob) {
+      if (out) out.textContent = 'အသက် ၁၃ နှစ်နှင့်အထက် ရှိရမည်ဖြစ်ပါသည်။';
+      return -1;
+    }
+    const birth = new Date(dob + 'T00:00:00');
+    if (isNaN(birth.getTime())) return -1;
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+    if (out) {
+      out.textContent = (age >= 13 && age <= 110)
+        ? `သင့်အသက်: ${age} နှစ် — အသုံးပြုရန် သတ်မှတ်အသက်ပြည့်မီပါသည်`
+        : 'မှန်ကန်သော မွေးနေ့ဖြည့်ပါ (အသက် ၁၃ နှစ်နှင့်အထက် ရှိရမည်)';
+    }
+    return age;
+  };
+
+  window.obGoStep = function(step) {
+    setObErr('');
+    if (step === 2) {
+      const name = (document.getElementById('obFullName')?.value || '').trim();
+      const dob = (document.getElementById('obBirthday')?.value || '').trim();
+      const age = window.obCalcAge();
+      if (name.length < 2) return setObErr('ကျေးဇူးပြု၍ သင့်အမည်အပြည့်အစုံ (အနည်းဆုံး ၂ လုံး) ဖြည့်ပါ။');
+      if (!dob || age < 13 || age > 110) return setObErr('မှန်ကန်သော မွေးနေ့ကို ရွေးချယ်ပါ (အသက် ၁၃ နှစ်နှင့်အထက် ရှိရမည်)။');
+    }
+    const s1 = document.getElementById('obStep1Pane');
+    const s2 = document.getElementById('obStep2Pane');
+    const pill = document.getElementById('obStepPill');
+    const fill = document.getElementById('obProgressFill');
+    if (s1) s1.style.display = (step === 1) ? 'block' : 'none';
+    if (s2) s2.style.display = (step === 2) ? 'block' : 'none';
+    if (pill) pill.textContent = (step === 1) ? 'အဆင့် ၁ / ၂' : 'အဆင့် ၂ / ၂';
+    if (fill) fill.style.width = (step === 1) ? '50%' : '100%';
+  };
+
+  window.checkOnboardingGate = function() {
+    const gate = document.getElementById('tivoOnboardingGate');
+    if (!gate) return;
+    const me = getMe();
+    if (!me || !me.id) {
+      gate.classList.remove('show');
+      return;
+    }
+    const doneLocal = localStorage.getItem(obDoneKey(me.id)) === '1';
+    const donePrefs = Boolean(me.prefs && me.prefs.onboardingV31Done);
+    if (doneLocal || donePrefs) {
+      gate.classList.remove('show');
+      return;
+    }
+    // Prefill Step 1 & Step 2 fields cleanly
+    const fnEl = document.getElementById('obFullName');
+    const dbEl = document.getElementById('obBirthday');
+    const phEl = document.getElementById('obPhone');
+    if (fnEl && !fnEl.value) fnEl.value = me.name || '';
+    if (dbEl && !dbEl.value && me.dob) dbEl.value = me.dob;
+    if (phEl && !phEl.value && me.phone) phEl.value = me.phone;
+    window.obCalcAge();
+    window.obGoStep(1);
+    gate.classList.add('show');
+  };
+
+  window.obSubmitComplete = async function() {
+    setObErr('');
+    const me = getMe();
+    if (!me) return;
+    const name = (document.getElementById('obFullName')?.value || '').trim();
+    const dob = (document.getElementById('obBirthday')?.value || '').trim();
+    const phone = (document.getElementById('obPhone')?.value || '').trim();
+    const pin = (document.getElementById('obPin')?.value || '').trim();
+    const pin2 = (document.getElementById('obPinConfirm')?.value || '').trim();
+    const c1 = Boolean(document.getElementById('obChkAccurate')?.checked);
+    const c2 = Boolean(document.getElementById('obChkAgeTerms')?.checked);
+    const c3 = Boolean(document.getElementById('obChkSecurity')?.checked);
+
+    if (phone.replace(/[^0-9+]/g, '').length < 7) {
+      return setObErr('လုံခြုံရေး ဖုန်းနံပါတ်အမှန်ကို ဖြည့်သွင်းပါ (အနည်းဆုံး ဂဏန်း ၇ လုံး)။');
+    }
+    if (!/^\d{4,6}$/.test(pin)) {
+      return setObErr('အကောင့်လုံခြုံရေး PIN ကို ဂဏန်း ၄ လုံးမှ ၆ လုံးအထိ ထည့်သွင်းပါ။');
+    }
+    if (pin !== pin2) {
+      return setObErr('PIN နှစ်ခု မတူညီပါ — တူညီအောင် ပြန်ရိုက်ထည့်ပါ။');
+    }
+    if (!c1 || !c2 || !c3) {
+      return setObErr('အကောင့်မှန်ကန်ကြောင်း၊ အသက်/စည်းကမ်းသဘောတူကြောင်းနှင့် လုံခြုံရေးအတည်ပြု အမှန်ခြစ် ၃ ခုလုံးကို ခြစ်ပေးပါ။');
+    }
+
+    const btn = document.getElementById('obFinishBtn');
+    if (btn) btn.disabled = true;
+    try {
+      me.name = name;
+      me.dob = dob;
+      me.phone = phone;
+      me.prefs = me.prefs || {};
+      me.prefs.onboardingV31Done = true;
+      me.prefs.accuracyConfirmed = true;
+      me.prefs.ageTermsAcceptedAt = new Date().toISOString();
+      me.prefs.securityVerified = true;
+      me.prefs.securityPinEnabled = true;
+      // Save security PIN locally for App Lock compatibility
+      try { localStorage.setItem('TIVO_APP_PIN_V10', pin); } catch (_) {}
+      localStorage.setItem(obDoneKey(me.id), '1');
+      saveState(st);
+
+      // Sync to PostgreSQL backend (/api/auth/profile)
+      try {
+        const fb = await getTivoFirebaseAuth().catch(() => null);
+        const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+        if (fb && fb.auth && fb.auth.currentUser && apiBase) {
+          const idToken = await fb.auth.currentUser.getIdToken();
+          await fetch(apiBase + '/api/auth/profile', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+            body: JSON.stringify({ displayName: name, birthday: dob, phone, prefs: me.prefs })
+          });
+        }
+      } catch (_) {}
+
+      document.getElementById('tivoOnboardingGate')?.classList.remove('show');
+      if (typeof renderAllScreens === 'function') renderAllScreens();
+      toast('အကောင့်အတည်ပြုခြင်းနှင့် လုံခြုံရေးသတ်မှတ်မှု အောင်မြင်ပါပြီ', 'ok');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.obSwitchAccount = function() {
+    document.getElementById('tivoOnboardingGate')?.classList.remove('show');
+    if (typeof window.doLogout === 'function') window.doLogout(true);
+  };
+
+  // Hook onboarding gate into loginAsUser & checkAuthGate
+  const _origCheckGate31 = window.checkAuthGate;
+  window.checkAuthGate = function() {
+    if (typeof _origCheckGate31 === 'function') _origCheckGate31();
+    window.checkOnboardingGate();
+  };
+  const _origLoginUser31 = window.loginAsUser;
+  window.loginAsUser = function(u) {
+    if (typeof _origLoginUser31 === 'function') _origLoginUser31(u);
+    setTimeout(() => window.checkOnboardingGate(), 80);
+  };
+
+  // ---------------- 3. AI CHAT HISTORY DELETE FIX (INSTANT LOCAL + CLOUD SYNC + CLEAN MODAL) ----------------
+  window.deleteAISession = function(sid) {
+    if (!sid) return;
+    aiSessions = (aiSessions || []).filter(s => s.id !== sid);
+    if (!aiSessions.length) {
+      createNewAIChat(false);
+    } else if (curAISessionId === sid) {
+      curAISessionId = aiSessions[0].id;
+    }
+    const me = getMe();
+    if (me && me.id) {
+      const key = `TIVO_AI_SESS_V19_${me.id}`;
+      try {
+        const slim = aiSessions.slice(0, 25).map(s => ({
+          ...s,
+          messages: (s.messages || []).slice(-40).map(m => ({
+            ...m, mediaData: (m.mediaType === 'video' ? '' : String(m.mediaData || '').slice(0, 120000))
+          }))
+        }));
+        localStorage.setItem(key, JSON.stringify(slim));
+        // Push immediately to backend so deleted chat NEVER comes back on reload!
+        tivoMessengerRequest('/api/ai/sessions', { method: 'PUT', body: JSON.stringify({ sessions: slim }) }).catch(() => {});
+      } catch (_) {}
+    }
+    if (typeof window.renderAIHistoryList === 'function') window.renderAIHistoryList();
+    if (typeof renderAIConversation === 'function') renderAIConversation();
+    toast('AI ချက်မှတ်တမ်းကို ဖျက်ပြီးပါပြီ', 'ok');
+  };
+
+  // ---------------- 4. DETAILED MIXED-LANGUAGE VOICE SYSTEM (STT + SCRIPT-SEGMENTED TTS) ----------------
+  window.getOrbLangMode = function() {
+    return localStorage.getItem('TIVO_ORB_LANG_MODE_V31') || 'mixed';
+  };
+  window.setOrbLangMode = function(mode) {
+    const val = String(mode || 'mixed');
+    localStorage.setItem('TIVO_ORB_LANG_MODE_V31', val);
+    const sel = document.getElementById('orbLangModeSel');
+    if (sel) sel.value = val;
+    toast(val === 'mixed' ? 'ဘာသာစကားစုံ ရောပြောစနစ် (Auto Mixed) ဖွင့်ထားပါပြီ' : `Voice Language: ${val.toUpperCase()}`, 'ok');
+  };
+
+  function classifyScriptBcp(ch) {
+    const cp = ch.codePointAt(0) || 0;
+    if (cp >= 0x1000 && cp <= 0x109F) return 'my-MM';
+    if (cp >= 0x0E00 && cp <= 0x0E7F) return 'th-TH';
+    if ((cp >= 0x3040 && cp <= 0x30FF) || (cp >= 0x31F0 && cp <= 0x31FF)) return 'ja-JP';
+    if ((cp >= 0xAC00 && cp <= 0xD7AF) || (cp >= 0x1100 && cp <= 0x11FF)) return 'ko-KR';
+    if (cp >= 0x4E00 && cp <= 0x9FFF) return 'zh-CN';
+    if (cp >= 0x0600 && cp <= 0x06FF) return 'ar-SA';
+    if (cp >= 0x0900 && cp <= 0x097F) return 'hi-IN';
+    if (cp >= 0x0400 && cp <= 0x04FF) return 'ru-RU';
+    if ((cp >= 0x0041 && cp <= 0x005A) || (cp >= 0x0061 && cp <= 0x007A)) return 'en-US';
+    return null;
+  }
+
+  function splitMixedSpeechSegments(text) {
+    const segs = [];
+    let curLang = null, buf = '';
+    for (const ch of text) {
+      const sc = classifyScriptBcp(ch);
+      if (!sc) { buf += ch; continue; }
+      if (!curLang) { curLang = sc; buf += ch; }
+      else if (sc === curLang) { buf += ch; }
+      else {
+        if (buf.trim()) segs.push({ lang: curLang, text: buf.trim() });
+        curLang = sc;
+        buf = ch;
+      }
+    }
+    if (buf.trim()) segs.push({ lang: curLang || 'en-US', text: buf.trim() });
+    // Merge adjacent same-language segments
+    const merged = [];
+    for (const s of segs) {
+      if (merged.length && merged[merged.length - 1].lang === s.lang && (merged[merged.length - 1].text.length + s.text.length) < 160) {
+        merged[merged.length - 1].text += ' ' + s.text;
+      } else {
+        merged.push(s);
+      }
+    }
+    return merged;
+  }
+
+  // Single-Channel Mixed-Language TTS (Server Script-Segmented MP3 + Client Script-Segmented Browser Fallback)
+  window.playTivoSpeechText = async function(rawText, inOrb = false) {
+    const clean = String(rawText || '')
+      .replace(/\[GEN_IMAGE:[^\]]+\]/gi, '')
+      .replace(/```[\s\S]*?```/g, ' code ')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/[*#`_~>]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 1400);
+    if (!clean) return;
+
+    window.stopAllTivoAudio();
+    const myGen = ++window._tivoAudioGen;
+    const ctrl = new AbortController();
+    window._tivoAudioAbort = ctrl;
+
+    const voiceId = (typeof window.getUserAssignedVoice === 'function') ? window.getUserAssignedVoice() : 'onyx';
+    const baseSpeed = (typeof window.getUserVoiceSpeed === 'function') ? window.getUserVoiceSpeed() : 1.12;
+    const effectiveRate = Math.min(1.4, Math.max(0.92, Number(baseSpeed) || 1.12));
+
+    const orb = document.getElementById('voiceSkyOrb');
+    const stBtn = document.getElementById('btnOrbStopAudio');
+    const repBtn = document.getElementById('btnOrbReplay');
+    const statusEl = document.getElementById('voiceOrbStatus');
+    if (inOrb && statusEl) statusEl.textContent = 'TIVO ONE ပြန်လည်ပြောဆိုနေသည်...';
+
+    // Channel A: Server Mixed-Language Script-Segmented Neural TTS (/api/ai/tts)
+    try {
+      const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+      const fb = await getTivoFirebaseAuth().catch(() => null);
+      if (apiBase && fb && fb.auth && fb.auth.currentUser) {
+        const idToken = await fb.auth.currentUser.getIdToken();
+        if (myGen !== window._tivoAudioGen) return;
+        const r = await fetch(apiBase + '/api/ai/tts', {
+          method: 'POST',
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+          body: JSON.stringify({ text: clean, voice: voiceId, speed: effectiveRate, lang: window.getOrbLangMode() })
+        });
+        if (myGen !== window._tivoAudioGen) return;
+        if (r.ok) {
+          const blob = await r.blob();
+          if (myGen !== window._tivoAudioGen) return;
+          if (blob.size > 300) {
+            const url = URL.createObjectURL(blob);
+            const pl = document.getElementById('tivoVoicePlayer');
+            if (pl) {
+              if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (_) {}
+              pl.src = url;
+              pl.playbackRate = effectiveRate;
+              pl.onplay = () => {
+                if (myGen !== window._tivoAudioGen) { try { pl.pause(); } catch (_) {} return; }
+                orb?.classList.add('speaking');
+                if (stBtn) stBtn.style.display = 'inline-flex';
+                if (repBtn) repBtn.style.display = 'inline-flex';
+              };
+              pl.onended = () => {
+                URL.revokeObjectURL(url);
+                if (myGen !== window._tivoAudioGen) return;
+                orb?.classList.remove('speaking');
+                if (stBtn) stBtn.style.display = 'none';
+                if (inOrb && statusEl) statusEl.textContent = 'Orb ကို နှိပ်၍ ဘာသာစကားစုံ ရောပြောနိုင်ပါသည်';
+              };
+              pl.onerror = () => { URL.revokeObjectURL(url); };
+              await pl.play();
+              return;
+            }
+          }
+        }
+      }
+    } catch (_) {
+      if (myGen !== window._tivoAudioGen) return;
+    }
+
+    // Channel B: Script-Segmented Browser SpeechSynthesis Fallback (Speaks mixed Burmese + English + All languages sequentially!)
+    if (myGen !== window._tivoAudioGen) return;
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      const segments = splitMixedSpeechSegments(clean);
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      let idx = 0;
+      orb?.classList.add('speaking');
+      if (stBtn) stBtn.style.display = 'inline-flex';
+      if (repBtn) repBtn.style.display = 'inline-flex';
+
+      const speakNext = () => {
+        if (myGen !== window._tivoAudioGen) return;
+        if (idx >= segments.length) {
+          orb?.classList.remove('speaking');
+          if (stBtn) stBtn.style.display = 'none';
+          if (inOrb && statusEl) statusEl.textContent = 'Orb ကို နှိပ်၍ ဘာသာစကားစုံ ရောပြောနိုင်ပါသည်';
+          return;
+        }
+        const seg = segments[idx++];
+        const u = new SpeechSynthesisUtterance(seg.text);
+        u.lang = seg.lang;
+        u.rate = effectiveRate;
+        const prefix = seg.lang.split('-')[0].toLowerCase();
+        const matchV = voices.find(v => String(v.lang || '').toLowerCase().startsWith(prefix));
+        if (matchV) u.voice = matchV;
+        u.onend = speakNext;
+        u.onerror = speakNext;
+        window.speechSynthesis.speak(u);
+      };
+      speakNext();
+    }
+  };
+
+  // Mixed-Language Transcription Helper (Backend Whisper with langMode)
+  async function transcribeMixedBlob(blob, fileName = 'voice.webm') {
+    const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+    const fb = await getTivoFirebaseAuth().catch(() => null);
+    if (!apiBase || !fb || !fb.auth || !fb.auth.currentUser) return '';
+    const dataUrl = await new Promise((resolve) => {
+      const rd = new FileReader();
+      rd.onload = () => resolve(String(rd.result || ''));
+      rd.onerror = () => resolve('');
+      rd.readAsDataURL(blob);
+    });
+    if (!dataUrl) return '';
+    const idToken = await fb.auth.currentUser.getIdToken();
+    const r = await fetch(apiBase + '/api/ai/transcribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({
+        audioBase64: dataUrl,
+        mimeType: (blob.type || 'audio/webm').split(';')[0],
+        fileName,
+        langMode: window.getOrbLangMode()
+      })
+    });
+    if (!r.ok) return '';
+    const d = await r.json().catch(() => ({}));
+    return String(d.text || '').trim();
+  }
+
+  // Upgrade Left-Side Voice Note Send to transcribe mixed-language speech cleanly + send audio
+  const _origStopLeftVoice31 = window.stopAndSendLeftVoiceNote;
+  let v31LeftRec = null, v31LeftStream = null, v31LeftChunks = [], v31LeftTimer = null, v31LeftSec = 0, v31LeftActive = false;
+  function fmtSec31(s) { return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+  function resetLeft31() {
+    v31LeftActive = false;
+    clearInterval(v31LeftTimer); v31LeftTimer = null; v31LeftSec = 0;
+    document.getElementById('btnAiVoiceNoteLeft')?.classList.remove('recording');
+    const bar = document.getElementById('aiVoiceRecBar'); if (bar) bar.style.display = 'none';
+    if (v31LeftStream) { v31LeftStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} }); v31LeftStream = null; }
+    v31LeftRec = null;
+  }
+
+  window.toggleLeftVoiceNoteRecord = async function() {
+    if (v31LeftActive) return window.stopAndSendLeftVoiceNote();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return toast('ဤဖုန်းတွင် Microphone အသံသွင်းခွင့် မရရှိပါ', 'warn');
+    }
+    try {
+      window.stopAllTivoAudio();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      v31LeftStream = stream;
+      v31LeftChunks = [];
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+      v31LeftRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      v31LeftRec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) v31LeftChunks.push(ev.data); };
+      v31LeftRec.start();
+      v31LeftActive = true;
+      v31LeftSec = 0;
+      document.getElementById('btnAiVoiceNoteLeft')?.classList.add('recording');
+      const bar = document.getElementById('aiVoiceRecBar'); if (bar) bar.style.display = 'flex';
+      const lbl = document.getElementById('aiVoiceRecLbl'); if (lbl) lbl.textContent = 'အသံသွင်းနေသည် (ဘာသာစကားစုံ ရောပြောနိုင်သည်)...';
+      const tm = document.getElementById('aiVoiceRecTime'); if (tm) tm.textContent = '0:00';
+      v31LeftTimer = setInterval(() => {
+        v31LeftSec++;
+        const el = document.getElementById('aiVoiceRecTime');
+        if (el) el.textContent = fmtSec31(v31LeftSec);
+      }, 1000);
+      if (typeof window.tivoVibrate === 'function') window.tivoVibrate([40]);
+    } catch (_) {
+      resetLeft31();
+      toast('Microphone ခွင့်ပြုချက် Allow ပေးပါ', 'warn');
+    }
+  };
+
+  window.cancelLeftVoiceNote = function() {
+    if (v31LeftRec && v31LeftRec.state !== 'inactive') {
+      v31LeftRec.onstop = null;
+      try { v31LeftRec.stop(); } catch (_) {}
+    }
+    v31LeftChunks = [];
+    resetLeft31();
+    toast('အသံသွင်းခြင်း ပယ်ဖျက်လိုက်ပါပြီ', 'ok');
+  };
+
+  window.stopAndSendLeftVoiceNote = function() {
+    if (!v31LeftRec || !v31LeftActive) return resetLeft31();
+    const durStr = fmtSec31(Math.max(1, v31LeftSec));
+    const recRef = v31LeftRec;
+    recRef.onstop = async () => {
+      const mimeType = recRef.mimeType || 'audio/webm';
+      const blob = new Blob(v31LeftChunks, { type: mimeType });
+      v31LeftChunks = [];
+      resetLeft31();
+      if (blob.size < 250) return toast('အသံတိုလွန်းပါသည် — ထပ်မံပြောပေးပါ', 'warn');
+      toast('အသံဖိုင်ကို နားလည်ဖတ်ယူပြီး ပို့နေပါသည်...', 'ok');
+      const transcript = await transcribeMixedBlob(blob, 'voice_note.webm').catch(() => '');
+      const dataUrl = await new Promise((resolve) => {
+        const rd = new FileReader();
+        rd.onload = () => resolve(String(rd.result || ''));
+        rd.onerror = () => resolve('');
+        rd.readAsDataURL(blob);
+      });
+      const b64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+      try {
+        pendingAIAudio = {
+          name: `Voice Note (${durStr})`,
+          mime: mimeType.split(';')[0],
+          base64: b64,
+          url: URL.createObjectURL(blob),
+          dataUrl
+        };
+      } catch (_) {}
+      const inp = document.getElementById('aiInput');
+      if (inp) {
+        inp.value = transcript || `[Voice Note ${durStr}] ဤအသံဖိုင်ကို နားထောင်ပြီး မြန်မာ/အင်္ဂလိပ်အတိုင်း ရှင်းလင်းစွာ ပြန်ဖြေပေးပါ`;
+      }
+      if (typeof sendAIMsg === 'function') sendAIMsg();
+    };
+    try { recRef.stop(); } catch (_) { resetLeft31(); }
+  };
+
+  // Upgrade Gemini Live Voice Orb Listen to use Mixed-Language Whisper with smooth fallback
+  let v31OrbMR = null, v31OrbChunks = [], v31OrbRec = false;
+  window.triggerVoiceOrbListen = async function() {
+    const orb = document.getElementById('voiceSkyOrb');
+    const stEl = document.getElementById('voiceOrbStatus');
+    const trEl = document.getElementById('voiceOrbTranscript');
+    window.stopAllTivoAudio();
+
+    if (v31OrbRec && v31OrbMR) {
+      try { v31OrbMR.stop(); } catch (_) {}
+      v31OrbRec = false;
+      orb?.classList.remove('listening');
+      if (stEl) stEl.textContent = 'ဘာသာစကားစုံ အသံကို နားလည်ဖတ်ယူနေသည်...';
+      return;
+    }
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        v31OrbChunks = [];
+        const mr = new MediaRecorder(stream);
+        v31OrbMR = mr;
+        mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) v31OrbChunks.push(e.data); };
+        mr.onstop = async () => {
+          stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+          const blob = new Blob(v31OrbChunks, { type: mr.mimeType || 'audio/webm' });
+          if (blob.size < 350) {
+            if (stEl) stEl.textContent = 'အသံမကြားရပါ — Orb ကို နှိပ်ပြီး ပြန်ပြောပါ';
+            return;
+          }
+          const spoken = await transcribeMixedBlob(blob, 'voice_orb.webm').catch(() => '');
+          if (spoken) {
+            if (trEl) trEl.textContent = spoken;
+            const orbIn = document.getElementById('voiceOrbTextIn');
+            if (orbIn) orbIn.value = spoken;
+            if (typeof window.sendFromVoiceOrb === 'function') await window.sendFromVoiceOrb();
+          } else {
+            if (stEl) stEl.textContent = 'အသံမရှင်းလင်းပါ — Orb ကို နှိပ်၍ ပြန်ပြောပါ';
+          }
+        };
+        mr.start();
+        v31OrbRec = true;
+        orb?.classList.add('listening');
+        if (stEl) stEl.textContent = 'နားထောင်နေသည် (မြန်မာ/အင်္ဂလိပ်/ဘာသာစကားစုံ ရောပြောနိုင်သည်) — ပြောပြီးလျှင် Orb ကို ထပ်နှိပ်ပါ';
+        return;
+      } catch (_) {}
+    }
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      const rec = new SR();
+      const lm = window.getOrbLangMode();
+      rec.lang = lm === 'en' ? 'en-US' : (lm === 'th' ? 'th-TH' : (lm === 'zh' ? 'zh-CN' : (lm === 'ja' ? 'ja-JP' : (lm === 'ko' ? 'ko-KR' : 'my-MM'))));
+      rec.onstart = () => { orb?.classList.add('listening'); if (stEl) stEl.textContent = 'နားထောင်နေသည်...'; };
+      rec.onresult = (ev) => {
+        const spoken = ev.results?.[0]?.[0]?.transcript || '';
+        if (spoken) {
+          if (trEl) trEl.textContent = spoken;
+          const orbIn = document.getElementById('voiceOrbTextIn');
+          if (orbIn) orbIn.value = spoken;
+          if (typeof window.sendFromVoiceOrb === 'function') window.sendFromVoiceOrb();
+        }
+      };
+      rec.onend = () => { orb?.classList.remove('listening'); };
+      rec.start();
+    } else if (stEl) {
+      stEl.textContent = 'Microphone ခွင့်ပြုချက် Allow ပေးပါ သို့မဟုတ် အောက်တွင် စာရိုက်မေးပါ';
+    }
+  };
+
+  // ---------------- 5. BOOT v31 ----------------
+  function bootV31() {
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 31.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 31.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 31.0 • Check Updates & Official Info';
+    const upLbl = document.getElementById('aboutUpdateStatusLbl');
+    if (upLbl) upLbl.textContent = 'Up to date — v31.0.0';
+    const lSel = document.getElementById('orbLangModeSel');
+    if (lSel) lSel.value = window.getOrbLangMode();
+    window.checkOnboardingGate();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV31, 240));
+  else setTimeout(bootV31, 240);
+})();
+
 </script>
 </body>
 </html>

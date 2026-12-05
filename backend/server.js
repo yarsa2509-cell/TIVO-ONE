@@ -366,7 +366,7 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "30.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "31.0 PRO", database: "connected", time: now() });
 }));
 
 
@@ -949,7 +949,7 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
-  latestAppVersion: "30.0.0",
+  latestAppVersion: "31.0.0",
   updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
   apkDownloadUrl: "",
   forceUpdate: false,
@@ -1033,7 +1033,7 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
   const cleanSystem = [
     "You are TIVO ONE AI — a highly intelligent, fluent, accurate assistant.",
     precisionMap[style] || precisionMap.balanced,
-    "BURMESE & MULTILINGUAL QUALITY: When answering in Burmese (မြန်မာ) or any language, write clear, natural, grammatically sound prose. NEVER repeat the same word or phrase consecutively.",
+    "BURMESE & MIXED-LANGUAGE QUALITY: Fluently understand and respond to mixed-language (code-switching) input such as Burmese + English, Burmese + Thai, or any combination of languages naturally. Write clear, accurate prose and NEVER repeat the same word or phrase consecutively.",
     masterDirectives.trim() ? ("OWNER DIRECTIVES:\n" + masterDirectives.trim().slice(0, 1500)) : "",
     knowledgeText ? ("VERIFIED KNOWLEDGE:\n" + knowledgeText.slice(0, 2200)) : "",
     fewShotText ? ("EXAMPLES:\n" + fewShotText.slice(0, 1400)) : "",
@@ -1120,10 +1120,15 @@ app.post("/api/ai/transcribe", requireFirebase, asyncRoute(async (req, res) => {
 
   const rawB64 = audioBase64.includes(",") ? audioBase64.split(",")[1] : audioBase64;
   const buf = Buffer.from(rawB64, "base64");
+  const langMode = String((req.body && req.body.langMode) || "mixed").trim().toLowerCase();
   const fd = new FormData();
   fd.append("file", new Blob([buf], { type: mimeType }), fileName);
   fd.append("model", audioModel);
   fd.append("response_format", "json");
+  if (langMode && langMode !== "mixed" && langMode !== "auto" && /^[a-z]{2}$/.test(langMode)) {
+    fd.append("language", langMode);
+  }
+  fd.append("prompt", "Transcribe natural multilingual and code-switching speech accurately in original scripts, including mixed Burmese (မြန်မာ), English, Thai, Chinese, Japanese, Korean, and technical terms.");
 
   const r = await fetch(base + "/audio/transcriptions", {
     method: "POST",
@@ -1217,17 +1222,70 @@ app.post("/api/ai/tts", requireFirebase, asyncRoute(async (req, res) => {
     } catch {}
   }
 
-  // 2. Universal Multilingual Neural Voice Fallback (Burmese + all 30 languages — always works!)
-  const tl = detectTtsLang(text, langHint);
-  const chunks = splitTtsChunks(text, 170);
-  const bufs = [];
-  for (const ch of chunks) {
-    const u = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(ch)}`;
-    const r2 = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Referer": "https://translate.google.com/" } });
-    if (r2.ok) {
-      const ab = await r2.arrayBuffer();
-      if (ab.byteLength > 200) bufs.push(Buffer.from(ab));
+  // 2. Universal Mixed-Language Script-Segmented Neural Voice (speaks Burmese + English + 30 langs mixed in ONE sentence!)
+  function classifyCharScript(ch, fallbackTl) {
+    const cp = ch.codePointAt(0) || 0;
+    if (cp >= 0x1000 && cp <= 0x109F) return "my";
+    if (cp >= 0x0E00 && cp <= 0x0E7F) return "th";
+    if ((cp >= 0x3040 && cp <= 0x30FF) || (cp >= 0x31F0 && cp <= 0x31FF)) return "ja";
+    if ((cp >= 0xAC00 && cp <= 0xD7AF) || (cp >= 0x1100 && cp <= 0x11FF)) return "ko";
+    if (cp >= 0x4E00 && cp <= 0x9FFF) return "zh-CN";
+    if (cp >= 0x0600 && cp <= 0x06FF) return "ar";
+    if (cp >= 0x0900 && cp <= 0x097F) return "hi";
+    if (cp >= 0x0400 && cp <= 0x04FF) return "ru";
+    if ((cp >= 0x0041 && cp <= 0x005A) || (cp >= 0x0061 && cp <= 0x007A)) return "en";
+    return null;
+  }
+
+  function segmentMixedLanguageText(raw, defaultTl) {
+    const segs = [];
+    let curLang = null;
+    let curBuf = "";
+    for (const ch of raw) {
+      const sc = classifyCharScript(ch, defaultTl);
+      if (!sc) {
+        curBuf += ch;
+        continue;
+      }
+      if (!curLang) {
+        curLang = sc;
+        curBuf += ch;
+      } else if (sc === curLang) {
+        curBuf += ch;
+      } else {
+        if (curBuf.trim()) segs.push({ tl: curLang, text: curBuf.trim() });
+        curLang = sc;
+        curBuf = ch;
+      }
     }
+    if (curBuf.trim()) segs.push({ tl: curLang || defaultTl, text: curBuf.trim() });
+
+    // Merge consecutive segments with same language and split >165 chars cleanly
+    const finalSegs = [];
+    for (const seg of segs) {
+      if (finalSegs.length && finalSegs[finalSegs.length - 1].tl === seg.tl && (finalSegs[finalSegs.length - 1].text.length + seg.text.length) < 160) {
+        finalSegs[finalSegs.length - 1].text += " " + seg.text;
+      } else {
+        for (const piece of splitTtsChunks(seg.text, 165)) {
+          if (piece.trim()) finalSegs.push({ tl: seg.tl, text: piece.trim() });
+        }
+      }
+    }
+    return finalSegs.slice(0, 18);
+  }
+
+  const baseTl = detectTtsLang(text, langHint);
+  const segList = segmentMixedLanguageText(text, baseTl);
+  const bufs = [];
+  for (const seg of segList) {
+    const u = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(seg.tl)}&q=${encodeURIComponent(seg.text)}`;
+    try {
+      const r2 = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Referer": "https://translate.google.com/" } });
+      if (r2.ok) {
+        const ab = await r2.arrayBuffer();
+        if (ab.byteLength > 200) bufs.push(Buffer.from(ab));
+      }
+    } catch (_) {}
   }
   if (bufs.length) {
     res.setHeader("Content-Type", "audio/mpeg");
@@ -2307,7 +2365,7 @@ app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
-    latestAppVersion: String(c.latestAppVersion || "30.0.0").trim().slice(0, 24),
+    latestAppVersion: String(c.latestAppVersion || "31.0.0").trim().slice(0, 24),
     updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
     apkDownloadUrl: safeApk,
     forceUpdate: Boolean(c.forceUpdate),
