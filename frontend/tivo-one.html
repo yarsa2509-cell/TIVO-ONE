@@ -2728,6 +2728,52 @@
   }
   body.dark-mode .hist-era-tag { color: #93c5fd; background: rgba(59, 130, 246, 0.2); }
 
+
+  /* ============================================================================
+     TIVO ONE v26.0 — FULL-SCREEN SOLID BLOCKED GATE + PASSWORD POLICY PILLS
+     ============================================================================ */
+  .account-blocked-screen {
+    display: none !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 999999 !important;
+    background: radial-gradient(circle at 50% 25%, #161d35 0%, #070b16 70%, #04060d 100%) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px !important;
+    overflow-y: auto !important;
+  }
+  .account-blocked-screen.show {
+    display: flex !important;
+  }
+  /* When account is blocked, COMPLETELY HIDE every single app/AI/modal layer behind the warning! */
+  body.tivo-blocked-hard .app-shell,
+  body.tivo-blocked-hard #appShell,
+  body.tivo-blocked-hard .auth-gate,
+  body.tivo-blocked-hard #authGate,
+  body.tivo-blocked-hard .modal-bg,
+  body.tivo-blocked-hard .drawer-bg,
+  body.tivo-blocked-hard .voice-orb-overlay,
+  body.tivo-blocked-hard .heads-up {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* Live Sign-Up Password Policy Pills */
+  .pass-req-bar {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; padding: 0 2px;
+  }
+  .pass-req-pill {
+    font-size: 10.5px; font-weight: 750; padding: 2.5px 8px; border-radius: 999px;
+    background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; transition: all 0.16s;
+  }
+  .pass-req-pill.ok {
+    background: rgba(16, 185, 129, 0.14); color: #059669; border-color: rgba(16, 185, 129, 0.42);
+  }
+
 </style>
 </head>
 <body>
@@ -2754,7 +2800,7 @@
 </div>
 
 <!-- ==================== OFFICIAL ACCOUNT BLOCKED / TEMP-RESTRICTED GATE (SHOWS ADMIN REASON) ==================== -->
-<div class="maint-gate" id="accountBlockedGate" style="z-index:9997;background:rgba(9,13,24,0.92);backdrop-filter:blur(14px);">
+<div class="account-blocked-screen" id="accountBlockedGate" style="display:none;">
   <div class="card" style="max-width:410px;width:92%;padding:22px 20px;border-radius:24px;text-align:center;box-shadow:0 28px 70px rgba(0,0,0,0.6);">
     <div style="width:54px;height:54px;border-radius:16px;margin:0 auto 12px;background:rgba(220,38,38,0.14);border:1px solid rgba(220,38,38,0.38);display:flex;align-items:center;justify-content:center;color:#dc2626;" id="blkGateIcon"></div>
     <span class="badge b-err" id="blkGateBadge" style="margin-bottom:8px;">ACCOUNT RESTRICTED</span>
@@ -2861,11 +2907,18 @@
           <div class="auth-in-row"><div class="auth-in-pill"><span class="ico-u-slot" style="color:#64748b;"></span><input id="rgName" placeholder="Full Name"></div></div>
           <div class="auth-in-row"><div class="auth-in-pill"><span class="ico-mail-slot" style="color:#64748b;"></span><input id="rgEmail" type="email" placeholder="Email" autocomplete="email"></div></div>
           <div class="grid-2" style="margin-bottom:9px;">
-            <div class="auth-in-pill"><input id="rgDob" type="date" title="Birthday"></div>
+            <div class="auth-in-pill"><input id="rgDob" type="text" placeholder="မွေးနေ့ (Birthday)" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'" title="Birthday"></div>
             <div class="auth-in-pill"><input id="rgPhone" type="tel" placeholder="Phone"></div>
           </div>
           <div class="auth-in-row"><div class="auth-in-pill"><input id="rgAddress" placeholder="City / Country"></div></div>
-          <div class="auth-in-row"><div class="auth-in-pill"><span class="ico-lock-slot" style="color:#64748b;"></span><input id="rgPass" type="password" placeholder="Password (min 8 chars)" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()"><button type="button" class="auth-eye-btn" onclick="togglePassVis('rgPass')" title="Show/Hide Password"><span class="ico-eye-slot"></span></button></div></div>
+          <div class="auth-in-row"><div class="auth-in-pill"><span class="ico-lock-slot" style="color:#64748b;"></span><input id="rgPass" type="password" placeholder="Password (e.g. Nay@12345)" autocomplete="new-password" oninput="updateRegPassHints(this.value)" onkeydown="if(event.key==='Enter')doRegister()"><button type="button" class="auth-eye-btn" onclick="togglePassVis('rgPass')" title="Show/Hide Password"><span class="ico-eye-slot"></span></button></div>
+            <div class="pass-req-bar" id="rgPassHints">
+              <span class="pass-req-pill" id="prLen">8+ လုံး</span>
+              <span class="pass-req-pill" id="prUp">A-Z အကြီး</span>
+              <span class="pass-req-pill" id="prNum">0-9 ဂဏန်း</span>
+              <span class="pass-req-pill" id="prSym">@#$! သင်္ကေတ</span>
+            </div>
+          </div>
           <button class="auth-grad-cta" id="btnSignUpMain" onclick="doRegister()">Create Account <span class="ico-arr-slot"></span></button>
           <div class="auth-divider"><span>or</span></div>
           <div class="auth-social-row">
@@ -3850,7 +3903,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">25.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">26.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -5495,7 +5548,7 @@ async function getTivoFirebaseAuth() {
   const appSdk = await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js');
   const authSdk = await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js');
   const app = appSdk.getApps().length ? appSdk.getApp() : appSdk.initializeApp(cfg);
-  firebaseClientAuth = { auth: authSdk.getAuth(app), signInWithCustomToken: authSdk.signInWithCustomToken, signInWithEmailAndPassword: authSdk.signInWithEmailAndPassword, createUserWithEmailAndPassword: authSdk.createUserWithEmailAndPassword, updateProfile: authSdk.updateProfile, signInWithPopup: authSdk.signInWithPopup, GoogleAuthProvider: authSdk.GoogleAuthProvider, signOut: authSdk.signOut };
+  firebaseClientAuth = { auth: authSdk.getAuth(app), signInWithCustomToken: authSdk.signInWithCustomToken, signInWithEmailAndPassword: authSdk.signInWithEmailAndPassword, createUserWithEmailAndPassword: authSdk.createUserWithEmailAndPassword, updateProfile: authSdk.updateProfile, signInWithPopup: authSdk.signInWithPopup, signInWithRedirect: authSdk.signInWithRedirect, getRedirectResult: authSdk.getRedirectResult, GoogleAuthProvider: authSdk.GoogleAuthProvider, signOut: authSdk.signOut };
   return firebaseClientAuth;
 }
 async function sendRegisterOtp() {
@@ -18078,7 +18131,7 @@ sendTivoAI = async function() {
 // 4) In-App Update Checker & Official Android APK Downloader
 // ============================================================================
 (function initTivoV25Official() {
-  const APP_CLIENT_VERSION = '25.0.0';
+  const APP_CLIENT_VERSION = '26.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
 
@@ -18353,6 +18406,225 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV25, 420));
   else setTimeout(bootV25, 420);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v26.0 — APK AUTH FIX (GOOGLE REDIRECT + PASSWORD POLICY) & SOLID BLOCKED SCREEN
+// ============================================================================
+(function initTivoV26Fixes() {
+  const isCapacitorOrWebView = () => Boolean(window.Capacitor) || /; wv\)/i.test(navigator.userAgent || '');
+
+  window.updateRegPassHints = function(val) {
+    const s = String(val || '');
+    const setOk = (id, ok) => { const el = document.getElementById(id); if (el) el.classList.toggle('ok', Boolean(ok)); };
+    setOk('prLen', s.length >= 8);
+    setOk('prUp', /[A-Z]/.test(s));
+    setOk('prNum', /[0-9]/.test(s));
+    setOk('prSym', /[^A-Za-z0-9]/.test(s));
+  };
+
+  function friendlyAuthErr(err) {
+    const code = (err && err.code) || '';
+    const msg = String((err && err.message) || '');
+    if (code === 'auth/password-does-not-meet-requirements' || /password.*requirements/i.test(msg)) {
+      return curLangCode === 'my'
+        ? 'Password တွင် အနည်းဆုံး ၈ လုံး၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ၁ လုံးစီ ထည့်ပါ (ဥပမာ - Nay@12345)'
+        : 'Password must be 8+ characters with an uppercase letter (A-Z), number (0-9), and symbol (@#$!), e.g. Nay@12345';
+    }
+    if (code === 'auth/email-already-in-use') {
+      return curLangCode === 'my' ? 'ဤ Gmail ဖြင့် အကောင့်ဖွင့်ပြီးသားဖြစ်နေပါသည်။ "အကောင့်ဝင်ရန်" မှ ဝင်ပါ။' : 'This email is already registered. Please sign in instead.';
+    }
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+      return curLangCode === 'my' ? 'Gmail သို့မဟုတ် Password မှားနေပါသည်။ ပြန်စစ်ပေးပါ။' : 'Incorrect email or password.';
+    }
+    if (code === 'auth/network-request-failed') {
+      return curLangCode === 'my' ? 'အင်တာနက်ချိတ်ဆက်မှု စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။' : 'Network error. Check your internet connection.';
+    }
+    return msg || 'Authentication failed';
+  }
+
+  // Upgrade finishFirebaseSignIn to catch 403 ACCOUNT_BLOCKED & show solid blocked gate (ZERO app UI behind it!)
+  window.showSolidBlockedGate = function(info) {
+    const gate = document.getElementById('accountBlockedGate');
+    if (!gate) return;
+    if (!info || info.blocked !== true) {
+      gate.classList.remove('show');
+      gate.style.display = 'none';
+      document.body.classList.remove('tivo-blocked-hard');
+      return;
+    }
+    document.body.classList.add('tivo-blocked-hard');
+    gate.style.display = 'flex';
+    gate.classList.add('show');
+    const isMy = (curLangCode || 'my') === 'my';
+    const isTemp = Boolean(info.banUntil);
+    const ic = document.getElementById('blkGateIcon');
+    if (ic) ic.innerHTML = ico('lock', 26);
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setT('blkGateBadge', isTemp ? (isMy ? 'ယာယီ ပိတ်ပင်ထားသည်' : 'TEMPORARY BLOCK') : (isMy ? 'အမြဲတမ်း ပိတ်ပင်ထားသည်' : 'ACCOUNT BLOCKED'));
+    setT('blkGateTitle', isTemp ? (isMy ? 'သင့်အကောင့်ကို ယာယီပိတ်ပင်ထားပါသည်' : 'Account Temporarily Restricted') : (isMy ? 'သင့်အကောင့်ကို ပိတ်ပင်ထားပါသည်' : 'Account Restricted'));
+    setT('blkGateSub', isTemp ? (isMy ? 'သတ်မှတ်အချိန်ပြည့်ပါက အလိုအလျောက် ပြန်လည်အသုံးပြုနိုင်ပါမည်။' : 'Access will resume automatically when the timer ends.') : (isMy ? 'စနစ်စီမံခန့်ခွဲသူမှ သင့်အကောင့်အသုံးပြုခွင့်ကို ပိတ်ပင်ထားပါသည်။' : 'An administrator has suspended access to this account.'));
+    setT('blkGateReasonLbl', isMy ? 'ပိတ်ပင်ရသည့် အကြောင်းပြချက်' : 'REASON');
+    setT('blkGateReasonTxt', info.banReason || (isMy ? 'စနစ်စည်းကမ်းချိုးဖောက်မှုကြောင့် ပိတ်ပင်ထားပါသည်။' : 'Policy violation.'));
+
+    const tBox = document.getElementById('blkGateTimerBox');
+    clearInterval(window._v26BlkTimer);
+    if (isTemp && tBox) {
+      tBox.style.display = 'block';
+      const targetMs = new Date(info.banUntil).getTime();
+      setT('blkGateExactDate', new Date(targetMs).toLocaleString());
+      const tick = () => {
+        const diff = targetMs - Date.now();
+        if (diff <= 0) { clearInterval(window._v26BlkTimer); window.checkMyBanStatus(true); return; }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        setT('blkGateCountdown', (d > 0 ? `${d}d ` : '') + `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`);
+      };
+      tick();
+      window._v26BlkTimer = setInterval(tick, 1000);
+    } else if (tBox) {
+      tBox.style.display = 'none';
+    }
+  };
+
+  window.checkMyBanStatus = async function(showToastOnOk = false) {
+    try {
+      const fb = await getTivoFirebaseAuth().catch(() => null);
+      if (!fb || !fb.auth || !fb.auth.currentUser) {
+        window.showSolidBlockedGate({ blocked: false });
+        return;
+      }
+      const d = await tivoMessengerRequest('/api/auth/ban-status');
+      window.showSolidBlockedGate(d && d.blocked === true ? d : { blocked: false });
+      if (showToastOnOk && d && !d.blocked) {
+        toast(curLangCode === 'my' ? 'သင့်အကောင့် ပုံမှန်အသုံးပြုနိုင်ပါပြီ' : 'Your account is active!', 'ok');
+      }
+    } catch (_) {
+      // Never falsely lock a user if network/health check fails transiently
+    }
+  };
+
+  // Override finishFirebaseSignIn so blocked users see solid full-screen notice immediately on sign in
+  const _origFinishFB26 = window.finishFirebaseSignIn;
+  window.finishFirebaseSignIn = async function(credential, authMethod) {
+    try {
+      const idToken = await credential.user.getIdToken(true);
+      const apiBase = (window.TIVO_API_BASE || '').replace(/\/$/, '');
+      if (apiBase) {
+        const chk = await fetch(apiBase + '/api/auth/ban-status', { headers: { Authorization: `Bearer ${idToken}` } });
+        if (chk.ok) {
+          const bd = await chk.json().catch(() => ({}));
+          if (bd && bd.blocked === true) {
+            window.showSolidBlockedGate(bd);
+            return;
+          }
+        }
+      }
+    } catch (_) {}
+    if (typeof _origFinishFB26 === 'function') return _origFinishFB26(credential, authMethod);
+  };
+
+  // Override doLogout to also dismiss blocked overlay cleanly so user can sign into another account
+  const _origLogout26 = window.doLogout;
+  window.doLogout = async function(skipConfirm) {
+    window.showSolidBlockedGate({ blocked: false });
+    clearInterval(window._v26BlkTimer);
+    if (typeof _origLogout26 === 'function') return _origLogout26(skipConfirm);
+  };
+
+  // Override doRegister with pre-validation of Firebase Password Policy + friendly Burmese errors
+  const _origDoReg26 = window.doRegister;
+  window.doRegister = async function() {
+    const name = (document.getElementById('rgName')?.value || '').trim();
+    const email = (document.getElementById('rgEmail')?.value || '').trim().toLowerCase();
+    const pass = document.getElementById('rgPass')?.value || '';
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return toast(curLangCode === 'my' ? 'အမည်နှင့် မှန်ကန်သော Gmail လိပ်စာ ဖြည့်ပါ။' : 'Please enter your name and a valid email.', 'warn');
+    }
+    if (pass.length < 8 || !/[A-Z]/.test(pass) || !/[0-9]/.test(pass) || !/[^A-Za-z0-9]/.test(pass)) {
+      window.updateRegPassHints(pass);
+      return toast(
+        curLangCode === 'my'
+          ? 'Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ထည့်ပါ (ဥပမာ - Nay@12345)'
+          : 'Password needs 8+ chars, uppercase (A-Z), number (0-9) & symbol (@#$!), e.g. Nay@12345',
+        'warn'
+      );
+    }
+    try {
+      return await _origDoReg26();
+    } catch (e) {
+      toast(friendlyAuthErr(e), 'err');
+    }
+  };
+
+  // Override doGoogleOneStep to work smoothly in BOTH Chrome AND Android APK (signInWithRedirect fallback!)
+  window.doGoogleOneStep = async function() {
+    const btns = document.querySelectorAll('.google-auth-btn');
+    btns.forEach(b => { b.disabled = true; });
+    try {
+      const fb = await getTivoFirebaseAuth();
+      const provider = new fb.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      if (isCapacitorOrWebView() && typeof fb.signInWithRedirect === 'function') {
+        toast(curLangCode === 'my' ? 'Google အကောင့်ဝင်ရန် ဖွင့်နေပါသည်...' : 'Opening Google Sign-In...', 'ok');
+        await fb.signInWithRedirect(fb.auth, provider);
+        return;
+      }
+      try {
+        const credential = await fb.signInWithPopup(fb.auth, provider);
+        await window.finishFirebaseSignIn(credential, 'Google');
+      } catch (popErr) {
+        if (popErr && (popErr.code === 'auth/popup-blocked' || popErr.code === 'auth/operation-not-supported-in-this-environment' || popErr.code === 'auth/unauthorized-domain')) {
+          if (typeof fb.signInWithRedirect === 'function') {
+            await fb.signInWithRedirect(fb.auth, provider);
+            return;
+          }
+        }
+        throw popErr;
+      }
+    } catch (e) {
+      if (e && e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
+        toast('Google Sign-In: ' + friendlyAuthErr(e), 'err');
+      }
+    } finally {
+      btns.forEach(b => { b.disabled = false; });
+    }
+  };
+
+  // Complete Google Sign-In redirect result automatically on APK / Mobile launch!
+  async function handleGoogleRedirectReturn() {
+    try {
+      const fb = await getTivoFirebaseAuth();
+      if (fb && typeof fb.getRedirectResult === 'function') {
+        const res = await fb.getRedirectResult(fb.auth);
+        if (res && res.user) {
+          await window.finishFirebaseSignIn(res, 'Google');
+        }
+      }
+    } catch (e) {
+      if (e && e.code && e.code !== 'auth/no-auth-event') {
+        toast('Google Sign-In: ' + friendlyAuthErr(e), 'err');
+      }
+    }
+  }
+
+  function bootV26() {
+    // Ensure blocked gate is strictly hidden on startup until real server ban-status confirms blocked=true
+    window.showSolidBlockedGate({ blocked: false });
+    handleGoogleRedirectReturn();
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 26.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 26.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 26.0 • Check Updates & Official Info';
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV26, 150));
+  else setTimeout(bootV26, 150);
 })();
 
 </script>
