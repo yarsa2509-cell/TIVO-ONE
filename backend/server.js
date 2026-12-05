@@ -366,7 +366,7 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "32.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "33.0 PRO", database: "connected", time: now() });
 }));
 
 
@@ -431,6 +431,22 @@ app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
       prefs: u.prefs || {}, credits: u.credits, status: u.status
     }
   });
+}));
+
+
+app.post("/api/auth/set-password", requireFirebase, asyncRoute(async (req, res) => {
+  initFirebase();
+  if (!admin.apps.length) return res.status(503).json({ error: "Firebase Admin is not configured." });
+  const password = String((req.body && req.body.password) || "");
+  if (password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    return res.status(400).json({ error: "Password must be 8+ characters with an uppercase letter (A-Z), a number (0-9), and a symbol (@#$!)." });
+  }
+  const u = await ensureUser(req.identity);
+  await admin.auth().updateUser(req.identity.uid, { password });
+  const nextPrefs = Object.assign({}, (u.prefs && typeof u.prefs === "object") ? u.prefs : {}, { passwordConfigured: true });
+  await q("UPDATE users SET prefs=$1 WHERE id=$2", [JSON.stringify(nextPrefs), u.id]);
+  await logSecurityAudit(u.email || u.id, "USER_PASSWORD_SET", "Configured email/password sign-in credential", req, "info");
+  res.json({ ok: true, email: u.email, message: "Password configured successfully." });
 }));
 
 app.patch("/api/auth/profile", requireFirebase, asyncRoute(async (req, res) => {
@@ -949,7 +965,7 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
-  latestAppVersion: "32.0.0",
+  latestAppVersion: "33.0.0",
   updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
   apkDownloadUrl: "",
   forceUpdate: false,
@@ -1879,7 +1895,7 @@ app.post("/api/admin/session", adminAuthLimiter, asyncRoute(async (req, res) => 
 app.get("/api/admin/users", requireAdmin, asyncRoute(async (_req, res) => {
   await q("UPDATE users SET status='active', ban_reason='', ban_until=NULL WHERE status<>'active' AND ban_until IS NOT NULL AND ban_until <= NOW()").catch(() => {});
   const r = await q(
-    `SELECT id,email,display_name,phone,status,credits,active_plan,avatar_url,ban_reason,ban_until,last_seen_at,created_at
+    `SELECT id,email,display_name,phone,birthday,address,prefs,status,credits,active_plan,avatar_url,ban_reason,ban_until,last_seen_at,created_at
      FROM users ORDER BY COALESCE(last_seen_at, created_at) DESC LIMIT 500`
   );
   res.json({ users: r.rows });
@@ -2366,7 +2382,7 @@ app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
-    latestAppVersion: String(c.latestAppVersion || "32.0.0").trim().slice(0, 24),
+    latestAppVersion: String(c.latestAppVersion || "33.0.0").trim().slice(0, 24),
     updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
     apkDownloadUrl: safeApk,
     forceUpdate: Boolean(c.forceUpdate),
@@ -2529,7 +2545,7 @@ app.get("/api/notifications/public-feed", asyncRoute(async (_req, res) => {
 
   res.json({
     ok: true,
-    version: "32.0 PRO",
+    version: "33.0 PRO",
     broadcasts,
     news: _publicFeedNewsCache.items,
     time: now()

@@ -571,6 +571,16 @@
   }
   .msgr-q-chip:hover { border-color: #2563eb; color: #2563eb; }
 
+
+  /* v33.0 Responsive Phone / Tablet / PC Polish for VORTEX CORE Admin */
+  @media (max-width: 640px) {
+    .btn { padding: 8px 11px !important; font-size: 12px !important; min-height: 36px !important; border-radius: 10px !important; }
+    .topbar { padding: 10px 12px !important; }
+    .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr !important; gap: 10px !important; }
+    .card, .user-card { padding: 13px !important; border-radius: 14px !important; }
+    .modal-card { width: 94vw !important; padding: 16px !important; border-radius: 18px !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -1124,7 +1134,7 @@
         <div class="grid-2" style="margin-bottom:8px;">
           <div class="field" style="margin:0;">
             <label class="label">Latest App Version (e.g. 25.0.0)</label>
-            <input class="input mono" id="pcLatestVer" placeholder="25.0.0" value="32.0.0">
+            <input class="input mono" id="pcLatestVer" placeholder="25.0.0" value="33.0.0">
           </div>
           <div class="row-between" style="padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
             <div><strong style="font-size:12.5px;">Force Update Prompt</strong><div class="muted" style="font-size:10.5px;">Require users on older builds to update</div></div>
@@ -1645,7 +1655,7 @@ function renderUsersView() {
         <div class="user-card" onclick="openUserModal('${esc(u.id)}')">
           <div class="row-between" style="margin-bottom:12px;">
             <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-              <div class="avatar-circ">${esc(ini)}</div>
+              <div class="avatar-circ" style="overflow:hidden;">${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">` : esc(ini)}</div>
               <div style="min-width:0;">
                 <div style="font-weight:800;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.display_name || 'Unnamed User')}</div>
                 <div class="muted" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.email)}</div>
@@ -3419,7 +3429,7 @@ renderSystemView = function() {
   _origRenderSys25();
   const pc = LIVE.platformControls || {};
   const setV = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
-  setV('pcLatestVer', pc.latestAppVersion || '32.0.0');
+  setV('pcLatestVer', pc.latestAppVersion || '33.0.0');
   setV('pcApkUrl', pc.apkDownloadUrl || '');
   setV('pcUpdateNotes', pc.updateNotes || '');
   document.getElementById('pcSwForceUpd')?.classList.toggle('on', Boolean(pc.forceUpdate));
@@ -3431,7 +3441,7 @@ savePlatformControls = async function() {
     announcementLevel: document.getElementById('pcAnnLevel')?.value || 'info',
     announcementText: (document.getElementById('pcAnnText')?.value || '').trim(),
     maintenanceMessage: (document.getElementById('pcMaintMsg')?.value || '').trim(),
-    latestAppVersion: (document.getElementById('pcLatestVer')?.value || '32.0.0').trim(),
+    latestAppVersion: (document.getElementById('pcLatestVer')?.value || '33.0.0').trim(),
     apkDownloadUrl: (document.getElementById('pcApkUrl')?.value || '').trim(),
     updateNotes: (document.getElementById('pcUpdateNotes')?.value || '').trim(),
     forceUpdate: document.getElementById('pcSwForceUpd')?.classList.contains('on') || false,

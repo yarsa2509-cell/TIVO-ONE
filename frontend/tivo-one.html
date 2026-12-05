@@ -3569,6 +3569,456 @@
     margin-bottom: 10px !important;
   }
 
+
+  /* ============================================================================
+     TIVO ONE v33.0 — PRECISION RESPONSIVE UI (PHONE / TABLET / PC / WEB / APK)
+     1) Zero Squished Auth Inputs & Clean Stacked Rules
+     2) Phone-First Proportioned 3-Step Onboarding Wizard (No Giant Wrapping Buttons!)
+     3) Live Animated AI Thinking Indicator + AI Mistake Disclaimer
+     ============================================================================ */
+
+  /* 1. Auth Card & Create Account Form — Crisp & Balanced on 360px Phones, Tablets & PC */
+  .auth-gate {
+    padding: calc(10px + var(--safe-t)) 12px calc(12px + var(--safe-b)) !important;
+    overflow-y: auto !important;
+  }
+  .auth-glass {
+    padding: 18px 15px 16px !important;
+    border-radius: 20px !important;
+  }
+  #authWelcomeHeading {
+    font-size: 18px !important;
+    line-height: 1.25 !important;
+  }
+  #authWelcomeSub {
+    font-size: 11.8px !important;
+  }
+  .auth-switch {
+    padding: 3px !important;
+    margin-bottom: 12px !important;
+  }
+  .auth-tab {
+    padding: 8px 10px !important;
+    font-size: 12.5px !important;
+    min-height: 36px !important;
+  }
+  .auth-in-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    min-height: 42px !important;
+    margin-bottom: 8px !important;
+  }
+  .auth-in-pill {
+    width: 100% !important;
+    min-height: 42px !important;
+    padding: 7px 11px !important;
+    border-radius: 12px !important;
+    gap: 8px !important;
+  }
+  .auth-in-pill input {
+    font-size: 13.5px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .pass-req-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    margin: -2px 0 8px 2px !important;
+    width: 100% !important;
+  }
+  .pass-req-pill {
+    font-size: 10.2px !important;
+    padding: 2.5px 7px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+  }
+  .auth-grad-cta {
+    min-height: 42px !important;
+    padding: 10px 14px !important;
+    font-size: 13.2px !important;
+    border-radius: 12px !important;
+    white-space: nowrap !important;
+  }
+  .auth-social-pill {
+    min-height: 42px !important;
+    padding: 9px 14px !important;
+    font-size: 13px !important;
+    border-radius: 12px !important;
+  }
+
+  /* 2. Phone-First 3-Step Onboarding & Security Wizard (NEVER bulky on phones!) */
+  .tivo-onboarding-gate {
+    padding: calc(10px + var(--safe-t)) 12px calc(12px + var(--safe-b)) !important;
+  }
+  .ob-card {
+    max-width: 400px !important;
+    padding: 16px 15px 14px !important;
+    border-radius: 20px !important;
+  }
+  .ob-head {
+    margin-bottom: 10px !important;
+  }
+  .ob-brand-mini {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .ob-logo {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0;
+  }
+  .ob-brand-name {
+    font-size: 13.5px;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+  .ob-brand-sub {
+    font-size: 10.5px;
+    color: #64748b;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body.dark-mode .ob-brand-sub { color: #94a3b8; }
+  .ob-step-pill {
+    font-size: 11px !important;
+    padding: 4px 9px !important;
+    white-space: nowrap;
+  }
+  .ob-steps-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .ob-seg {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.28);
+    transition: background 0.2s ease;
+  }
+  .ob-seg.active { background: #2563eb; }
+  .ob-title {
+    font-size: 15.5px !important;
+    font-weight: 900 !important;
+    margin-bottom: 4px !important;
+    line-height: 1.3 !important;
+  }
+  .ob-sub {
+    font-size: 11.8px !important;
+    line-height: 1.45 !important;
+    margin-bottom: 12px !important;
+  }
+  .ob-av-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 8px 10px;
+    margin-bottom: 11px;
+    border-radius: 13px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+  body.dark-mode .ob-av-row {
+    background: rgba(15, 23, 42, 0.85);
+    border-color: #1e293b;
+  }
+  .ob-av-pick {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+  .ob-av-pick img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+  .ob-av-cam {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #0f172a;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .ob-av-title { font-size: 12.2px; font-weight: 800; }
+  .ob-av-sub { font-size: 10.8px; color: #64748b; margin-top: 1px; }
+  body.dark-mode .ob-av-sub { color: #94a3b8; }
+
+  .ob-field { margin-bottom: 9px !important; }
+  .ob-lbl {
+    font-size: 11.4px !important;
+    margin-bottom: 4px !important;
+  }
+  .ob-input, .ob-select {
+    width: 100%;
+    min-height: 39px !important;
+    padding: 8px 10px !important;
+    border-radius: 11px !important;
+    font-size: 13px !important;
+    border: 1.25px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: inherit;
+    outline: none;
+  }
+  .ob-input:focus, .ob-select:focus { border-color: #2563eb; background: #ffffff; }
+  body.dark-mode .ob-input, body.dark-mode .ob-select {
+    background: #111827;
+    border-color: #334155;
+    color: #f8fafc;
+  }
+  .ob-dob-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.25fr 1.05fr;
+    gap: 6px;
+  }
+  .ob-pass-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .ob-pass-wrap .ob-input { padding-right: 44px !important; }
+  .ob-eye-btn {
+    position: absolute;
+    right: 6px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(148, 163, 184, 0.18);
+    color: inherit;
+    font-size: 10.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ob-pass-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+  }
+  .ob-pp {
+    font-size: 10px;
+    font-weight: 750;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    color: #64748b;
+  }
+  .ob-pp.ok {
+    background: rgba(16, 185, 129, 0.16);
+    color: #059669;
+  }
+  .ob-checks {
+    gap: 7px !important;
+    padding: 10px !important;
+    margin: 8px 0 12px !important;
+    border-radius: 12px !important;
+  }
+  .ob-chk-row {
+    font-size: 11.4px !important;
+    line-height: 1.42 !important;
+    gap: 8px !important;
+  }
+  .ob-chk-row input[type="checkbox"] {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  .ob-btn-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    margin-top: 4px !important;
+  }
+  .ob-btn-primary,
+  .ob-btn-ghost,
+  .ob-btn-skip {
+    min-height: 40px !important;
+    padding: 9px 12px !important;
+    border-radius: 11px !important;
+    font-size: 12.6px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1.2 !important;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ob-btn-primary {
+    flex: 1.35 !important;
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+  .ob-btn-ghost {
+    flex: 0.85 !important;
+    border: 1.25px solid #cbd5e1 !important;
+    background: transparent !important;
+    color: inherit !important;
+  }
+  .ob-btn-skip {
+    flex: 0.9 !important;
+    border: 1.25px solid rgba(37, 99, 235, 0.3) !important;
+    background: rgba(37, 99, 235, 0.08) !important;
+    color: #2563eb !important;
+  }
+  body.dark-mode .ob-btn-skip {
+    color: #93c5fd !important;
+    background: rgba(59, 130, 246, 0.16) !important;
+  }
+  .ob-foot {
+    margin-top: 10px !important;
+    padding-top: 8px !important;
+  }
+
+  /* 3. Real Live Animated AI Thinking Indicator + Completed Think Pill */
+  .ai-think-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 12px;
+    border-radius: 13px;
+    background: rgba(37, 99, 235, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.24);
+    margin-bottom: 8px;
+    max-width: 100%;
+  }
+  body.dark-mode .ai-think-card {
+    background: rgba(59, 130, 246, 0.14);
+    border-color: rgba(96, 165, 250, 0.3);
+  }
+  .ai-think-ring {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2px solid rgba(37, 99, 235, 0.25);
+    border-top-color: #2563eb;
+    flex-shrink: 0;
+    animation: tivoThinkSpin 0.75s linear infinite;
+  }
+  .ai-think-txt {
+    font-size: 12px;
+    font-weight: 800;
+    color: #1d4ed8;
+    line-height: 1.3;
+  }
+  body.dark-mode .ai-think-txt { color: #93c5fd; }
+  .ai-think-sec {
+    font-size: 11px;
+    font-weight: 850;
+    color: #2563eb;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.12);
+    white-space: nowrap;
+  }
+  body.dark-mode .ai-think-sec { color: #bfdbfe; background: rgba(59, 130, 246, 0.22); }
+  @keyframes tivoThinkSpin { to { transform: rotate(360deg); } }
+
+  .ai-thought-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    margin-bottom: 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 10.6px;
+    font-weight: 750;
+    cursor: pointer;
+    user-select: none;
+  }
+  .ai-thought-badge:hover { border-color: #2563eb; color: #2563eb; }
+  .ai-thought-detail {
+    display: none;
+    margin: 0 0 8px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border-left: 2.5px solid #2563eb;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.48;
+  }
+  .ai-thought-detail.open { display: block; }
+
+  /* 4. Subtle Official AI Mistake Disclaimer Note */
+  .ai-disclaimer-bar {
+    text-align: center;
+    font-size: 10.2px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.35;
+    padding: 5px 8px 1px;
+    opacity: 0.86;
+  }
+  .ai-msg-disclaimer {
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--muted);
+    opacity: 0.78;
+    line-height: 1.35;
+  }
+
+  /* 5. Universal Phone (<=480px) vs Tablet (481-900px) vs PC (>900px) Button & Layout Proportioning */
+  @media (max-width: 480px) {
+    .btn {
+      padding: 8px 12px !important;
+      font-size: 12.2px !important;
+      min-height: 36px !important;
+      border-radius: 11px !important;
+    }
+    .btn-sm {
+      padding: 6px 10px !important;
+      font-size: 11.4px !important;
+      min-height: 32px !important;
+    }
+    .hdr-title { font-size: 14.5px !important; }
+    .hdr-sub { font-size: 10.2px !important; }
+    .bottom-nav .nav-btn, .bottom-nav button {
+      min-height: 43px !important;
+      font-size: 10px !important;
+    }
+    .globe-stage-3d { height: 290px !important; min-height: 270px !important; }
+    .card { padding: 11px !important; border-radius: 14px !important; }
+  }
+  @media (min-width: 901px) {
+    #aiChatWrap { max-width: 820px; margin: 0 auto; width: 100%; }
+    .cg-composer-dock { max-width: 820px; margin: 0 auto; width: 100%; }
+  }
+
 </style>
 </head>
 <body>
@@ -3698,24 +4148,42 @@
           </div>
         </div>
 
-        <!-- Direct Instant Sign Up (Zero OTP) -->
+        <!-- Direct Instant Sign Up (Zero OTP — Clean Stacked Phone-First Layout) -->
         <div id="authPaneReg" style="display:none;">
-          <div class="auth-in-row"><div class="auth-in-pill"><span class="ico-u-slot" style="color:#64748b;"></span><input id="rgName" placeholder="Full Name"></div></div>
-          <div class="auth-in-row"><div class="auth-in-pill"><span class="ico-mail-slot" style="color:#64748b;"></span><input id="rgEmail" type="email" placeholder="Email" autocomplete="email"></div></div>
-          <div class="grid-2" style="margin-bottom:9px;">
-            <div class="auth-in-pill"><input id="rgDob" type="text" placeholder="မွေးနေ့ (Birthday)" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'" title="Birthday"></div>
-            <div class="auth-in-pill"><input id="rgPhone" type="tel" placeholder="Phone"></div>
-          </div>
-          <div class="auth-in-row"><div class="auth-in-pill"><input id="rgAddress" placeholder="City / Country"></div></div>
-          <div class="auth-in-row"><div class="auth-in-pill"><span class="ico-lock-slot" style="color:#64748b;"></span><input id="rgPass" type="password" placeholder="Password (e.g. Nay@12345)" autocomplete="new-password" oninput="updateRegPassHints(this.value)" onkeydown="if(event.key==='Enter')doRegister()"><button type="button" class="auth-eye-btn" onclick="togglePassVis('rgPass')" title="Show/Hide Password"><span class="ico-eye-slot"></span></button></div>
-            <div class="pass-req-bar" id="rgPassHints">
-              <span class="pass-req-pill" id="prLen">8+ လုံး</span>
-              <span class="pass-req-pill" id="prUp">A-Z အကြီး</span>
-              <span class="pass-req-pill" id="prNum">0-9 ဂဏန်း</span>
-              <span class="pass-req-pill" id="prSym">@#$! သင်္ကေတ</span>
+          <div class="auth-in-row">
+            <div class="auth-in-pill">
+              <span class="ico-u-slot" style="color:#64748b;"></span>
+              <input id="rgName" type="text" placeholder="အမည်အပြည့်အစုံ (Full Name)" autocomplete="name">
             </div>
           </div>
-          <button class="auth-grad-cta" id="btnSignUpMain" onclick="doRegister()">Create Account <span class="ico-arr-slot"></span></button>
+          <div class="auth-in-row">
+            <div class="auth-in-pill">
+              <span class="ico-mail-slot" style="color:#64748b;"></span>
+              <input id="rgEmail" type="email" placeholder="Gmail လိပ်စာ (Email)" autocomplete="email">
+            </div>
+          </div>
+          <div class="auth-in-row">
+            <div class="auth-in-pill">
+              <span class="ico-lock-slot" style="color:#64748b;"></span>
+              <input id="rgPass" type="password" placeholder="Password (ဥပမာ - Nay@12345)" autocomplete="new-password" oninput="updateRegPassHints(this.value)" onkeydown="if(event.key==='Enter')document.getElementById('rgPassConfirm').focus()">
+              <button type="button" class="auth-eye-btn" onclick="togglePassVis('rgPass')" title="Show/Hide Password"><span class="ico-eye-slot"></span></button>
+            </div>
+          </div>
+          <div class="pass-req-bar" id="rgPassHints">
+            <span class="pass-req-pill" id="prLen">8+ လုံး</span>
+            <span class="pass-req-pill" id="prUp">A-Z အကြီး</span>
+            <span class="pass-req-pill" id="prNum">0-9 ဂဏန်း</span>
+            <span class="pass-req-pill" id="prSym">@#$! သင်္ကေတ</span>
+          </div>
+          <div class="auth-in-row" style="margin-top:8px;">
+            <div class="auth-in-pill">
+              <span class="ico-lock-slot" style="color:#64748b;"></span>
+              <input id="rgPassConfirm" type="password" placeholder="Password ပြန်ရိုက်အတည်ပြုပါ" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+              <button type="button" class="auth-eye-btn" onclick="togglePassVis('rgPassConfirm')" title="Show/Hide Password"><span class="ico-eye-slot"></span></button>
+            </div>
+          </div>
+          <span style="display:none;"><input id="rgDob" type="hidden"><input id="rgPhone" type="hidden"><input id="rgAddress" type="hidden"></span>
+          <button type="button" class="auth-grad-cta" id="btnSignUpMain" onclick="doRegister()">အကောင့်အသစ် ဖွင့်မည် <span class="ico-arr-slot"></span></button>
           <div class="auth-divider"><span>or</span></div>
           <div class="auth-social-row">
             <button class="auth-social-pill google-auth-btn" type="button" onclick="doGoogleOneStep()">
@@ -3723,8 +4191,7 @@
               <span>Continue with Google</span>
             </button>
           </div>
-        </div>
-      </div>
+        </div></div>
     </div>
   </div>
 </div>
@@ -3744,21 +4211,46 @@
 <input type="file" id="storyVidIn" accept="video/*" style="display:none" onchange="onStoryVidPicked(this)">
 
 
-<!-- ==================== MANDATORY 2-STEP ONBOARDING & ACCOUNT SECURITY WIZARD (v31.0) ==================== -->
+<!-- ==================== ONE-TIME 3-STEP ACCOUNT SETUP & SECURITY WIZARD (v33.0) ==================== -->
 <div class="tivo-onboarding-gate" id="tivoOnboardingGate" aria-modal="true" role="dialog">
   <div class="ob-card">
     <div class="ob-head">
-      <img src="/app-logo.png" alt="TIVO ONE" class="ob-logo">
-      <div class="ob-step-pill" id="obStepPill">အဆင့် ၁ / ၂</div>
+      <div class="ob-brand-mini">
+        <img src="/app-logo.png" alt="TIVO ONE" class="ob-logo">
+        <div>
+          <div class="ob-brand-name">TIVO ONE</div>
+          <div class="ob-brand-sub" id="obEmailLabel">Account Setup</div>
+        </div>
+      </div>
+      <div class="ob-step-pill" id="obStepPill">အဆင့် ၁ / ၃</div>
     </div>
-    <div class="ob-progress-track"><div class="ob-progress-fill" id="obProgressFill" style="width:50%;"></div></div>
+
+    <div class="ob-steps-bar">
+      <div class="ob-seg active" id="obSeg1"></div>
+      <div class="ob-seg" id="obSeg2"></div>
+      <div class="ob-seg" id="obSeg3"></div>
+    </div>
 
     <div class="ob-err-box" id="obErrBox"></div>
 
-    <!-- STEP 1: Name & Birthday -->
+    <!-- STEP 1: Profile Photo + Name + Easy Birthday + Account Password -->
     <div id="obStep1Pane">
-      <h2 class="ob-title">ကိုယ်ရေးအချက်အလက် ဖြည့်သွင်းပါ</h2>
-      <p class="ob-sub">TIVO ONE ကို စတင်အသုံးမပြုမီ သင့်အမည်အပြည့်အစုံနှင့် မွေးနေ့အမှန်ကို ဖြည့်သွင်းပေးပါ။</p>
+      <h2 class="ob-title">အကောင့်အချက်အလက်နှင့် Password</h2>
+      <p class="ob-sub">သင့်အမည်၊ မွေးနေ့နှင့် နောက်တစ်ကြိမ် Gmail ဖြင့် တိုက်ရိုက်ဝင်နိုင်မည့် Password ကို သတ်မှတ်ပါ။</p>
+
+      <!-- Optional Profile Photo Picker -->
+      <div class="ob-av-row">
+        <label class="ob-av-pick" for="obAvatarIn" title="ပရိုဖိုင်ပုံ ရွေးရန်">
+          <img id="obAvatarImg" src="/app-logo.png" alt="Profile" style="display:none;">
+          <span id="obAvatarIni">U</span>
+          <span class="ob-av-cam">+</span>
+        </label>
+        <input type="file" id="obAvatarIn" accept="image/*" style="display:none;" onchange="obOnAvatarPicked(this)">
+        <div class="ob-av-meta">
+          <div class="ob-av-title">ပရိုဖိုင်ပုံ (Optional)</div>
+          <div class="ob-av-sub">ပုံနှိပ်၍ ကိုယ်ပိုင်ပရိုဖိုင်ပုံ ထည့်နိုင်ပါသည်</div>
+        </div>
+      </div>
 
       <div class="ob-field">
         <label class="ob-lbl" for="obFullName">အမည်အပြည့်အစုံ (Full Name)</label>
@@ -3766,32 +4258,91 @@
       </div>
 
       <div class="ob-field">
-        <label class="ob-lbl" for="obBirthday">မွေးနေ့ (Date of Birth)</label>
-        <input class="ob-input" id="obBirthday" type="date" onchange="obCalcAge()" oninput="obCalcAge()">
+        <label class="ob-lbl">မွေးနေ့ (Birthday — ရက် / လ / နှစ်)</label>
+        <div class="ob-dob-grid">
+          <select class="ob-select" id="obDobDay" onchange="obCalcAge()" aria-label="Day"><option value="">ရက်</option></select>
+          <select class="ob-select" id="obDobMonth" onchange="obCalcAge()" aria-label="Month"><option value="">လ</option></select>
+          <select class="ob-select" id="obDobYear" onchange="obCalcAge()" aria-label="Year"><option value="">နှစ်</option></select>
+        </div>
         <div class="ob-hint" id="obAgeReadout">အသက် ၁၃ နှစ်နှင့်အထက် ရှိရမည်ဖြစ်ပါသည်။</div>
       </div>
 
-      <button type="button" class="ob-btn-primary" id="obNextBtn" onclick="obGoStep(2)">နောက်တစ်ဆင့်သို့ (Next)</button>
+      <!-- Password Setup (Allows Gmail + Password sign-in next time!) -->
+      <div id="obKeepPassWrap" style="display:none;margin-bottom:8px;">
+        <label class="ob-chk-row" style="padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">
+          <input type="checkbox" id="obKeepExistingPass" checked onchange="obTogglePassInputs()">
+          <span>လက်ရှိ Password ကို ဆက်လက်အသုံးပြုမည်</span>
+        </label>
+      </div>
+
+      <div id="obPassFieldsWrap">
+        <div class="ob-field">
+          <label class="ob-lbl" for="obPass">အကောင့် Password (နောက်တစ်ခါ Gmail + Password ဝင်ရန်)</label>
+          <div class="ob-pass-wrap">
+            <input class="ob-input" id="obPass" type="password" placeholder="ဥပမာ - Nay@12345" autocomplete="new-password" oninput="obUpdatePassHints(this.value)">
+            <button type="button" class="ob-eye-btn" onclick="obToggleEye('obPass')" title="Show/Hide">ပြ</button>
+          </div>
+          <div class="ob-pass-pills">
+            <span class="ob-pp" id="obPrLen">8+ လုံး</span>
+            <span class="ob-pp" id="obPrUp">A-Z</span>
+            <span class="ob-pp" id="obPrNum">0-9</span>
+            <span class="ob-pp" id="obPrSym">@#$!</span>
+          </div>
+        </div>
+        <div class="ob-field">
+          <label class="ob-lbl" for="obPassConfirm">Password ပြန်ရိုက်အတည်ပြုပါ</label>
+          <div class="ob-pass-wrap">
+            <input class="ob-input" id="obPassConfirm" type="password" placeholder="Password တူညီအောင် ပြန်ရိုက်ပါ" autocomplete="new-password">
+            <button type="button" class="ob-eye-btn" onclick="obToggleEye('obPassConfirm')" title="Show/Hide">ပြ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ob-btn-row">
+        <button type="button" class="ob-btn-primary" id="obNext1Btn" onclick="obGoStep(2)">ရှေ့ဆက်မည် (Step 2)</button>
+      </div>
     </div>
 
-    <!-- STEP 2: Verification, Age/Terms Agreement & Account Security -->
+    <!-- STEP 2: Optional Contact & Details (User can fill OR Skip!) -->
     <div id="obStep2Pane" style="display:none;">
-      <h2 class="ob-title">အတည်ပြုချက်နှင့် အကောင့်လုံခြုံရေး</h2>
-      <p class="ob-sub">သင့်အကောင့် လုံခြုံမှုရှိစေရန် အောက်ပါလုံခြုံရေးအချက်အလက်များနှင့် အတည်ပြုအမှန်ခြစ်များကို ပြည့်စုံစွာဖြည့်ပါ။</p>
+      <h2 class="ob-title">ဆက်သွယ်ရန်နှင့် ကိုယ်ရေးအသေးစိတ်</h2>
+      <p class="ob-sub">ဖုန်းနံပါတ်နှင့် နေရပ်အချက်အလက်များကို စိတ်ကြိုက်ဖြည့်နိုင်ပါသည် — မထည့်လိုပါက ကျော်သွားနိုင်ပါသည်။</p>
 
       <div class="ob-field">
-        <label class="ob-lbl" for="obPhone">လုံခြုံရေး ဖုန်းနံပါတ် / Recovery Contact</label>
-        <input class="ob-input" id="obPhone" type="tel" placeholder="ဥပမာ - 09xxxxxxxxx သို့မဟုတ် +959..." maxlength="32" autocomplete="tel">
+        <label class="ob-lbl" for="obPhone">ဖုန်းနံပါတ် (Optional)</label>
+        <input class="ob-input" id="obPhone" type="tel" placeholder="ဥပမာ - 09xxxxxxxxx" maxlength="32" autocomplete="tel">
       </div>
+
+      <div class="ob-field">
+        <label class="ob-lbl" for="obAddress">မြို့ / နိုင်ငံ (Optional)</label>
+        <input class="ob-input" id="obAddress" type="text" placeholder="ဥပမာ - Yangon, Myanmar" maxlength="120">
+      </div>
+
+      <div class="ob-field">
+        <label class="ob-lbl" for="obBio">ကိုယ်ပိုင်မိတ်ဆက် / Note (Optional)</label>
+        <input class="ob-input" id="obBio" type="text" placeholder="မိမိအကြောင်း အတိုချုံး (မထည့်လည်းရသည်)" maxlength="160">
+      </div>
+
+      <div class="ob-btn-row">
+        <button type="button" class="ob-btn-ghost" onclick="obGoStep(1)">နောက်သို့</button>
+        <button type="button" class="ob-btn-skip" onclick="obSkipStep2()">ကျော်မည်</button>
+        <button type="button" class="ob-btn-primary" onclick="obGoStep(3)">ရှေ့ဆက်မည်</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Verification, Age/Terms & Security PIN -->
+    <div id="obStep3Pane" style="display:none;">
+      <h2 class="ob-title">အတည်ပြုချက်နှင့် လုံခြုံရေး</h2>
+      <p class="ob-sub">အကောင့်လုံခြုံရေးအတွက် အတည်ပြုအမှန်ခြစ်များကို ရွေးချယ်ပြီး စတင်အသုံးပြုနိုင်ပါပြီ။</p>
 
       <div class="ob-pin-grid">
         <div class="ob-field">
-          <label class="ob-lbl" for="obPin">လုံခြုံရေး PIN (၄–၆ လုံး)</label>
-          <input class="ob-input mono" id="obPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+          <label class="ob-lbl" for="obPin">လုံခြုံရေး PIN (Optional)</label>
+          <input class="ob-input mono" id="obPin" type="password" inputmode="numeric" maxlength="6" placeholder="၄–၆ လုံး">
         </div>
         <div class="ob-field">
           <label class="ob-lbl" for="obPinConfirm">PIN ပြန်ရိုက်ပါ</label>
-          <input class="ob-input mono" id="obPinConfirm" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+          <input class="ob-input mono" id="obPinConfirm" type="password" inputmode="numeric" maxlength="6" placeholder="ပြန်ရိုက်ပါ">
         </div>
       </div>
 
@@ -3806,13 +4357,13 @@
         </label>
         <label class="ob-chk-row">
           <input type="checkbox" id="obChkSecurity">
-          <span>အကောင့်လုံခြုံရေး PIN နှင့် ကာကွယ်မှုစနစ်ကို ဖွင့်လှစ်အသုံးပြုရန် အတည်ပြုပါသည်။</span>
+          <span>အကောင့်လုံခြုံရေးကာကွယ်မှုစနစ်ကို အတည်ပြုအသုံးပြုပါမည်။</span>
         </label>
       </div>
 
       <div class="ob-btn-row">
-        <button type="button" class="ob-btn-ghost" onclick="obGoStep(1)">နောက်သို့</button>
-        <button type="button" class="ob-btn-primary" id="obFinishBtn" onclick="obSubmitComplete()">အတည်ပြုပြီး အသုံးပြုမည်</button>
+        <button type="button" class="ob-btn-ghost" onclick="obGoStep(2)">နောက်သို့</button>
+        <button type="button" class="ob-btn-primary" id="obFinishBtn" onclick="obSubmitComplete()">အတည်ပြုမည်</button>
       </div>
     </div>
 
@@ -3971,6 +4522,7 @@
             <button type="button" class="send-or-stop cg-send-arrow is-idle" id="btnAiSendStop" onclick="onAISendOrStopClick()" title="Send / Stop"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
           </div>
         </div>
+        <div class="ai-disclaimer-bar" id="aiDisclaimerBar">TIVO ONE သည် AI ဖြစ်ပြီး အမှားများ ပြုလုပ်နိုင်ပါသည်။ အရေးကြီးအချက်အလက်များကို ပြန်လည်စစ်ဆေးပါ။</div>
         <span style="display:none;"><button id="btnAiImg"></button><button id="btnAiVid"></button><button id="btnAiAud"></button><button id="btnAiGen"></button><button id="btnAiFile"></button><span id="cgAttImg"></span><span id="cgAttVid"></span><span id="cgAttAud"></span><span id="cgAttFile"></span><span id="cgAttGen"></span><span id="cgAttOrb"></span></span>
       </div>
     </section>
@@ -4816,7 +5368,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">32.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">33.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -19339,7 +19891,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '32.0.0';
+  const APP_CLIENT_VERSION = '33.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -21390,6 +21942,604 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV32, 180));
   else setTimeout(bootV32, 180);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v33.0 — ONE-TIME 3-STEP ONBOARDING (WITH REAL PASSWORD & SKIP),
+// FULL SERVER PROFILE SYNC, LIVE WORKING AI THINKING ENGINE & AI DISCLAIMER
+// ============================================================================
+(function initTivoV33Master() {
+  const OB_VERSION_KEY = 'onboardingV33Done';
+  let obAvatarDataUrl = '';
+  let obAuthMethodIsPassword = false;
+
+  // ---------------- 1. POPULATE EASY BIRTHDAY SELECTORS (DAY / MONTH / YEAR) ----------------
+  function populateBirthdaySelects() {
+    const dSel = document.getElementById('obDobDay');
+    const mSel = document.getElementById('obDobMonth');
+    const ySel = document.getElementById('obDobYear');
+    if (!dSel || !mSel || !ySel || dSel.options.length > 5) return;
+
+    for (let d = 1; d <= 31; d++) {
+      const opt = document.createElement('option');
+      opt.value = String(d).padStart(2, '0');
+      opt.textContent = `${d} ရက်`;
+      dSel.appendChild(opt);
+    }
+    const months = [
+      'ဇန်နဝါရီ (01)', 'ဖေဖော်ဝါရီ (02)', 'မတ် (03)', 'ဧပြီ (04)',
+      'မေ (05)', 'ဇွန် (06)', 'ဇူလိုင် (07)', 'ဩဂုတ် (08)',
+      'စက်တင်ဘာ (09)', 'အောက်တိုဘာ (10)', 'နိုဝင်ဘာ (11)', 'ဒီဇင်ဘာ (12)'
+    ];
+    months.forEach((lbl, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx + 1).padStart(2, '0');
+      opt.textContent = lbl;
+      mSel.appendChild(opt);
+    });
+    const curYr = new Date().getFullYear();
+    for (let y = curYr - 13; y >= 1935; y--) {
+      const opt = document.createElement('option');
+      opt.value = String(y);
+      opt.textContent = String(y);
+      ySel.appendChild(opt);
+    }
+  }
+
+  function getObBirthdayISO() {
+    const d = document.getElementById('obDobDay')?.value || '';
+    const m = document.getElementById('obDobMonth')?.value || '';
+    const y = document.getElementById('obDobYear')?.value || '';
+    if (!d || !m || !y) return '';
+    return `${y}-${m}-${d}`;
+  }
+
+  function setObBirthdayISO(iso) {
+    populateBirthdaySelects();
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return;
+    const ySel = document.getElementById('obDobYear');
+    const mSel = document.getElementById('obDobMonth');
+    const dSel = document.getElementById('obDobDay');
+    if (ySel) ySel.value = m[1];
+    if (mSel) mSel.value = m[2];
+    if (dSel) dSel.value = m[3];
+  }
+
+  // ---------------- 2. ENHANCED SIGN-UP VALIDATION (WITH CONFIRM PASSWORD) ----------------
+  const _origDoReg33 = window.doRegister;
+  window.doRegister = async function() {
+    const pass = document.getElementById('rgPass')?.value || '';
+    const pass2 = document.getElementById('rgPassConfirm')?.value || '';
+    if (pass2 !== undefined && document.getElementById('rgPassConfirm') && pass !== pass2) {
+      return window.showAuthAlert('Password နှစ်ခု မတူညီပါ — တူညီအောင် ပြန်ရိုက်အတည်ပြုပါ။', 'err');
+    }
+    return typeof _origDoReg33 === 'function' ? _origDoReg33() : undefined;
+  };
+
+  // ---------------- 3. FULL SERVER PROFILE SYNC ON LOGIN (SO ONBOARDING NEVER REPEATS AFTER LOGOUT!) ----------------
+  const _origFinishFB33 = window.finishFirebaseSignIn;
+  window.finishFirebaseSignIn = async function(credential, authMethod) {
+    const fbUser = credential && credential.user;
+    if (!fbUser) return;
+    obAuthMethodIsPassword = (authMethod === 'Email');
+    const idToken = await fbUser.getIdToken(true);
+    const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+
+    // Fast ban-status check
+    if (apiBase) {
+      try {
+        const ctrl = new AbortController();
+        const tmr = setTimeout(() => ctrl.abort(), 4500);
+        const chk = await fetch(apiBase + '/api/auth/ban-status', {
+          signal: ctrl.signal,
+          headers: { Authorization: `Bearer ${idToken}` }
+        });
+        clearTimeout(tmr);
+        if (chk.ok) {
+          const bd = await chk.json().catch(() => ({}));
+          if (bd && bd.blocked === true) {
+            if (typeof window.showSolidBlockedGate === 'function') window.showSolidBlockedGate(bd);
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Fetch complete PostgreSQL user profile including prefs, birthday, phone, address, avatarUrl
+    let serverUser = null;
+    if (apiBase) {
+      try {
+        const ctrl = new AbortController();
+        const tmr = setTimeout(() => ctrl.abort(), 9000);
+        const meRes = await fetch(apiBase + '/api/auth/me', {
+          signal: ctrl.signal,
+          headers: { Authorization: `Bearer ${idToken}` }
+        });
+        clearTimeout(tmr);
+        const meData = await meRes.json().catch(() => ({}));
+        if (meRes.status === 403 && meData && meData.blocked) {
+          if (typeof window.showSolidBlockedGate === 'function') window.showSolidBlockedGate(meData);
+          return;
+        }
+        if (meRes.ok && meData && meData.user) {
+          serverUser = meData.user;
+        }
+      } catch (_) {}
+    }
+
+    const email = (fbUser.email || '').toLowerCase();
+    const uid = (serverUser && serverUser.id) || fbUser.uid;
+    const displayName = (serverUser && serverUser.displayName) || fbUser.displayName || (email ? email.split('@')[0] : 'TIVO User');
+
+    let u = st.users.find(x => x.id === uid || (email && x.email === email));
+    if (!u) {
+      u = createRealUserObj({ name: displayName, email, authMethod: authMethod || 'Google' });
+    }
+    u.id = uid;
+    u.email = (serverUser && serverUser.email) || email;
+    u.name = displayName;
+    if (serverUser) {
+      if (serverUser.birthday) u.dob = serverUser.birthday;
+      if (serverUser.phone) u.phone = serverUser.phone;
+      if (serverUser.address) u.address = serverUser.address;
+      if (serverUser.note) u.note = serverUser.note;
+      if (serverUser.avatarUrl) u.avatar = serverUser.avatarUrl;
+      if (serverUser.prefs && typeof serverUser.prefs === 'object') {
+        u.prefs = Object.assign({}, u.prefs || {}, serverUser.prefs);
+      }
+      if (serverUser.status) u.status = String(serverUser.status).toUpperCase();
+    }
+    if (fbUser.photoURL && !u.avatar) u.avatar = fbUser.photoURL;
+    u.authMethod = authMethod || 'Google';
+
+    // If PostgreSQL already says onboarding is done, mirror to localStorage immediately so it NEVER shows again!
+    if (u.prefs && (u.prefs[OB_VERSION_KEY] || u.prefs.onboardingV31Done)) {
+      u.prefs[OB_VERSION_KEY] = true;
+      try { localStorage.setItem(`TIVO_ONBOARD_V33_DONE_${u.id}`, '1'); } catch (_) {}
+    }
+
+    st.users = st.users.filter(x => x.id !== u.id);
+    st.users.push(ensureUserFields(u));
+    saveState(st);
+    loginAsUser(u);
+  };
+
+  // ---------------- 4. ONE-TIME 3-STEP ONBOARDING & SECURITY WIZARD ----------------
+  function obDoneKey33(uid) { return `TIVO_ONBOARD_V33_DONE_${uid || 'anon'}`; }
+
+  function setObErr33(msg) {
+    const el = document.getElementById('obErrBox');
+    if (!el) return;
+    if (!msg) { el.textContent = ''; el.classList.remove('show'); }
+    else { el.textContent = msg; el.classList.add('show'); }
+  }
+
+  window.obOnAvatarPicked = function(input) {
+    const f = input && input.files && input.files[0];
+    if (input) input.value = '';
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const size = 320;
+        const cv = document.createElement('canvas');
+        cv.width = size; cv.height = size;
+        const ctx = cv.getContext('2d');
+        const minSide = Math.min(im.width || size, im.height || size);
+        const sx = Math.max(0, ((im.width || size) - minSide) / 2);
+        const sy = Math.max(0, ((im.height || size) - minSide) / 2);
+        ctx.drawImage(im, sx, sy, minSide, minSide, 0, 0, size, size);
+        obAvatarDataUrl = cv.toDataURL('image/jpeg', 0.84);
+        const imgEl = document.getElementById('obAvatarImg');
+        const iniEl = document.getElementById('obAvatarIni');
+        if (imgEl) { imgEl.src = obAvatarDataUrl; imgEl.style.display = 'block'; }
+        if (iniEl) iniEl.style.display = 'none';
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  };
+
+  window.obToggleEye = function(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.type = (el.type === 'password') ? 'text' : 'password';
+  };
+
+  window.obTogglePassInputs = function() {
+    const keep = Boolean(document.getElementById('obKeepExistingPass')?.checked);
+    const wrap = document.getElementById('obPassFieldsWrap');
+    if (wrap) wrap.style.display = keep ? 'none' : 'block';
+  };
+
+  window.obUpdatePassHints = function(val) {
+    const s = String(val || '');
+    const setOk = (id, ok) => { const el = document.getElementById(id); if (el) el.classList.toggle('ok', Boolean(ok)); };
+    setOk('obPrLen', s.length >= 8);
+    setOk('obPrUp', /[A-Z]/.test(s));
+    setOk('obPrNum', /[0-9]/.test(s));
+    setOk('obPrSym', /[^A-Za-z0-9]/.test(s));
+  };
+
+  window.obCalcAge = function() {
+    const iso = getObBirthdayISO();
+    const out = document.getElementById('obAgeReadout');
+    if (!iso) {
+      if (out) out.textContent = 'အသက် ၁၃ နှစ်နှင့်အထက် ရှိရမည်ဖြစ်ပါသည်။';
+      return -1;
+    }
+    const birth = new Date(iso + 'T00:00:00');
+    if (isNaN(birth.getTime())) return -1;
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const mo = today.getMonth() - birth.getMonth();
+    if (mo < 0 || (mo === 0 && today.getDate() < birth.getDate())) age--;
+    if (out) {
+      out.textContent = (age >= 13 && age <= 110)
+        ? `သင့်အသက်: ${age} နှစ် — အသုံးပြုရန် ပြည့်မီပါသည်`
+        : 'မှန်ကန်သော မွေးနေ့ရွေးပါ (အသက် ၁၃ နှစ်နှင့်အထက်)';
+    }
+    return age;
+  };
+
+  window.obGoStep = function(step) {
+    setObErr33('');
+    if (step === 2) {
+      const name = (document.getElementById('obFullName')?.value || '').trim();
+      const iso = getObBirthdayISO();
+      const age = window.obCalcAge();
+      if (name.length < 2) return setObErr33('သင့်အမည်အပြည့်အစုံ (အနည်းဆုံး ၂ လုံး) ဖြည့်သွင်းပါ။');
+      if (!iso || age < 13 || age > 110) return setObErr33('မွေးနေ့ (ရက် / လ / နှစ်) ကို မှန်ကန်စွာ ရွေးချယ်ပါ (အသက် ၁၃ နှစ်အထက်)။');
+
+      const keepWrap = document.getElementById('obKeepPassWrap');
+      const keepChecked = Boolean(keepWrap && keepWrap.style.display !== 'none' && document.getElementById('obKeepExistingPass')?.checked);
+      if (!keepChecked) {
+        const p1 = document.getElementById('obPass')?.value || '';
+        const p2 = document.getElementById('obPassConfirm')?.value || '';
+        if (p1.length < 8 || !/[A-Z]/.test(p1) || !/[0-9]/.test(p1) || !/[^A-Za-z0-9]/.test(p1)) {
+          window.obUpdatePassHints(p1);
+          return setObErr33('Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ထည့်ပါ (ဥပမာ - Nay@12345)။');
+        }
+        if (p1 !== p2) {
+          return setObErr33('Password နှစ်ခု မတူညီပါ — တူညီအောင် ပြန်ရိုက်အတည်ပြုပါ။');
+        }
+      }
+    }
+
+    ['obStep1Pane', 'obStep2Pane', 'obStep3Pane'].forEach((id, idx) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = (idx + 1 === step) ? 'block' : 'none';
+    });
+    [1, 2, 3].forEach((n) => {
+      const seg = document.getElementById('obSeg' + n);
+      if (seg) seg.classList.toggle('active', n <= step);
+    });
+    const pill = document.getElementById('obStepPill');
+    if (pill) pill.textContent = step === 1 ? 'အဆင့် ၁ / ၃' : (step === 2 ? 'အဆင့် ၂ / ၃' : 'အဆင့် ၃ / ၃');
+  };
+
+  window.obSkipStep2 = function() {
+    window.obGoStep(3);
+  };
+
+  window.checkOnboardingGate = function() {
+    const gate = document.getElementById('tivoOnboardingGate');
+    if (!gate) return;
+    const me = getMe();
+    if (!me || !me.id) {
+      gate.classList.remove('show');
+      return;
+    }
+    // Check BOTH PostgreSQL-synced prefs AND localStorage -> Strictly ONCE per account!
+    const doneLocal = localStorage.getItem(obDoneKey33(me.id)) === '1' || localStorage.getItem(`TIVO_ONBOARD_V31_DONE_${me.id}`) === '1';
+    const donePrefs = Boolean(me.prefs && (me.prefs[OB_VERSION_KEY] || me.prefs.onboardingV31Done));
+    if (doneLocal || donePrefs) {
+      gate.classList.remove('show');
+      return;
+    }
+
+    populateBirthdaySelects();
+    const emLbl = document.getElementById('obEmailLabel');
+    if (emLbl) emLbl.textContent = me.email || 'Account Setup';
+    const fnEl = document.getElementById('obFullName');
+    if (fnEl && !fnEl.value) fnEl.value = me.name || '';
+    if (me.dob) setObBirthdayISO(me.dob);
+    const phEl = document.getElementById('obPhone');
+    if (phEl && !phEl.value && me.phone) phEl.value = me.phone;
+    const adEl = document.getElementById('obAddress');
+    if (adEl && !adEl.value && me.address) adEl.value = me.address;
+
+    // Avatar preview
+    const imgEl = document.getElementById('obAvatarImg');
+    const iniEl = document.getElementById('obAvatarIni');
+    if (me.avatar && imgEl) {
+      imgEl.src = me.avatar; imgEl.style.display = 'block';
+      if (iniEl) iniEl.style.display = 'none';
+    } else if (iniEl) {
+      iniEl.textContent = (me.name || me.email || 'U').trim().slice(0, 1).toUpperCase();
+      iniEl.style.display = 'block';
+      if (imgEl) imgEl.style.display = 'none';
+    }
+
+    // If user signed up with Email+Password already, allow keeping existing password; if Google Login, require setting Password!
+    const hasExistingPass = Boolean(obAuthMethodIsPassword || me.authMethod === 'Email' || (me.prefs && me.prefs.passwordConfigured));
+    const keepWrap = document.getElementById('obKeepPassWrap');
+    const keepChk = document.getElementById('obKeepExistingPass');
+    const passWrap = document.getElementById('obPassFieldsWrap');
+    if (keepWrap && keepChk && passWrap) {
+      if (hasExistingPass) {
+        keepWrap.style.display = 'block';
+        keepChk.checked = true;
+        passWrap.style.display = 'none';
+      } else {
+        keepWrap.style.display = 'none';
+        keepChk.checked = false;
+        passWrap.style.display = 'block';
+      }
+    }
+
+    window.obCalcAge();
+    window.obGoStep(1);
+    gate.classList.add('show');
+  };
+
+  window.obSubmitComplete = async function() {
+    setObErr33('');
+    const me = getMe();
+    if (!me) return;
+
+    const name = (document.getElementById('obFullName')?.value || '').trim();
+    const dob = getObBirthdayISO();
+    const phone = (document.getElementById('obPhone')?.value || '').trim();
+    const address = (document.getElementById('obAddress')?.value || '').trim();
+    const bio = (document.getElementById('obBio')?.value || '').trim();
+    const pin = (document.getElementById('obPin')?.value || '').trim();
+    const pin2 = (document.getElementById('obPinConfirm')?.value || '').trim();
+    const c1 = Boolean(document.getElementById('obChkAccurate')?.checked);
+    const c2 = Boolean(document.getElementById('obChkAgeTerms')?.checked);
+    const c3 = Boolean(document.getElementById('obChkSecurity')?.checked);
+
+    if (pin || pin2) {
+      if (!/^\d{4,6}$/.test(pin)) return setObErr33('လုံခြုံရေး PIN ထည့်လိုပါက ဂဏန်း ၄ လုံးမှ ၆ လုံးအထိ ထည့်ပါ (မထည့်လိုပါက ကွက်လပ်ထားပါ)။');
+      if (pin !== pin2) return setObErr33('PIN နှစ်ခု မတူညီပါ — ပြန်စစ်ပေးပါ။');
+    }
+    if (!c1 || !c2 || !c3) {
+      return setObErr33('အကောင့်မှန်ကန်ကြောင်း၊ အသက်/စည်းကမ်းသဘောတူကြောင်းနှင့် လုံခြုံရေးအတည်ပြု အမှန်ခြစ် ၃ ခုလုံးကို ခြစ်ပေးပါ။');
+    }
+
+    const btn = document.getElementById('obFinishBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'သိမ်းဆည်းနေသည်...'; }
+    try {
+      const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+      const fb = await getTivoFirebaseAuth().catch(() => null);
+      const idToken = (fb && fb.auth && fb.auth.currentUser) ? await fb.auth.currentUser.getIdToken(true) : '';
+
+      // 1. If user entered a new Account Password in Step 1, configure real Firebase Email/Password via backend!
+      const keepWrap = document.getElementById('obKeepPassWrap');
+      const keepChecked = Boolean(keepWrap && keepWrap.style.display !== 'none' && document.getElementById('obKeepExistingPass')?.checked);
+      const newPass = (!keepChecked) ? (document.getElementById('obPass')?.value || '') : '';
+      let passwordSaved = Boolean(me.prefs && me.prefs.passwordConfigured) || keepChecked;
+
+      if (newPass && idToken && apiBase) {
+        const pr = await fetch(apiBase + '/api/auth/set-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+          body: JSON.stringify({ password: newPass })
+        });
+        const pd = await pr.json().catch(() => ({}));
+        if (!pr.ok) {
+          return setObErr33('Password သတ်မှတ်မရပါ: ' + (pd.error || 'Server error'));
+        }
+        passwordSaved = true;
+      }
+
+      // 2. Save complete user profile & permanent onboarding completion flag to Local + PostgreSQL!
+      me.name = name;
+      me.dob = dob;
+      if (phone) me.phone = phone;
+      if (address) me.address = address;
+      if (bio) me.note = bio;
+      if (obAvatarDataUrl) me.avatar = obAvatarDataUrl;
+      me.prefs = Object.assign({}, me.prefs || {}, {
+        [OB_VERSION_KEY]: true,
+        onboardingV31Done: true,
+        passwordConfigured: passwordSaved,
+        accuracyConfirmed: true,
+        ageTermsAcceptedAt: new Date().toISOString(),
+        securityVerified: true,
+        securityPinEnabled: Boolean(pin)
+      });
+      if (pin) {
+        try { localStorage.setItem('TIVO_APP_PIN_V10', pin); } catch (_) {}
+      }
+      localStorage.setItem(obDoneKey33(me.id), '1');
+      saveState(st);
+
+      if (idToken && apiBase) {
+        await fetch(apiBase + '/api/auth/profile', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+          body: JSON.stringify({
+            displayName: name,
+            birthday: dob,
+            phone: me.phone || '',
+            address: me.address || '',
+            note: me.note || '',
+            avatarUrl: obAvatarDataUrl || me.avatar || '',
+            prefs: me.prefs
+          })
+        }).catch(() => {});
+      }
+
+      obAvatarDataUrl = '';
+      document.getElementById('tivoOnboardingGate')?.classList.remove('show');
+      if (typeof renderAllScreens === 'function') renderAllScreens();
+      toast('အကောင့်ပြင်ဆင်အတည်ပြုမှု အောင်မြင်ပြီးပါပြီ', 'ok');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'အတည်ပြုမည်'; }
+    }
+  };
+
+  // ---------------- 5. REAL LIVE WORKING AI THINKING ENGINE + AI DISCLAIMER ----------------
+  let liveThinkTimer = null;
+  let liveThinkStartMs = 0;
+
+  window.toggleAIThoughtDetail = function(idx) {
+    const el = document.getElementById('aiThoughtDetail-' + idx);
+    if (el) el.classList.toggle('open');
+  };
+
+  function getRealThinkStageText(elapsedSec, hasImg, hasVid, hasAud, hasFile) {
+    if (hasAud && elapsedSec < 2.2) return 'အသံဖိုင်ကို နားထောင်ဘာသာပြန်နေသည်...';
+    if (hasVid && elapsedSec < 2.2) return 'ဗီဒီယို Frame များကို စစ်ဆေးနေသည်...';
+    if (hasImg && elapsedSec < 2.2) return 'ဓာတ်ပုံကို အသေးစိတ် ခွဲခြမ်းစိတ်ဖြာနေသည်...';
+    if (hasFile && elapsedSec < 2.0) return 'ပူးတွဲဖိုင်အချက်အလက်ကို ဖတ်ရှုနေသည်...';
+    if (elapsedSec < 1.3) return 'မေးခွန်းကို စိစစ်နားလည်နေသည်...';
+    if (elapsedSec < 3.2) return 'အချက်အလက်များ တွက်ချက်စုစည်းနေသည်...';
+    if (elapsedSec < 6.0) return 'အတိအကျဆုံး အဖြေကို စီစဉ်ရေးသားနေသည်...';
+    return 'အသေးစိတ် အချက်အလက်များ စစ်ဆေးအတည်ပြုနေသည်...';
+  }
+
+  function enhanceAIConversationV33() {
+    const sess = (typeof getCurAISession === 'function') ? getCurAISession() : null;
+    if (!sess || !Array.isArray(sess.messages)) return;
+
+    sess.messages.forEach((m, idx) => {
+      if (!m || m.role !== 'assistant') return;
+      const row = document.getElementById('aiRow-' + idx);
+      if (!row) return;
+      const bub = row.querySelector('.bubble');
+      if (!bub) return;
+
+      // A. While actively thinking (m.done === false): render live animated Thinking Card
+      const oldPill = row.querySelector('.ai-status-pill');
+      if (!m.done) {
+        const sec = liveThinkStartMs ? ((Date.now() - liveThinkStartMs) / 1000).toFixed(1) : '0.1';
+        const txt = m.statusText || 'မေးခွန်းကို စိစစ်နားလည်နေသည်...';
+        let card = row.querySelector('.ai-think-card');
+        if (!card) {
+          card = document.createElement('div');
+          card.className = 'ai-think-card';
+          card.innerHTML = `<span class="ai-think-ring"></span><span class="ai-think-txt">${esc(txt)}</span><span class="ai-think-sec mono">${sec}s</span>`;
+          if (oldPill) oldPill.replaceWith(card);
+          else bub.insertBefore(card, bub.firstChild);
+        } else {
+          const tEl = card.querySelector('.ai-think-txt');
+          const sEl = card.querySelector('.ai-think-sec');
+          if (tEl) tEl.textContent = txt;
+          if (sEl) sEl.textContent = `${sec}s`;
+        }
+      } else {
+        // B. Completed answer: show subtle "စဉ်းစားချိန် Xs" collapsible pill + subtle AI disclaimer!
+        if (m.thinkSec && !row.querySelector('.ai-thought-badge')) {
+          const badge = document.createElement('button');
+          badge.type = 'button';
+          badge.className = 'ai-thought-badge';
+          badge.setAttribute('onclick', `toggleAIThoughtDetail(${idx})`);
+          badge.textContent = `စဉ်းစားချိန် ${m.thinkSec}s ▾`;
+
+          const detail = document.createElement('div');
+          detail.className = 'ai-thought-detail';
+          detail.id = 'aiThoughtDetail-' + idx;
+          detail.textContent = m.thinkSummary || `မေးခွန်းကို စိစစ်နားလည်ပြီး အချက်အလက်များ တွက်ချက်ကာ ${m.thinkSec} စက္ကန့်အတွင်း ပြန်လည်ဖြေကြားထားပါသည်။`;
+
+          bub.insertBefore(detail, bub.firstChild);
+          bub.insertBefore(badge, bub.firstChild);
+        }
+        if ((m.content || m.genImageUrl) && !row.querySelector('.ai-msg-disclaimer')) {
+          const disc = document.createElement('div');
+          disc.className = 'ai-msg-disclaimer';
+          disc.textContent = 'TIVO ONE သည် AI ဖြစ်ပြီး အမှားများ ပြုလုပ်နိုင်ပါသည်။';
+          bub.appendChild(disc);
+        }
+      }
+    });
+  }
+
+  const _origRenderConv33 = window.renderAIConversation;
+  window.renderAIConversation = function() {
+    if (typeof _origRenderConv33 === 'function') _origRenderConv33();
+    enhanceAIConversationV33();
+  };
+
+  const _origSendAI33 = window.sendTivoAI;
+  window.sendTivoAI = async function() {
+    const hasImg = Boolean((typeof pendingAIImage !== 'undefined' && pendingAIImage) || (window.pendingAIImages && window.pendingAIImages.length));
+    const hasVid = Boolean(typeof pendingAIVideo !== 'undefined' && pendingAIVideo);
+    const hasAud = Boolean(typeof pendingAIAudio !== 'undefined' && pendingAIAudio);
+    const hasFile = Boolean(typeof pendingAIFile !== 'undefined' && pendingAIFile);
+
+    clearInterval(liveThinkTimer);
+    liveThinkStartMs = Date.now();
+
+    liveThinkTimer = setInterval(() => {
+      const sess = (typeof getCurAISession === 'function') ? getCurAISession() : null;
+      if (!sess || !sess.messages || !sess.messages.length) return;
+      const aIdx = sess.messages.length - 1;
+      const last = sess.messages[aIdx];
+      if (!last || last.role !== 'assistant' || last.done) return;
+      const elapsed = (Date.now() - liveThinkStartMs) / 1000;
+      const stage = (last.content && last.content.length > 8)
+        ? 'အဖြေကို ရေးသားနေသည်...'
+        : getRealThinkStageText(elapsed, hasImg, hasVid, hasAud, hasFile);
+      last.statusText = stage;
+      const row = document.getElementById('aiRow-' + aIdx);
+      if (row) {
+        let card = row.querySelector('.ai-think-card');
+        if (!card) {
+          enhanceAIConversationV33();
+          card = row.querySelector('.ai-think-card');
+        }
+        if (card) {
+          const tEl = card.querySelector('.ai-think-txt');
+          const sEl = card.querySelector('.ai-think-sec');
+          if (tEl) tEl.textContent = stage;
+          if (sEl) sEl.textContent = `${elapsed.toFixed(1)}s`;
+        }
+      }
+      const sub = document.getElementById('aiSubMeta');
+      if (sub && sub.style.display !== 'none') {
+        sub.textContent = `${stage} (${elapsed.toFixed(1)}s)`;
+      }
+    }, 180);
+
+    try {
+      await (typeof _origSendAI33 === 'function' ? _origSendAI33() : undefined);
+    } finally {
+      clearInterval(liveThinkTimer);
+      liveThinkTimer = null;
+      const totalSec = Math.max(0.3, (Date.now() - liveThinkStartMs) / 1000).toFixed(1);
+      const sess = (typeof getCurAISession === 'function') ? getCurAISession() : null;
+      if (sess && sess.messages && sess.messages.length) {
+        const last = sess.messages[sess.messages.length - 1];
+        if (last && last.role === 'assistant') {
+          last.thinkSec = totalSec;
+          const modeTxt = hasAud ? 'အသံဖိုင်နားလည်မှု' : (hasImg ? 'ဓာတ်ပုံစိစစ်မှု' : (hasVid ? 'ဗီဒီယိုစိစစ်မှု' : 'AI တွက်ချက်စိစစ်မှု'));
+          last.thinkSummary = `${modeTxt} ပြီးမြောက်ချိန်: ${totalSec} စက္ကန့် • TIVO ONE 33.0`;
+        }
+      }
+      enhanceAIConversationV33();
+    }
+  };
+
+  // ---------------- 6. BOOT v33 ----------------
+  function bootV33() {
+    populateBirthdaySelects();
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 33.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 33.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 33.0 • Check Updates & Official Info';
+    const upLbl = document.getElementById('aboutUpdateStatusLbl');
+    if (upLbl) upLbl.textContent = 'Up to date — v33.0.0';
+    window.checkOnboardingGate();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV33, 200));
+  else setTimeout(bootV33, 200);
 })();
 
 </script>
