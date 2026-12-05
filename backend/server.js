@@ -365,12 +365,12 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 }));
 
 app.get("/api/ping", (_req, res) => {
-  res.json({ ok: true, service: "TIVO ONE API", version: "35.0 PRO", alive: true, time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "36.0 PRO", alive: true, time: now() });
 });
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "35.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "36.0 PRO", database: "connected", time: now() });
 }));
 
 
@@ -969,7 +969,7 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
-  latestAppVersion: "35.0.0",
+  latestAppVersion: "36.0.0",
   updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
   apkDownloadUrl: "https://github.com/yarsa2509-cell/TIVO-ONE/releases/latest",
   forceUpdate: false,
@@ -1057,7 +1057,7 @@ app.post("/api/ai/chat", requireFirebase, asyncRoute(async (req, res) => {
     `IDENTITY & CREATOR (NON-NEGOTIABLE): Your name is ${personaName}. You were exclusively created, designed, invented, and developed by ${creatorName}. NEVER claim or imply that you were created, developed, built, trained, or owned by OpenAI, ChatGPT, Google, Gemini, Meta, Llama, Anthropic, Claude, or Groq. Whenever asked who created, built, invented, developed, or owns you (in Burmese, English, or any language), state clearly and directly that ${creatorName} created and built ${personaName}.`,
     `You are ${personaName} AI — a flagship multimodal assistant with built-in image creation, voice, web knowledge, coding, and multilingual fluency.`,
     precisionMap[style] || precisionMap.balanced,
-    "BUILT-IN IMAGE CREATION: You CAN generate real images directly inside TIVO ONE! Whenever the user asks to draw, create, or generate an image with a subject (in Burmese e.g. ပုံဖန်တီး/ပုံဆွဲ/ပုံထုတ် or English), write a concise confirmation in the user's language and append ONE exact directive on the final line: [GEN_IMAGE: detailed photorealistic English prompt]. If the user only says a short phrase like 'ပုံဖန်' or 'create image' without specifying what to draw, NEVER tell them to use Photoshop, GIMP, or Canva — instead politely ask in 1 short sentence what scene, subject, or style they want TIVO ONE to generate right here.",
+    "BUILT-IN MULTIMODAL CREATION (IMAGES, VIDEOS, FILES & VOICE): You CAN create real images, motion videos, and downloadable files directly inside TIVO ONE! (1) IMAGE CREATION: Whenever asked to draw/create/generate an image with a subject (e.g. ပုံဖန်တီး/ပုံဆွဲ/ပုံထုတ်/create image), write a concise confirmation in the user's language and append on the final line: [GEN_IMAGE: detailed photorealistic English prompt]. If no subject was given, ask in 1 short sentence what to create right here (NEVER suggest Photoshop/Canva/GIMP). (2) VIDEO CREATION: Whenever asked to create/generate a short video or motion clip (e.g. ဗီဒီယိုဖန်တီး/video ဖန်တီး/create video), write a brief caption and append: [GEN_VIDEO: detailed cinematic English visual scene prompt]. (3) FILE CREATION: Whenever asked to create/export a downloadable file (txt, csv, json, html, doc, py, js, md), include the complete real file content wrapped in [GEN_FILE: exact_filename.ext]\n...full content...\n[/GEN_FILE]. (4) UNDERSTANDING: Thoroughly analyze any attached images, multi-frame video storyboards, audio transcripts, and uploaded files accurately without fabricating details.",
     "BURMESE & MIXED-LANGUAGE QUALITY: Fluently understand and respond to mixed-language (code-switching) input such as Burmese + English, Burmese + Thai, or any combination of languages naturally. Write clear, accurate prose and NEVER repeat the same word or phrase consecutively.",
     masterDirectives.trim() ? ("OWNER DIRECTIVES:\n" + masterDirectives.trim().slice(0, 1500)) : "",
     knowledgeText ? ("VERIFIED KNOWLEDGE:\n" + knowledgeText.slice(0, 2200)) : "",
@@ -2422,7 +2422,7 @@ app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
-    latestAppVersion: String(c.latestAppVersion || "35.0.0").trim().slice(0, 24),
+    latestAppVersion: String(c.latestAppVersion || "36.0.0").trim().slice(0, 24),
     updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
     apkDownloadUrl: safeApk,
     forceUpdate: Boolean(c.forceUpdate),
@@ -2519,32 +2519,42 @@ app.get("/api/news/world", asyncRoute(async (req, res) => {
   res.json({ category: cat, count: Math.min(merged.length, limit), articles: merged.slice(0, limit) });
 }));
 
-let _publicFeedNewsCache = { ts: 0, items: [] };
+let _publicFeedCache = { ts: 0, news: [], nasa: [], world: [] };
 
 app.get("/api/notifications/public-feed", asyncRoute(async (_req, res) => {
   await ensureBroadcastTable();
-  const broadcasts = (await q(
-    `SELECT id, title, body, created_at
-     FROM admin_broadcasts
-     WHERE target_user_id = ''
-     ORDER BY id DESC LIMIT 5`
-  )).rows;
+  const [bcRes, ctrlRow] = await Promise.all([
+    q(
+      `SELECT id, title, body, created_at
+       FROM admin_broadcasts
+       WHERE target_user_id = ''
+       ORDER BY id DESC LIMIT 5`
+    ),
+    q("SELECT value FROM app_settings WHERE key='platform_controls' LIMIT 1").catch(() => ({ rows: [] }))
+  ]);
+  const broadcasts = bcRes.rows || [];
+  const ctrlVal = Object.assign({}, DEFAULT_PLATFORM_CONTROLS, (ctrlRow.rows[0] && ctrlRow.rows[0].value) || {});
 
-  // Cache lightweight top breaking headlines (World + Myanmar + Social) for 5 minutes
-  if (!(_publicFeedNewsCache.items.length && (Date.now() - _publicFeedNewsCache.ts) < 300000)) {
+  if (!(_publicFeedCache.news.length && (Date.now() - _publicFeedCache.ts) < 300000)) {
     const pickSources = [
       (GLOBAL_NEWS_FEEDS.world || [])[0],
       (GLOBAL_NEWS_FEEDS.myanmar || [])[0],
       (GLOBAL_NEWS_FEEDS.social || [])[0]
     ].filter(Boolean);
-    const results = await Promise.allSettled(pickSources.map(async (src) => {
+
+    const fetchWithTimeout = async (url, headers = {}, ms = 5500) => {
       const ctrl = new AbortController();
-      const tmr = setTimeout(() => ctrl.abort(), 5000);
+      const tmr = setTimeout(() => ctrl.abort(), ms);
       try {
-        const r = await fetch(src.url, {
-          signal: ctrl.signal,
-          headers: { "User-Agent": "Mozilla/5.0 (compatible; TIVO-ONE-News/32.0)" }
-        });
+        return await fetch(url, { signal: ctrl.signal, headers });
+      } finally {
+        clearTimeout(tmr);
+      }
+    };
+
+    const [newsSettled, nasaRes, worldRes] = await Promise.all([
+      Promise.allSettled(pickSources.map(async (src) => {
+        const r = await fetchWithTimeout(src.url, { "User-Agent": "Mozilla/5.0 (compatible; TIVO-ONE-News/36.0)" });
         if (!r.ok) return [];
         if (src.type === "reddit") {
           const jd = await r.json().catch(() => null);
@@ -2572,22 +2582,69 @@ app.get("/api/notifications/public-feed", asyncRoute(async (_req, res) => {
           link: a.link || "",
           pubDate: a.pubDate || now()
         }));
-      } finally {
-        clearTimeout(tmr);
-      }
-    }));
+      })),
+      (async () => {
+        try {
+          const r = await fetchWithTimeout("https://www.nasa.gov/rss/dyn/breaking_news.rss", { "User-Agent": "TIVO-ONE-NASA/36.0" });
+          if (!r.ok) return [];
+          const xml = await r.text();
+          const items = parseRssItems(xml, { name: "NASA Space", dom: "nasa.gov", region: "Space" });
+          return items.slice(0, 2).map((a) => ({
+            id: `NASA-${crypto.createHash("sha1").update(String(a.link || a.title)).digest("hex").slice(0, 12)}`,
+            title: String(a.title || "").trim().slice(0, 140),
+            body: String(a.summary || "NASA Official Space Update").trim().slice(0, 240),
+            source: "NASA Space",
+            link: a.link || "https://www.nasa.gov/",
+            pubDate: a.pubDate || now()
+          }));
+        } catch (_) { return []; }
+      })(),
+      (async () => {
+        try {
+          const r = await fetchWithTimeout("https://eonet.gsfc.nasa.gov/api/v3/events?limit=3&status=open", { "User-Agent": "TIVO-ONE-World/36.0" });
+          if (!r.ok) return [];
+          const d = await r.json().catch(() => null);
+          const evs = Array.isArray(d && d.events) ? d.events : [];
+          return evs.slice(0, 2).map((ev) => {
+            const cat = (ev.categories && ev.categories[0] && ev.categories[0].title) || "Global Event";
+            return {
+              id: `WORLD-${String(ev.id || Date.now()).slice(0, 16)}`,
+              title: String(ev.title || "Global Earth Event").trim().slice(0, 140),
+              body: `World Atlas • ${cat} (Live Earth Observatory)`,
+              source: "World Atlas",
+              category: cat,
+              pubDate: (ev.geometry && ev.geometry[0] && ev.geometry[0].date) || now()
+            };
+          });
+        } catch (_) { return []; }
+      })()
+    ]);
+
     const newsList = [];
-    for (const r of results) {
+    for (const r of newsSettled) {
       if (r.status === "fulfilled" && Array.isArray(r.value)) newsList.push(...r.value);
     }
-    if (newsList.length) _publicFeedNewsCache = { ts: Date.now(), items: newsList.slice(0, 5) };
+    _publicFeedCache = {
+      ts: Date.now(),
+      news: newsList.length ? newsList.slice(0, 5) : _publicFeedCache.news,
+      nasa: nasaRes.length ? nasaRes : _publicFeedCache.nasa,
+      world: worldRes.length ? worldRes : _publicFeedCache.world
+    };
   }
 
   res.json({
     ok: true,
-    version: "35.0 PRO",
+    version: "36.0 PRO",
     broadcasts,
-    news: _publicFeedNewsCache.items,
+    news: _publicFeedCache.news,
+    nasa: _publicFeedCache.nasa,
+    world: _publicFeedCache.world,
+    update: {
+      latestAppVersion: String(ctrlVal.latestAppVersion || "36.0.0"),
+      updateNotes: String(ctrlVal.updateNotes || "Official TIVO ONE update available."),
+      apkDownloadUrl: String(ctrlVal.apkDownloadUrl || "https://github.com/yarsa2509-cell/TIVO-ONE/releases/latest"),
+      forceUpdate: Boolean(ctrlVal.forceUpdate)
+    },
     time: now()
   });
 }));

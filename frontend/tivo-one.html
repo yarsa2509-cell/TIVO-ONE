@@ -4321,6 +4321,62 @@
     }
   }
 
+
+  /* ============================================================================
+     TIVO ONE v36.0 — MULTIMODAL FILE/VIDEO ARTIFACT CARDS & CLEAN SETTINGS POLISH
+     ============================================================================ */
+  .ai-file-artifact {
+    margin: 9px 0 4px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ai-file-art-meta { min-width: 0; flex: 1; }
+  .ai-file-art-name {
+    font-size: 12.8px;
+    font-weight: 850;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ai-file-art-sub {
+    font-size: 10.8px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .ai-vid-artifact {
+    margin: 10px 0 6px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #060b18;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+  .ai-vid-artifact video,
+  .ai-vid-artifact canvas {
+    width: 100%;
+    max-height: 290px;
+    display: block;
+    background: #000;
+    object-fit: cover;
+  }
+  .ai-vid-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    background: #0b1120;
+    color: #e2e8f0;
+    font-size: 11.2px;
+    font-weight: 700;
+  }
+
 </style>
 </head>
 <body>
@@ -4503,7 +4559,7 @@
 <input type="file" id="aiCamIn" accept="image/*" capture="environment" style="display:none" onchange="onAIPhotosPicked(this)">
 <input type="file" id="aiVidIn" accept="video/*" style="display:none" onchange="onAIVideoPicked(this)">
 <input type="file" id="aiAudioIn" accept="audio/*" style="display:none" onchange="onAIAudioPicked(this)">
-<input type="file" id="aiFileIn" accept=".txt,.md,.json,.csv,.js,.html,.css,.py,.xml,.log,.pdf" style="display:none" onchange="onAIFilePicked(this)">
+<input type="file" id="aiFileIn" accept=".txt,.md,.json,.csv,.js,.ts,.jsx,.tsx,.html,.css,.py,.java,.c,.cpp,.sql,.xml,.yaml,.yml,.log,.pdf,.doc,.docx" style="display:none" onchange="onAIFilePicked(this)">
 <input type="file" id="chatImgIn" accept="image/*" style="display:none" onchange="openCropForInput(this,'chat')">
 <input type="file" id="chatVidIn" accept="video/*" style="display:none" onchange="onChatVideoPicked(this)">
 <input type="file" id="chatFileIn" style="display:none" onchange="onChatFilePicked(this)">
@@ -5235,12 +5291,7 @@
           <div class="lumen-logo" id="newsOrb"></div>
           <div><div class="hdr-title">World News</div></div>
         </div>
-        <div class="hdr-actions" style="display:flex;align-items:center;gap:6px;">
-          <button type="button" class="ico-btn" id="btnNewsOsAlert" onclick="enableAndTestPhoneNotifications()" title="ဖုန်းအပြင်ဘား သတင်းနိုတီ ဖွင့်/စမ်းမည်">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          </button>
-          <button type="button" class="ico-btn" id="btnNewsRef" onclick="loadNews(curNewsCat, document.getElementById('newsSearch').value)"></button>
-        </div>
+        <button type="button" class="ico-btn" id="btnNewsRef" onclick="loadNews(curNewsCat, document.getElementById('newsSearch').value)" title="Refresh News"></button>
       </div>
       <div style="padding:8px 13px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:7px;flex-shrink:0;">
         <div style="display:flex;gap:6px;">
@@ -5305,7 +5356,7 @@
                 <span class="badge b-ind" id="setHomePlan">FREE</span>
               </div>
               <div class="mono muted" style="font-size:11px;margin-top:2px;" id="setHomeId">--</div>
-              <div class="muted" style="font-size:11px;margin-top:2px;">ပရိုဖိုင်၊ အမည်၊ ဖုန်းနှင့် 24h Note ပြင်ဆင်ရန်</div>
+              <div class="muted" style="font-size:11px;margin-top:2px;">ပရိုဖိုင်ပုံ၊ အမည်၊ မွေးနေ့၊ ဖုန်းနှင့် တည်နေရာအစစ်</div>
             </div>
             <span class="set-row-chev set-chev-slot"></span>
           </div>
@@ -5336,8 +5387,8 @@
             <button class="set-row-btn" onclick="openSettingsSub('sec-lang')">
               <span class="set-row-ic" id="setIcLang"></span>
               <div class="set-row-body">
-                <div class="set-row-title">ဘာသာစကား ၃၀၊ Theme နှင့် Display</div>
-                <div class="set-row-sub" id="setSubTxtLang">White / Blue / Black, Font &amp; Notifications</div>
+                <div class="set-row-title">စနစ်၊ ဘာသာစကားနှင့် နိုတီ</div>
+                <div class="set-row-sub" id="setSubTxtLang">ပင်မနိုတီ ၁ ခုတည်း၊ ဖုန်းဘာသာစကား၊ ဒေသနှင့် Theme</div>
               </div>
               <span class="set-row-chev set-chev-slot"></span>
             </button>
@@ -5353,7 +5404,7 @@
               <span class="set-row-ic dark" id="setIcNews"></span>
               <div class="set-row-body">
                 <div class="set-row-title">သတင်း စတင် (World News)</div>
-                <div class="set-row-sub" id="setSubTxtNews">Default Category, Photos &amp; Alerts</div>
+                <div class="set-row-sub" id="setSubTxtNews">မူရင်းသတင်းကဏ္ဍနှင့် သတင်းဓာတ်ပုံများ</div>
               </div>
               <span class="set-row-chev set-chev-slot"></span>
             </button>
@@ -5364,8 +5415,8 @@
             <button class="set-row-btn" onclick="openSettingsSub('sec-sec')">
               <span class="set-row-ic ok" id="setIcSec"></span>
               <div class="set-row-body">
-                <div class="set-row-title" id="setTitleSec">Security, Lock-Screen Push &amp; Storage</div>
-                <div class="set-row-sub" id="setSubTxtSec">App PIN Lock, Offline Push &amp; Backup</div>
+                <div class="set-row-title" id="setTitleSec">လုံခြုံရေးနှင့် သိုလှောင်မှု (Security &amp; Storage)</div>
+                <div class="set-row-sub" id="setSubTxtSec">4-Digit App PIN Lock၊ မျက်နှာပြင်ဝါးမှုနှင့် Backup</div>
               </div>
               <span class="set-row-chev set-chev-slot"></span>
             </button>
@@ -5396,46 +5447,40 @@
 
         <!-- 1. PROFILE INFORMATION -->
         <div class="card" id="sec-prof">
-          <div class="sec-title"><span>Profile Information</span><button class="btn btn-ghost btn-sm" onclick="copyMyUserId()">Copy ID</button></div>
+          <div class="sec-title"><span>ပရိုဖိုင်အချက်အလက် (Profile &amp; Account)</span><button type="button" class="btn btn-ghost btn-sm" onclick="copyMyUserId()">Copy ID</button></div>
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;">
-            <div id="setAvPreview" style="width:68px;height:68px;border-radius:50%;overflow:hidden;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-size:24px;font-weight:900;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('avatarIn').click()"></div>
+            <div id="setAvPreview" style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-size:22px;font-weight:900;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('avatarIn').click()"></div>
             <div style="flex:1;min-width:0;">
-              <div style="font-size:15.5px;font-weight:900;" id="setDispName">--</div>
-              <div class="mono" style="font-size:11.5px;color:var(--accent);font-weight:800;" id="setDispId">--</div>
+              <div style="font-size:15px;font-weight:900;" id="setDispName">--</div>
+              <div class="mono" style="font-size:11px;color:var(--accent);font-weight:800;" id="setDispId">--</div>
               <div class="mono muted" style="font-size:10px;" id="setRegTime">Registered: --</div>
-              <button class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="document.getElementById('avatarIn').click()">ပရိုဖိုင်ပုံ ဖြတ်ပြီးတင်မည်</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="document.getElementById('avatarIn').click()">ပရိုဖိုင်ပုံ ဖြတ်ပြီးတင်မည်</button>
             </div>
           </div>
           <div class="grid-2">
-            <div class="field"><label class="label">အမည် (Full Name)</label><input class="input" id="setNameIn"></div>
+            <div class="field"><label class="label">အမည် (Full Name)</label><input class="input" id="setNameIn" autocomplete="name"></div>
             <div class="field"><label class="label">မွေးနေ့ (Birthday)</label><input class="input" id="setDobIn" type="date"></div>
           </div>
-          <div class="field"><label class="label">Gmail (Change Gmail)</label><input class="input mono" id="setEmailIn" type="email"></div>
-          <div class="grid-2">
-            <div class="field"><label class="label">ဖုန်းနံပါတ် (Phone)</label><input class="input mono" id="setPhoneIn" type="tel"></div>
-            <div class="field"><label class="label">နေထိုင်ရာနေရာ (Address)</label><input class="input" id="setAddrIn"></div>
-          </div>
-          <div class="grid-2">
-            <div class="field"><label class="label">24h Note</label><input class="input" id="setNoteIn" placeholder="Status note..."></div>
-            <div class="field">
-              <label class="label">Note Privacy</label>
-              <select class="select" id="setNotePriv">
-                <option value="public">အများမြင် (Public)</option>
-                <option value="friends">မိတ်ဆွေမြင် (Friends)</option>
-                <option value="onlyme">တစ်ယောက်တည်း (Only Me)</option>
-              </select>
+          <div class="field"><label class="label">အကောင့် Gmail</label><input class="input mono" id="setEmailIn" type="email" readonly style="opacity:0.85;"></div>
+          <div class="field"><label class="label">ဖုန်းနံပါတ် (Phone)</label><input class="input mono" id="setPhoneIn" type="tel" autocomplete="tel"></div>
+          <div class="field">
+            <div class="row-between" style="margin-bottom:5px;gap:6px;flex-wrap:wrap;">
+              <label class="label" style="margin:0;">တည်နေရာအစစ် (Real Live Location)</label>
+              <button type="button" class="btn btn-indigo btn-sm" id="btnRealGpsSync" onclick="refreshRealGpsLocation(true)" style="min-height:28px !important;padding:4px 10px !important;font-size:11px !important;">GPS တည်နေရာအစစ် ရယူမည်</button>
             </div>
+            <input class="input" id="setAddrIn" placeholder="GPS ခွင့်ပြုချက်ဖြင့် တည်နေရာအစစ် ဖတ်ယူပါမည်...">
+            <div class="muted" id="setGpsCoordHint" style="font-size:10.5px;margin-top:4px;">ဖုန်း GPS နှင့် ဒေသစနစ်အတိုင်း တိကျစွာ ချိတ်ဆက်ထားပါသည်</div>
           </div>
-          <button class="btn btn-black" onclick="saveProfile()">ပရိုဖိုင် သိမ်းဆည်းမည်</button>
+          <button type="button" class="btn btn-black" onclick="saveProfile()" style="width:100%;">ပရိုဖိုင် သိမ်းဆည်းမည်</button>
         </div>
 
-        <!-- 2. TIVO AI SETTINGS -->
+        <!-- 2. TIVO AI & MULTIMODAL VOICE SETTINGS -->
         <div class="card" id="sec-ai">
           <div class="sec-title"><span>TIVO AI စတင် (AI Settings)</span><span class="badge b-ind">AI PRO</span></div>
           <div class="field">
             <label class="label">AI Response Mode (ဖြေကြားမှုပုံစံ)</label>
             <select class="select" id="setAiStyle" onchange="updatePref('ai','style',this.value)">
-              <option value="detailed">ChatGPT Pro — အသေးစိတ် ရှင်းလင်းစွာဖြေမည်</option>
+              <option value="detailed">TIVO Pro — အသေးစိတ် ရှင်းလင်းစွာဖြေမည်</option>
               <option value="balanced">Balanced — မျှတတိကျစွာဖြေမည်</option>
               <option value="concise">Concise — တိုတိုတုတ်တုတ် တိုက်ရိုက်ဖြေမည်</option>
               <option value="coder">Coding &amp; Tech Expert — ကုဒ်နှင့်နည်းပညာ အထူးပြု</option>
@@ -5483,6 +5528,18 @@
               </select>
             </div>
           </div>
+          <div class="field" style="margin-top:9px;margin-bottom:0;">
+            <label class="label">AI အသံဘာသာစကားစနစ် (Mixed-Language Voice)</label>
+            <select class="select" id="setAiVoiceLangMode" onchange="setOrbLangMode(this.value)">
+              <option value="mixed">Auto Mixed — ဘာသာစကားစုံ ရောပြောနားလည်မည် (Default)</option>
+              <option value="my">မြန်မာ + English</option>
+              <option value="en">English</option>
+              <option value="th">ไทย + English</option>
+              <option value="zh">中文 + English</option>
+              <option value="ja">日本語 + English</option>
+              <option value="ko">한국어 + English</option>
+            </select>
+          </div>
 
           <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
             <div class="sec-title"><span>AI မှတ်ခိုင်းရန် (Teach AI About You)</span><span class="badge b-ok" id="aiMemCntBadge">0</span></div>
@@ -5521,26 +5578,29 @@
         <div class="card" id="sec-news">
           <div class="sec-title"><span>သတင်း စတင် (World News Settings)</span></div>
           <div class="field">
-            <label class="label">Default News Category</label>
+            <label class="label">မူရင်းသတင်းကဏ္ဍ (Default News Category)</label>
             <select class="select" id="setNewsCat" onchange="updatePref('news','defaultCat',this.value);curNewsCat=this.value;">
-              <option value="world">World Global</option>
-              <option value="asia">Asia &amp; Myanmar</option>
-              <option value="europe">Europe</option>
-              <option value="americas">Americas</option>
+              <option value="world">World Global (ကမ္ဘာ့သတင်း)</option>
+              <option value="myanmar">Myanmar Live (မြန်မာသတင်း)</option>
+              <option value="social">Social Viral (ဆိုရှယ်မီဒီယာသတင်း)</option>
+              <option value="asia">Asia (အာရှ)</option>
+              <option value="europe">Europe (ဥရောပ)</option>
+              <option value="americas">Americas (အမေရိက)</option>
               <option value="mideast">Middle East &amp; Africa</option>
-              <option value="business">Economy &amp; Markets</option>
-              <option value="tech">Technology &amp; AI</option>
-              <option value="science">Science &amp; Space</option>
-              <option value="sports">Global Sports</option>
-              <option value="health">Global Health</option>
+              <option value="business">Economy &amp; Markets (စီးပွားရေး)</option>
+              <option value="tech">Technology &amp; AI (နည်းပညာ)</option>
+              <option value="science">Science &amp; Space (သိပ္ပံ)</option>
+              <option value="sports">Global Sports (အားကစား)</option>
+              <option value="entertainment">Entertainment (ဖျော်ဖြေရေး)</option>
             </select>
           </div>
-          <div class="toggle-row"><div><div style="font-weight:700;font-size:13px;">Show Photo Previews in News</div></div><div class="switch" id="swNewsImg" onclick="togglePref('news','showPhotos')"></div></div>
           <div class="toggle-row">
-            <div><div style="font-weight:700;font-size:13px;">Breaking News Alerts</div><div class="muted" style="font-size:11px;" id="subNewsOsAlert">သတင်းအသစ်တက်တိုင်း ဖုန်းထိပ်ဘားတွင် နိုတီကျလာမည်</div></div>
-            <div class="switch" id="swNewsAlert" onclick="toggleBreakingNewsAlerts()"></div>
+            <div><div style="font-weight:700;font-size:13px;">သတင်းဓာတ်ပုံများ ပြမည်</div><div class="muted" style="font-size:11px;">သတင်းကတ်များတွင် ဓာတ်ပုံအပြည့်အစုံ ဖော်ပြမည်</div></div>
+            <div class="switch" id="swNewsImg" onclick="togglePref('news','showPhotos')"></div>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;" id="btnTestNewsOsNotif" onclick="testBreakingNewsOSNotification()">သတင်းနိုတီ စမ်းသပ်ပို့မည် (Test News Bar Alert)</button>
+          <div class="muted" style="font-size:11px;margin-top:8px;padding:9px 11px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);line-height:1.45;">
+            သတင်းအသစ် နိုတီများကို <strong>စနစ်၊ ဘာသာစကားနှင့် နိုတီ</strong> ရှိ ပင်မနိုတီခလုတ် ၁ ခုတည်းဖြင့် ကမ္ဘာ၊ NASA၊ AI နှင့် Admin နိုတီများအားလုံးနှင့်အတူ တစ်ပါတည်း ထိန်းချုပ်ထားပါသည်။
+          </div>
         </div>
 
         <!-- 6. MINI APPS SETTINGS -->
@@ -5558,68 +5618,79 @@
 
         <!-- 7. 30 LANGUAGES, THEME, NOTIFICATIONS & HELP SUPPORT -->
         <div class="card" id="sec-lang">
-          <div class="sec-title"><span>ဘာသာစကား ၃၀ နှင့် Display</span><span class="badge b-ind" id="curLangBadge">MY</span></div>
-          <div class="field"><select class="select" id="lang30Sel" onchange="setAppLanguage(this.value)"></select></div>
-          <button class="btn btn-indigo" style="margin-bottom:9px;" onclick="requestOSNotificationPermission()">ဖုန်း Lock Screen / Status Bar နိုတီ ဖွင့်မည်</button>
-          <div class="toggle-row"><div><div style="font-weight:700;font-size:13px;">Master Notifications</div></div><div class="switch" id="swNM" onclick="toggleNotif('master')"></div></div>
-          <div class="toggle-row"><div><div style="font-weight:700;font-size:13px;">Note / Story Heart &amp; Chat Alerts</div></div><div class="switch" id="swNC" onclick="toggleNotif('chat')"></div></div>
-          <div style="margin:9px 0;">
-            <label class="label">Theme Color (အဖြူ / အမဲ / အပြာ)</label>
-            <div class="theme-3-grid" id="theme3Grid" style="grid-template-columns:repeat(4,1fr);">
-              <button class="theme-pill-btn" data-th="auto" onclick="applyPhoneAutoTheme()"><span class="sw-dot" style="background:linear-gradient(135deg,#fff 50%,#09090b 50%);"></span>Auto</button>
-              <button class="theme-pill-btn" data-th="light" onclick="applyAppTheme('light')"><span class="sw-dot" style="background:#ffffff;"></span>White</button>
-              <button class="theme-pill-btn" data-th="blue" onclick="applyAppTheme('blue')"><span class="sw-dot" style="background:#2563eb;"></span>Blue</button>
-              <button class="theme-pill-btn" data-th="dark" onclick="applyAppTheme('dark')"><span class="sw-dot" style="background:#09090b;"></span>Black</button>
+          <div class="sec-title"><span>စနစ်၊ ဘာသာစကားနှင့် နိုတီ</span><span class="badge b-ind" id="curLangBadge">AUTO</span></div>
+
+          <div style="padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
+            <div class="toggle-row" style="padding:0;border:none;margin:0;">
+              <div style="padding-right:10px;">
+                <div style="font-weight:850;font-size:13.5px;">ပင်မ အသိပေးချက်များ (All Notifications)</div>
+                <div class="muted" style="font-size:11.2px;line-height:1.45;margin-top:2px;">
+                  ဤခလုတ် ၁ ခုတည်းဖွင့်ထားရုံဖြင့် <strong>ကမ္ဘာ၊ NASA၊ သတင်း၊ AI၊ Admin နိုတီနှင့် အပ်ဒိတ်မြှင့်စာ</strong> အားလုံး ဖုန်းအပြင်ဘားပေါ်တွင် အလိုအလျောက် ဝင်ရောက်ပါမည်။
+                </div>
+              </div>
+              <div class="switch on" id="swNM" onclick="toggleUnifiedMasterNotifications()"></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid var(--border);flex-wrap:wrap;">
+              <span class="muted" id="notifOsSyncInfo" style="font-size:10.8px;">နိုတီအသံနှင့် တုန်ခါမှုသည် သင့်ဖုန်းစနစ်အတိုင်း အလိုအလျောက် လိုက်နာပါမည်</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="openPhoneSystemNotifSettings()" style="min-height:28px !important;padding:4px 10px !important;font-size:11px !important;">ဖုန်းနိုတီအသံ ပြင်ရန်</button>
             </div>
           </div>
+
+          <div class="field">
+            <label class="label">ဘာသာစကားနှင့် ဒေသစနစ် (Phone System Auto-Sync)</label>
+            <select class="select" id="lang30Sel" onchange="setAppLanguage(this.value)"></select>
+            <div class="muted" id="deviceSyncStatusBar" style="font-size:10.8px;margin-top:5px;">ဖုန်းစနစ်ဘာသာစကား၊ ဒေသနှင့် အချိန်ဇုန်တို့နှင့် အလိုအလျောက် ချိတ်ဆက်ထားပါသည်</div>
+          </div>
+
+          <div style="margin:10px 0;">
+            <label class="label">မျက်နှာပြင်အရောင် (Theme Color)</label>
+            <div class="theme-3-grid" id="theme3Grid" style="grid-template-columns:repeat(4,1fr);">
+              <button type="button" class="theme-pill-btn" data-th="auto" onclick="applyPhoneAutoTheme()"><span class="sw-dot" style="background:linear-gradient(135deg,#fff 50%,#09090b 50%);"></span>Auto</button>
+              <button type="button" class="theme-pill-btn" data-th="light" onclick="applyAppTheme('light')"><span class="sw-dot" style="background:#ffffff;"></span>White</button>
+              <button type="button" class="theme-pill-btn" data-th="blue" onclick="applyAppTheme('blue')"><span class="sw-dot" style="background:#2563eb;"></span>Blue</button>
+              <button type="button" class="theme-pill-btn" data-th="dark" onclick="applyAppTheme('dark')"><span class="sw-dot" style="background:#09090b;"></span>Black</button>
+            </div>
+          </div>
+
           <div class="toggle-row">
-            <div><div style="font-weight:700;font-size:13px;" id="lblDevVibrate">Phone Vibration Sync (ဖုန်းတုန်ခါမှု)</div><div class="muted" style="font-size:11px;">နိုတီဝင်ချိန်နှင့် ခလုတ်နှိပ်ချိန် ဖုန်းတုန်ခါမှု ချိတ်ဆက်မည်</div></div>
+            <div><div style="font-weight:700;font-size:13px;" id="lblDevVibrate">ဖုန်းတုန်ခါမှု ချိတ်ဆက်မည် (Phone Vibration Sync)</div><div class="muted" style="font-size:11px;">ဖုန်းစနစ်တုန်ခါမှုအတိုင်း အလိုအလျောက် တုံ့ပြန်မည်</div></div>
             <div class="switch on" id="swDevVibrate" onclick="toggleDeviceVibration()"></div>
           </div>
-          <div class="toggle-row"><div><div style="font-weight:700;font-size:13px;">Interactive Button &amp; Motion Effects</div></div><div class="switch" id="swMotion" onclick="toggleMotionSetting()"></div></div>
-          <div class="toggle-row"><div><div style="font-weight:700;font-size:13px;">AI Auto-Speak Replies (အသံထွက်ဖတ်ပြ)</div></div><div class="switch" id="swAutoSpeak" onclick="togglePref('ai','autoSpeak')"></div></div>
-          <div class="field" style="margin-top:10px;">
-            <label class="label" id="lblNotifSound">Notification Sound (နိုတီအသံ)</label>
-            <div style="display:flex;gap:6px;"><select class="select" id="selNotifTone" onchange="saveSoundPref('notif',this.value)"></select><button class="btn btn-ghost btn-sm" style="white-space:nowrap;flex-shrink:0;" onclick="previewSound('notif',document.getElementById('selNotifTone').value)">Play</button></div>
+          <div class="toggle-row">
+            <div><div style="font-weight:700;font-size:13px;">ခလုတ်လှုပ်ရှားမှု Effect များ</div></div>
+            <div class="switch" id="swMotion" onclick="toggleMotionSetting()"></div>
           </div>
-          <div style="margin-top:9px;">
-            <label class="label" id="lblFontSize">Screen Font Size</label>
+
+          <div style="margin-top:10px;">
+            <label class="label" id="lblFontSize">စာလုံးအရွယ်အစား (Font Size)</label>
             <div class="grid-3" id="fsBtns">
-              <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="setFontSize('sm')">Small</button>
-              <button class="btn btn-black btn-sm" style="width:100%;" onclick="setFontSize('md')">Normal</button>
-              <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="setFontSize('lg')">Large</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="width:100%;" onclick="setFontSize('sm')">အသေး</button>
+              <button type="button" class="btn btn-black btn-sm" style="width:100%;" onclick="setFontSize('md')">ပုံမှန်</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="width:100%;" onclick="setFontSize('lg')">အကြီး</button>
             </div>
           </div>
         </div>
 
-        
-        <!-- 8. SECURITY, LOCK-SCREEN PUSH & STORAGE SUB-SCREEN -->
+        <!-- 8. SECURITY & STORAGE SUB-SCREEN -->
         <div class="card" id="sec-sec">
-          <div class="sec-title"><span>Security &amp; App PIN Lock</span><span class="badge b-ind" id="pinLockStatusBadge">OFF</span></div>
+          <div class="sec-title"><span>လုံခြုံရေးနှင့် App PIN Lock</span><span class="badge b-ind" id="pinLockStatusBadge">OFF</span></div>
           <div class="toggle-row">
-            <div><div style="font-weight:700;font-size:13px;">4-Digit App PIN Lock</div><div class="muted">Lock TIVO ONE with a personal 4-digit PIN</div></div>
+            <div><div style="font-weight:700;font-size:13px;">ဂဏန်း ၄ လုံး PIN လော့ခ်</div><div class="muted">TIVO ONE ကို ကိုယ်ပိုင် ဂဏန်း ၄ လုံး PIN ဖြင့် ပိတ်ထားမည်</div></div>
             <div class="switch" id="swAppPin" onclick="toggleAppPinLock()"></div>
           </div>
           <div class="toggle-row">
-            <div><div style="font-weight:700;font-size:13px;">Privacy Screen Blur</div><div class="muted">Blur screen contents when switching apps</div></div>
+            <div><div style="font-weight:700;font-size:13px;">စခရင်ဝါးထားမည့် လုံခြုံရေး</div><div class="muted">အခြား App ပြောင်းချိန်တွင် မျက်နှာပြင်ကို ဝါးထားမည်</div></div>
             <div class="switch" id="swPrivBlur" onclick="togglePrivacyBlur()"></div>
           </div>
           <div style="display:flex;gap:7px;margin-top:9px;margin-bottom:14px;">
-            <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="openPinSetupModal()">Set / Change PIN</button>
-            <button class="btn btn-black btn-sm" style="flex:1;" onclick="lockAppNow()">Lock Now</button>
+            <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" onclick="openPinSetupModal()">PIN သတ်မှတ် / ပြောင်းမည်</button>
+            <button type="button" class="btn btn-black btn-sm" style="flex:1;" onclick="lockAppNow()">ယခု လော့ခ်ချမည်</button>
           </div>
 
-          <div class="sec-title" style="padding-top:10px;border-top:1px solid var(--border);"><span>Lock-Screen &amp; Screen-Off Push</span><span class="badge b-ok" id="swPushBadge">READY</span></div>
-          <div class="muted" style="font-size:12px;margin-bottom:9px;">Service Worker + FCM background relay enables alerts on your phone lock screen and status bar even when TIVO ONE is closed.</div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
-            <button class="btn btn-indigo btn-sm" style="flex:1;" onclick="enableBackgroundPushNotifications()">Enable Lock-Screen Push</button>
-            <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="sendTestLockScreenNotification()">Test Lock-Screen Alert</button>
-          </div>
-
-          <div class="sec-title" style="padding-top:10px;border-top:1px solid var(--border);"><span>Device Storage &amp; Backup</span><span class="mono muted" id="storageUsedTxt">-- KB</span></div>
+          <div class="sec-title" style="padding-top:12px;border-top:1px solid var(--border);"><span>သိုလှောင်မှုနှင့် အရန်သိမ်းဆည်းမှု</span><span class="mono muted" id="storageUsedTxt">-- KB</span></div>
           <div style="display:flex;gap:7px;margin-top:8px;">
-            <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="exportUserBackupJson()">Export Backup JSON</button>
-            <button class="btn btn-danger btn-sm" style="flex:1;" onclick="clearAppMediaCache()">Clear Temp Cache</button>
+            <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" onclick="exportUserBackupJson()">Backup ဖိုင်ထုတ်မည်</button>
+            <button type="button" class="btn btn-danger btn-sm" style="flex:1;" onclick="clearAppMediaCache()">ယာယီ Cache ရှင်းမည်</button>
           </div>
         </div>
 
@@ -5670,7 +5741,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">35.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">36.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -7520,7 +7591,7 @@ function initChrome() {
   const notOpts = Object.entries(NOTIF_BANK).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
   document.getElementById('selVoiceRing').innerHTML = ringOpts;
   document.getElementById('selVideoRing').innerHTML = ringOpts;
-  document.getElementById('selNotifTone').innerHTML = notOpts;
+  const _ntEl = document.getElementById('selNotifTone'); if (_ntEl) _ntEl.innerHTML = notOpts;
 
   initCropStageEvents();
   applyLanguageUI();
@@ -8608,7 +8679,7 @@ function renderSettings() {
   setTxt('setDispId', 'USER ID: ' + me.id);
   setTxt('setRegTime', 'Registered: ' + formatFullTimestamp(me.createdAt));
   setVal('setNameIn', me.name || '');
-  setVal('setDobIn', me.birthday || '');
+  setVal('setDobIn', me.birthday || me.dob || '');
   setVal('setEmailIn', me.email || '');
   setVal('setPhoneIn', me.phone || '');
   setVal('setAddrIn', me.address || '');
@@ -8655,13 +8726,19 @@ async function requestOSNotificationPermission() {
 function toggleNotif(k) { const me=getMe(); if(!me)return; me.notifs[k]=!me.notifs[k]; saveState(st); renderSettings(); }
 function saveProfile() {
   const me=getMe(); if(!me)return;
-  me.name=document.getElementById('setNameIn').value.trim()||me.name;
-  me.birthday=document.getElementById('setDobIn').value;
-  me.email=document.getElementById('setEmailIn').value.trim().toLowerCase()||me.email;
-  me.phone=document.getElementById('setPhoneIn').value.trim();
-  me.address=document.getElementById('setAddrIn').value.trim();
-  me.note=document.getElementById('setNoteIn').value.trim();
-  me.notePrivacy=document.getElementById('setNotePriv').value||'public';
+  const nmEl = document.getElementById('setNameIn');
+  if (nmEl && nmEl.value.trim()) me.name = nmEl.value.trim();
+  const dobVal = (document.getElementById('setDobIn')?.value || '').trim();
+  me.birthday = dobVal;
+  me.dob = dobVal;
+  const emEl = document.getElementById('setEmailIn');
+  if (emEl && emEl.value.trim()) me.email = emEl.value.trim().toLowerCase();
+  me.phone = (document.getElementById('setPhoneIn')?.value || '').trim();
+  me.address = (document.getElementById('setAddrIn')?.value || '').trim();
+  const noteEl = document.getElementById('setNoteIn');
+  if (noteEl) me.note = noteEl.value.trim();
+  const npEl = document.getElementById('setNotePriv');
+  if (npEl) me.notePrivacy = npEl.value || 'public';
   me.noteTime=Date.now();
   pushLog(st, me.id, 'PROFILE', `Updated profile (${me.name})`); saveState(st); renderSettings(); toast('ပရိုဖိုင် သိမ်းဆည်းပြီးပါပြီ');
 }
@@ -11845,7 +11922,7 @@ sendTivoAI = async function() {
       nasaTitle: 'NASA အာကာသစင်တာ', nasaSub: 'တိုက်ရိုက် NASA အချက်အလက်အပြည့်အစုံ',
       appsTitle: 'Mini Apps စင်တာ', appsSearchPh: 'Play Store နှင့် Chrome App အားလုံး ရှာဖွေပါ...',
       newsTitle: 'ကမ္ဘာ့သတင်းများ', newsSearchPh: 'ကမ္ဘာတဝန်း သတင်းရှာပါ (Myanmar, Global, Tech, Sports)...', searchBtn: 'ရှာမည်',
-      setTitle: 'စတင်', setProfHint: 'ပရိုဖိုင်၊ အမည်၊ ဖုန်းနှင့် 24h Note ပြင်ဆင်ရန်',
+      setTitle: 'စတင်', setProfHint: 'ပရိုဖိုင်ပုံ၊ အမည်၊ မွေးနေ့၊ ဖုန်းနှင့် တည်နေရာအစစ်',
       gCore: 'အဓိကစနစ်များ', gApps: 'အပ်၊ သတင်းနှင့် Display', gSup: 'အကူအညီနှင့် အချက်အလက်',
       sAi: 'TIVO AI စတင်', sChat: 'Chat, Story နှင့် ဖုန်းခေါ်ဆိုမှု', sPlan: 'GO & PLUS Membership',
       sLang: 'ဘာသာစကား ၃၀၊ Theme နှင့် Display', sApps: 'Mini Apps စတင်', sNews: 'ကမ္ဘာ့သတင်း စတင်',
@@ -20193,7 +20270,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '35.0.0';
+  const APP_CLIENT_VERSION = '36.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -23011,6 +23088,571 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV35, 220));
   else setTimeout(bootV35, 220);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v36.0 — UNIFIED 1-SWITCH ALL-NOTIFICATIONS + PHONE OS SYNC
+// + REAL LIVE GPS LOCATION + FULL MULTIMODAL AI (IMAGE, VIDEO, AUDIO, FILES)
+// ============================================================================
+(function initTivoV36Master() {
+  const _genFileBlobs = {};
+  const _genVideoStates = {};
+
+  // ---------------- 1. PHONE SYSTEM OS SYNC (LANGUAGE, REGION, THEME, SOUND) ----------------
+  function getNativeDeviceInfo() {
+    try {
+      if (window.TivoAndroidNative && typeof window.TivoAndroidNative.getDeviceSystemInfo === 'function') {
+        return JSON.parse(window.TivoAndroidNative.getDeviceSystemInfo() || '{}');
+      }
+    } catch (_) {}
+    const navLang = (navigator.language || 'my-MM');
+    const parts = navLang.split('-');
+    let tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+    return {
+      language: (parts[0] || 'my').toLowerCase(),
+      country: (parts[1] || '').toUpperCase(),
+      localeTag: navLang,
+      displayCountry: '',
+      timezone: tz,
+      darkMode: Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches),
+      notificationsEnabled: ('Notification' in window && Notification.permission === 'granted')
+    };
+  }
+
+  function resolveDeviceLangCode(devInfoObj) {
+    const raw = String((devInfoObj && devInfoObj.language) || navigator.language || 'my').toLowerCase();
+    const short = raw.split('-')[0];
+    const supported = (typeof LANGS_30 !== 'undefined' ? LANGS_30 : []).map(x => x.code || x[0]);
+    if (supported.includes(raw)) return raw;
+    if (supported.includes(short)) return short;
+    return 'my';
+  }
+
+  function updateDeviceSyncBadge() {
+    const info = getNativeDeviceInfo();
+    const bar = document.getElementById('deviceSyncStatusBar');
+    if (bar) {
+      const regionStr = info.displayCountry || info.country || info.timezone || 'System';
+      const langStr = (info.localeTag || info.language || 'auto').toUpperCase();
+      bar.textContent = `ဖုန်းစနစ်ချိတ်ဆက်မှု: ${langStr} • ${regionStr}${info.timezone ? ' (' + info.timezone + ')' : ''}`;
+    }
+    const badge = document.getElementById('curLangBadge');
+    if (badge) {
+      const prefLang = localStorage.getItem('TIVO_LANG_PREF_V36') || 'auto';
+      badge.textContent = prefLang === 'auto' ? `AUTO (${String(curLangCode || 'my').toUpperCase()})` : String(curLangCode || 'my').toUpperCase();
+    }
+  }
+
+  const _origSetAppLang36 = window.setAppLanguage;
+  window.setAppLanguage = function(code) {
+    if (code === 'auto') {
+      localStorage.setItem('TIVO_LANG_PREF_V36', 'auto');
+      const autoCode = resolveDeviceLangCode(getNativeDeviceInfo());
+      if (typeof _origSetAppLang36 === 'function') _origSetAppLang36(autoCode);
+      const sel = document.getElementById('lang30Sel');
+      if (sel) sel.value = 'auto';
+      if (typeof window.syncCustomSelect === 'function' && sel) window.syncCustomSelect(sel);
+      updateDeviceSyncBadge();
+      return;
+    }
+    localStorage.setItem('TIVO_LANG_PREF_V36', code);
+    if (typeof _origSetAppLang36 === 'function') _origSetAppLang36(code);
+    updateDeviceSyncBadge();
+  };
+
+  // ---------------- 2. REAL LIVE GPS LOCATION (EXACT DISTRICT/PROVINCE/COUNTRY — NO FAKE BANGKOK!) ----------------
+  async function reverseGeocodeExact(lat, lon) {
+    try {
+      const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=en`);
+      if (r.ok) {
+        const d = await r.json();
+        const parts = [];
+        const locality = d.locality || d.city || '';
+        const subdiv = d.principalSubdivision || '';
+        const country = d.countryName || '';
+        if (locality) parts.push(locality);
+        if (subdiv && subdiv.toLowerCase() !== locality.toLowerCase()) parts.push(subdiv);
+        if (country) parts.push(country);
+        if (parts.length) return parts.join(', ');
+      }
+    } catch (_) {}
+
+    try {
+      const r2 = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=14`);
+      if (r2.ok) {
+        const d2 = await r2.json();
+        const a = d2 && d2.address;
+        if (a) {
+          const loc = a.town || a.village || a.suburb || a.city_district || a.city || a.county || '';
+          const state = a.state || a.province || a.region || '';
+          const country = a.country || '';
+          const out = [loc, state, country].filter((v, i, arr) => v && arr.indexOf(v) === i).join(', ');
+          if (out) return out;
+        }
+      }
+    } catch (_) {}
+    return `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`;
+  }
+
+  window.refreshRealGpsLocation = async function(userInitiated = false) {
+    const btn = document.getElementById('btnRealGpsSync');
+    const hint = document.getElementById('setGpsCoordHint');
+    if (btn && userInitiated) { btn.disabled = true; btn.textContent = 'GPS ဖတ်နေသည်...'; }
+
+    if (!('geolocation' in navigator)) {
+      if (hint) hint.textContent = 'ဤစက်တွင် GPS တည်နေရာစနစ် မပံ့ပိုးပါ';
+      if (btn && userInitiated) { btn.disabled = false; btn.textContent = 'GPS တည်နေရာအစစ် ရယူမည်'; }
+      return null;
+    }
+
+    return new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy || 0);
+          const realPlace = await reverseGeocodeExact(lat, lon);
+
+          try {
+            curLoc.lat = lat;
+            curLoc.lon = lon;
+            curLoc.name = realPlace;
+            curLoc.isRealGps = true;
+            localStorage.setItem('TIVO_REAL_GPS_LOC_V36', JSON.stringify({ lat, lon, name: realPlace, ts: Date.now() }));
+          } catch (_) {}
+
+          const addrIn = document.getElementById('setAddrIn');
+          if (addrIn) addrIn.value = realPlace;
+          if (hint) hint.textContent = `GPS အစစ် (${lat.toFixed(4)}, ${lon.toFixed(4)} • ±${acc}m) ဖြင့် ချိတ်ဆက်ပြီးပါပြီ`;
+
+          const me = getMe();
+          if (me) {
+            me.address = realPlace;
+            me.city = realPlace;
+            me.lat = lat;
+            me.lon = lon;
+            saveState(st);
+            if (userInitiated) {
+              tivoMessengerRequest('/api/auth/profile', { method: 'PATCH', body: JSON.stringify({ address: realPlace }) }).catch(() => {});
+              toast('တည်နေရာအစစ် ရယူသိမ်းဆည်းပြီးပါပြီ: ' + realPlace, 'ok');
+            }
+          }
+          if (btn && userInitiated) { btn.disabled = false; btn.textContent = 'GPS တည်နေရာအစစ် ရယူမည်'; }
+          resolve({ lat, lon, name: realPlace });
+        },
+        (err) => {
+          if (hint) {
+            hint.textContent = (err && err.code === 1)
+              ? 'တည်နေရာအစစ်ပြနိုင်ရန် ဖုန်း Location (GPS) ခွင့်ပြုချက် Allow ပေးပါ'
+              : 'GPS အချက်ပြမှု မရသေးပါ — ဖုန်း Location ဖွင့်ပြီး ထပ်မံနှိပ်ပါ';
+          }
+          if (userInitiated) toast('ဖုန်း Location (GPS) ဖွင့်ပြီး Allow ခွင့်ပြုပေးပါ', 'warn');
+          if (btn && userInitiated) { btn.disabled = false; btn.textContent = 'GPS တည်နေရာအစစ် ရယူမည်'; }
+          resolve(null);
+        },
+        { enableHighAccuracy: true, timeout: 14000, maximumAge: 60000 }
+      );
+    });
+  };
+
+  // ---------------- 3. ONE UNIFIED MASTER NOTIFICATION SWITCH (ALL 6 STREAMS — ZERO TEST BUTTONS!) ----------------
+  function isUnifiedNotifOn() {
+    const me = getMe();
+    if (me && me.notifs && me.notifs.master === false) return false;
+    return localStorage.getItem('TIVO_UNIFIED_NOTIF_V36') !== 'off';
+  }
+
+  window.toggleUnifiedMasterNotifications = async function() {
+    const nextOn = !isUnifiedNotifOn();
+    localStorage.setItem('TIVO_UNIFIED_NOTIF_V36', nextOn ? 'on' : 'off');
+    const me = getMe();
+    if (me) {
+      me.notifs = Object.assign({}, me.notifs || {}, { master: nextOn, news: nextOn, world: nextOn, nasa: nextOn, ai: nextOn, admin: nextOn, updates: nextOn });
+      me.prefs = me.prefs || {};
+      me.prefs.news = Object.assign({}, me.prefs.news || {}, { breakingAlerts: nextOn });
+      saveState(st);
+    }
+    document.getElementById('swNM')?.classList.toggle('on', nextOn);
+
+    try {
+      if (window.TivoAndroidNative && typeof window.TivoAndroidNative.setMasterNotifEnabled === 'function') {
+        window.TivoAndroidNative.setMasterNotifEnabled(nextOn);
+      }
+    } catch (_) {}
+
+    if (nextOn && 'Notification' in window && Notification.permission === 'default') {
+      await Notification.requestPermission().catch(() => {});
+    }
+
+    toast(
+      nextOn
+        ? 'ပင်မနိုတီ ဖွင့်ပြီးပါပြီ (ကမ္ဘာ၊ NASA၊ သတင်း၊ AI၊ Admin နှင့် Update အားလုံး ဖုန်းစနစ်အသံဖြင့် ဝင်မည်)'
+        : 'အသိပေးချက်များအားလုံး ပိတ်ထားပါပြီ',
+      'ok'
+    );
+  };
+
+  window.openPhoneSystemNotifSettings = function() {
+    try {
+      if (window.TivoAndroidNative && typeof window.TivoAndroidNative.openAppNotificationSettings === 'function') {
+        window.TivoAndroidNative.openAppNotificationSettings();
+        return;
+      }
+    } catch (_) {}
+    toast('ဖုန်း Settings → Apps → TIVO ONE → Notifications တွင် နိုတီအသံနှင့် တုန်ခါမှုကို စိတ်ကြိုက်ပြောင်းနိုင်ပါသည်', 'ok');
+  };
+
+  // Override showHeadsUp so it NEVER plays fake custom WebAudio chime — respects phone system sound!
+  window.showHeadsUp = function(title, body, cat = 'ai') {
+    if (!isUnifiedNotifOn()) return;
+    const tEl = document.getElementById('huTitle');
+    const bEl = document.getElementById('huBody');
+    const hu = document.getElementById('headsUpBanner');
+    if (tEl) tEl.textContent = title || 'TIVO ONE';
+    if (bEl) bEl.textContent = body || '';
+    if (hu) {
+      hu.classList.add('show');
+      clearTimeout(window._huT);
+      window._huT = setTimeout(() => hu.classList.remove('show'), 4800);
+    }
+  };
+
+  async function pollUnifiedAllStreamsV36() {
+    if (!isUnifiedNotifOn()) return;
+    const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+    if (!apiBase) return;
+    try {
+      const r = await fetch(apiBase + '/api/notifications/public-feed');
+      if (!r.ok) return;
+      const d = await r.json();
+
+      const bcs = Array.isArray(d.broadcasts) ? d.broadcasts : [];
+      if (bcs.length) {
+        const top = bcs[0];
+        const prev = Number(localStorage.getItem('TIVO_U36_BC_ID') || '0');
+        if (!prev) localStorage.setItem('TIVO_U36_BC_ID', String(top.id));
+        else if (Number(top.id) > prev) {
+          localStorage.setItem('TIVO_U36_BC_ID', String(top.id));
+          await window.sendRealStatusBarNotification(top.title || 'TIVO ONE Official Notice', top.body || '', `tivo-bc-${top.id}`, 'ai', 'Admin Official Notice');
+        }
+      }
+
+      const newsList = Array.isArray(d.news) ? d.news : [];
+      if (newsList.length) {
+        const top = newsList[0];
+        const sig = String(top.id || top.title || '');
+        const prev = localStorage.getItem('TIVO_U36_NEWS_ID') || '';
+        if (!prev) localStorage.setItem('TIVO_U36_NEWS_ID', sig);
+        else if (sig && sig !== prev) {
+          localStorage.setItem('TIVO_U36_NEWS_ID', sig);
+          await window.sendRealStatusBarNotification(top.title, top.body || top.source || 'Breaking News', `tivo-news-${sig}`, 'news', `${top.source || 'World News'} • News`);
+        }
+      }
+
+      const nasaList = Array.isArray(d.nasa) ? d.nasa : [];
+      if (nasaList.length) {
+        const top = nasaList[0];
+        const sig = String(top.id || top.title || '');
+        const prev = localStorage.getItem('TIVO_U36_NASA_ID') || '';
+        if (!prev) localStorage.setItem('TIVO_U36_NASA_ID', sig);
+        else if (sig && sig !== prev) {
+          localStorage.setItem('TIVO_U36_NASA_ID', sig);
+          await window.sendRealStatusBarNotification(top.title, top.body || 'NASA Space Update', `tivo-nasa-${sig}`, 'nasa', 'NASA Space Hub');
+        }
+      }
+
+      const worldList = Array.isArray(d.world) ? d.world : [];
+      if (worldList.length) {
+        const top = worldList[0];
+        const sig = String(top.id || top.title || '');
+        const prev = localStorage.getItem('TIVO_U36_WORLD_ID') || '';
+        if (!prev) localStorage.setItem('TIVO_U36_WORLD_ID', sig);
+        else if (sig && sig !== prev) {
+          localStorage.setItem('TIVO_U36_WORLD_ID', sig);
+          await window.sendRealStatusBarNotification(top.title, top.body || 'World Atlas Global Event', `tivo-world-${sig}`, 'world', 'World Atlas');
+        }
+      }
+
+      if (d.update && d.update.latestAppVersion) {
+        const lv = String(d.update.latestAppVersion);
+        const prevV = localStorage.getItem('TIVO_U36_UPD_VER') || '';
+        if (!prevV) localStorage.setItem('TIVO_U36_UPD_VER', lv);
+        else if (lv !== prevV && lv !== '36.0.0') {
+          localStorage.setItem('TIVO_U36_UPD_VER', lv);
+          await window.sendRealStatusBarNotification(`TIVO ONE v${lv} Update`, d.update.updateNotes || 'New official version ready.', `tivo-upd-${lv}`, 'settings', 'App Update');
+        }
+      }
+    } catch (_) {}
+  }
+
+  // ---------------- 4. FULL MULTIMODAL AI: FILE READER (PDF/DOCX/TXT) + FILE CREATOR + MOTION VIDEO CREATOR ----------------
+  async function extractSmartFileText(file) {
+    const name = String(file.name || 'file.txt');
+    const ext = name.split('.').pop().toLowerCase();
+    if (['txt','md','json','csv','js','ts','jsx','tsx','html','css','py','java','c','cpp','sql','xml','yaml','yml','log'].includes(ext)) {
+      const txt = await file.text();
+      return txt.slice(0, 24000);
+    }
+    if (ext === 'pdf') {
+      try {
+        const ab = await file.arrayBuffer();
+        const raw = new TextDecoder('latin1').decode(new Uint8Array(ab));
+        const chunks = [];
+        const re = /\(([^()\\]{2,300})\)/g;
+        let m;
+        while ((m = re.exec(raw)) && chunks.length < 400) {
+          const clean = m[1].replace(/[^\x20-\x7E\u1000-\u109F]/g, ' ').trim();
+          if (clean.length > 2) chunks.push(clean);
+        }
+        if (chunks.length) return `[PDF Text Extracted from ${name}]\n` + chunks.join(' ').slice(0, 22000);
+      } catch (_) {}
+      return `[PDF File Attached: ${name} (${(file.size / 1024).toFixed(1)} KB)]`;
+    }
+    try {
+      const txt = await file.text();
+      const readable = txt.replace(/[^\x20-\x7E\n\r\t\u1000-\u109F]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+      if (readable.length > 20) return `[Document Content from ${name}]\n` + readable.slice(0, 22000);
+    } catch (_) {}
+    return `[Attached File: ${name} (${(file.size / 1024).toFixed(1)} KB)]`;
+  }
+
+  window.onAIFilePicked = async function(input) {
+    const f = input && input.files && input.files[0];
+    if (input) input.value = '';
+    if (!f) return;
+    toast(`ဖိုင်ဖတ်ရှုနေသည်: ${f.name}`, 'ok');
+    const extracted = await extractSmartFileText(f);
+    pendingAIFile = { name: f.name, size: f.size, text: extracted };
+    const th = document.getElementById('aiAttachThumb');
+    if (th) th.style.display = 'none';
+    const lb = document.getElementById('aiAttachLbl');
+    if (lb) lb.textContent = `File: ${f.name}`;
+    document.getElementById('aiAttachBar')?.classList.add('show');
+    if (typeof window.renderAIComposerPreviews === 'function') window.renderAIComposerPreviews();
+    if (typeof window.updateAIComposerAction === 'function') window.updateAIComposerAction();
+  };
+
+  window.downloadGeneratedAIFile = function(fileId) {
+    const item = _genFileBlobs[fileId];
+    if (!item) return toast('ဖိုင်မတွေ့ပါ', 'warn');
+    const blob = new Blob([item.content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = item.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast(`ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ: ${item.filename}`, 'ok');
+  };
+
+  window.renderGeneratedAIVideo = async function(vidId, promptText) {
+    const slot = document.getElementById('aiVidSlot-' + vidId);
+    if (!slot || _genVideoStates[vidId]) return;
+    _genVideoStates[vidId] = 'working';
+    const statusEl = slot.querySelector('.ai-vid-status');
+    const canvas = slot.querySelector('canvas');
+    const dlBtn = slot.querySelector('.ai-vid-dl');
+    if (!canvas) return;
+
+    const imgUrl = (typeof buildRealAIImageUrl === 'function')
+      ? buildRealAIImageUrl(promptText + ', cinematic film still, 16:9 ultra detailed')
+      : '';
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const W = 720, H = 406;
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      let recorder = null, chunks = [];
+      try {
+        if (typeof canvas.captureStream === 'function' && typeof MediaRecorder !== 'undefined') {
+          const stream = canvas.captureStream(24);
+          recorder = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '' });
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          recorder.onstop = () => {
+            const vBlob = new Blob(chunks, { type: 'video/webm' });
+            const vUrl = URL.createObjectURL(vBlob);
+            const vid = document.createElement('video');
+            vid.src = vUrl;
+            vid.controls = true;
+            vid.loop = true;
+            vid.playsInline = true;
+            vid.autoplay = true;
+            vid.muted = true;
+            canvas.replaceWith(vid);
+            if (statusEl) statusEl.textContent = 'TIVO Motion Video Ready (WebM HD)';
+            if (dlBtn) {
+              dlBtn.style.display = 'inline-flex';
+              dlBtn.onclick = () => {
+                const a = document.createElement('a');
+                a.href = vUrl;
+                a.download = `TIVO_ONE_Video_${Date.now()}.webm`;
+                document.body.appendChild(a); a.click(); a.remove();
+              };
+            }
+          };
+          recorder.start();
+        }
+      } catch (_) {}
+
+      const durMs = 3800;
+      const start = performance.now();
+      function drawFrame(nowTs) {
+        const t = Math.min(1, (nowTs - start) / durMs);
+        const zoom = 1.0 + 0.14 * t;
+        const panX = (t - 0.5) * 28;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, W, H);
+        const dw = W * zoom, dh = H * zoom;
+        ctx.drawImage(img, (W - dw) / 2 + panX, (H - dh) / 2, dw, dh);
+        if (t < 1) {
+          requestAnimationFrame(drawFrame);
+        } else {
+          if (recorder && recorder.state !== 'inactive') {
+            try { recorder.stop(); } catch (_) {}
+          } else if (statusEl) {
+            statusEl.textContent = 'TIVO Motion Scene Ready';
+          }
+        }
+      }
+      if (statusEl) statusEl.textContent = 'ဗီဒီယိုဖန်တီးနေသည် (Rendering Motion Clip)...';
+      requestAnimationFrame(drawFrame);
+    };
+    img.onerror = () => {
+      if (statusEl) statusEl.textContent = 'ဗီဒီယို Scene ပုံရယူမရပါ — ထပ်မံကြိုးစားပါ';
+    };
+    img.src = imgUrl;
+  };
+
+  const _origRenderFmt36 = window.renderFormattedAI;
+  window.renderFormattedAI = function(rawText, showLinkCards = true) {
+    let text = String(rawText || '');
+    const fileCards = [];
+    const videoCards = [];
+
+    text = text.replace(/\[GEN_FILE:\s*([^\]]+)\]\n?([\s\S]*?)\[\/GEN_FILE\]/gi, (_, fname, content) => {
+      const safeName = String(fname || 'tivo-file.txt').trim().replace(/[^a-zA-Z0-9._-]/g, '_');
+      const fid = 'gf_' + Math.random().toString(36).slice(2, 10);
+      _genFileBlobs[fid] = { filename: safeName, content: String(content || '').trim() };
+      const kb = Math.max(0.1, (new Blob([content]).size / 1024)).toFixed(1);
+      fileCards.push(`
+        <div class="ai-file-artifact">
+          <div class="ai-file-art-meta">
+            <div class="ai-file-art-name">${esc(safeName)}</div>
+            <div class="ai-file-art-sub">TIVO ONE Generated File • ${kb} KB</div>
+          </div>
+          <button type="button" class="btn btn-indigo btn-sm" onclick="downloadGeneratedAIFile('${fid}')">Download</button>
+        </div>`);
+      return '';
+    });
+
+    text = text.replace(/\[GEN_VIDEO:\s*([^\]]+)\]/gi, (_, vPrompt) => {
+      const vid = 'gv_' + Math.random().toString(36).slice(2, 10);
+      const cleanP = String(vPrompt || '').trim();
+      videoCards.push({ id: vid, prompt: cleanP });
+      return '';
+    });
+
+    let outHtml = (typeof _origRenderFmt36 === 'function') ? _origRenderFmt36(text, showLinkCards) : esc(text);
+    if (fileCards.length) outHtml += fileCards.join('');
+    if (videoCards.length) {
+      outHtml += videoCards.map(v => `
+        <div class="ai-vid-artifact" id="aiVidSlot-${v.id}" data-vprompt="${esc(v.prompt)}">
+          <canvas width="720" height="406"></canvas>
+          <div class="ai-vid-bar">
+            <span class="ai-vid-status">TIVO Motion Video ပြင်ဆင်နေသည်...</span>
+            <button type="button" class="btn btn-indigo btn-sm ai-vid-dl" style="display:none;min-height:28px !important;padding:4px 10px !important;font-size:11px !important;">Download WebM</button>
+          </div>
+        </div>`).join('');
+      setTimeout(() => {
+        videoCards.forEach(v => window.renderGeneratedAIVideo(v.id, v.prompt));
+      }, 120);
+    }
+    return outHtml;
+  };
+
+  const _origSendAI36 = window.sendTivoAI;
+  window.sendTivoAI = async function() {
+    await (typeof _origSendAI36 === 'function' ? _origSendAI36() : undefined);
+    if (document.hidden && isUnifiedNotifOn()) {
+      const sess = (typeof getCurAISession === 'function') ? getCurAISession() : null;
+      const last = sess && sess.messages && sess.messages[sess.messages.length - 1];
+      if (last && last.role === 'assistant' && last.content) {
+        window.sendRealStatusBarNotification('TIVO ONE AI အဖြေရပါပြီ', String(last.content).slice(0, 140), 'tivo-ai-reply-' + Date.now(), 'ai', 'TIVO ONE AI');
+      }
+    }
+  };
+
+  // ---------------- 5. BOOT v36 ----------------
+  function bootV36() {
+    const on = isUnifiedNotifOn();
+    document.getElementById('swNM')?.classList.toggle('on', on);
+    try {
+      if (window.TivoAndroidNative && typeof window.TivoAndroidNative.setMasterNotifEnabled === 'function') {
+        window.TivoAndroidNative.setMasterNotifEnabled(on);
+      }
+    } catch (_) {}
+
+    const lSel = document.getElementById('lang30Sel');
+    if (lSel && !lSel.querySelector('option[value="auto"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'auto';
+      opt.textContent = 'Auto — ဖုန်းစနစ်ဘာသာစကားအတိုင်း (Phone System)';
+      lSel.insertBefore(opt, lSel.firstChild);
+    }
+    const savedPref = localStorage.getItem('TIVO_LANG_PREF_V36') || 'auto';
+    if (savedPref === 'auto' && lSel) {
+      lSel.value = 'auto';
+      if (typeof window.syncCustomSelect === 'function') window.syncCustomSelect(lSel);
+    }
+    updateDeviceSyncBadge();
+
+    const aiLm = document.getElementById('setAiVoiceLangMode');
+    if (aiLm && typeof window.getOrbLangMode === 'function') aiLm.value = window.getOrbLangMode();
+
+    try {
+      const cachedGps = JSON.parse(localStorage.getItem('TIVO_REAL_GPS_LOC_V36') || 'null');
+      if (cachedGps && cachedGps.name) {
+        curLoc.lat = cachedGps.lat;
+        curLoc.lon = cachedGps.lon;
+        curLoc.name = cachedGps.name;
+        const addrIn = document.getElementById('setAddrIn');
+        if (addrIn && (!addrIn.value || /bangkok/i.test(addrIn.value))) addrIn.value = cachedGps.name;
+      }
+    } catch (_) {}
+    setTimeout(() => window.refreshRealGpsLocation(false), 1800);
+
+    const aboutCard = document.getElementById('sec-about');
+    if (aboutCard && !document.getElementById('btnFreeApkV36')) {
+      const dlA = document.createElement('a');
+      dlA.id = 'btnFreeApkV36';
+      dlA.className = 'btn btn-black btn-sm';
+      dlA.href = 'https://tivo-one.web.app/download';
+      dlA.target = '_blank';
+      dlA.rel = 'noopener';
+      dlA.style.cssText = 'width:100%;margin-top:8px;text-decoration:none;';
+      dlA.textContent = 'Android APK အခမဲ့ ဒေါင်းလုဒ်စာမျက်နှာ (Free Public APK)';
+      aboutCard.appendChild(dlA);
+    }
+
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 36.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 36.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 36.0 • Check Updates & Official Info';
+    const upLbl = document.getElementById('aboutUpdateStatusLbl');
+    if (upLbl) upLbl.textContent = 'Up to date — v36.0.0';
+
+    setTimeout(pollUnifiedAllStreamsV36, 4500);
+    setInterval(pollUnifiedAllStreamsV36, 75000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV36, 200));
+  else setTimeout(bootV36, 200);
 })();
 
 </script>
