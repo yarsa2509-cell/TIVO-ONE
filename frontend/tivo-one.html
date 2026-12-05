@@ -44,8 +44,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Myanmar:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/png" href="/app-logo.png">
-<link rel="apple-touch-icon" href="/app-logo.png">
+<link rel="icon" type="image/png" href="/app-logo.png?v=37">
+<link rel="apple-touch-icon" href="/app-logo.png?v=37">
 
 <style>
   /* === EXACT LUMEN PURE WHITE & JET BLACK DESIGN SYSTEM (REFERENCE IMAGE 2) === */
@@ -4377,6 +4377,125 @@
     font-weight: 700;
   }
 
+
+  /* ============================================================================
+     TIVO ONE v37.0 — SLEEK COMPACT TOAST, UNIFIED CIRCULAR LOGOS,
+     CLEAN SVG EYE ICON & ZERO-TRUNCATION MOBILE CARDS
+     ============================================================================ */
+
+  /* 1. Sleek, Compact, Executive Floating Toast (NEVER giant fat green oval!) */
+  .toast {
+    top: calc(58px + var(--safe-t)) !important;
+    bottom: auto !important;
+    left: 50% !important;
+    transform: translateX(-50%) translateY(-8px) !important;
+    width: auto !important;
+    max-width: min(332px, 88vw) !important;
+    padding: 8px 13px !important;
+    border-radius: 12px !important;
+    background: rgba(15, 23, 42, 0.94) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-left: 3.5px solid #3b82f6 !important;
+    font-size: 11.8px !important;
+    font-weight: 700 !important;
+    line-height: 1.38 !important;
+    text-align: left !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    z-index: 99999 !important;
+    pointer-events: none !important;
+  }
+  .toast.show {
+    opacity: 1 !important;
+    transform: translateX(-50%) translateY(0) !important;
+  }
+  .toast.ok {
+    background: rgba(15, 23, 42, 0.95) !important;
+    color: #ecfdf5 !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    border-left: 3.5px solid #10b981 !important;
+  }
+  .toast.err {
+    background: rgba(24, 15, 18, 0.96) !important;
+    color: #fef2f2 !important;
+    border-color: rgba(239, 68, 68, 0.42) !important;
+    border-left: 3.5px solid #ef4444 !important;
+  }
+  .toast.warn {
+    background: rgba(24, 20, 12, 0.95) !important;
+    color: #fffbeb !important;
+    border-color: rgba(245, 158, 11, 0.42) !important;
+    border-left: 3.5px solid #f59e0b !important;
+  }
+
+  /* 2. Crisp Circular Brand Logos Everywhere (Zero Boxy Square Corners!) */
+  .ob-logo,
+  .lumen-logo,
+  .lumen-logo img,
+  .ai-hero-emblem,
+  .ai-hero-emblem img,
+  #aboutOrbSlot,
+  #aboutOrbSlot img,
+  #authAngularLogo img {
+    border-radius: 50% !important;
+    background: transparent !important;
+  }
+  .ai-hero-emblem {
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.24) !important;
+  }
+
+  /* 3. Clean SVG Eye Icon Button inside Onboarding Password Inputs */
+  .ob-pass-wrap .ob-input {
+    padding-right: 40px !important;
+  }
+  .ob-eye-btn {
+    position: absolute !important;
+    right: 6px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    border: none !important;
+    background: transparent !important;
+    color: #64748b !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+  }
+  .ob-eye-btn:hover {
+    color: #2563eb !important;
+    background: rgba(37, 99, 235, 0.08) !important;
+  }
+  body.dark-mode .ob-eye-btn {
+    color: #94a3b8 !important;
+  }
+
+  /* 4. Un-Truncated Clean 2x2 Quick Action Cards on Mobile */
+  .lumen-it-title {
+    font-size: 11.8px !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.25 !important;
+  }
+  .lumen-it-sub {
+    font-size: 10.2px !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.3 !important;
+  }
+  .lumen-item {
+    min-height: 66px !important;
+    padding: 10px 9px !important;
+    gap: 8px !important;
+  }
+
 </style>
 </head>
 <body>
@@ -4389,7 +4508,7 @@
 <div class="modal-bg" id="appUpdateModal" style="z-index:9996;" onclick="if(event.target===this && !window._tivoForceUpd)closeModal('appUpdateModal')">
   <div class="modal-card" style="max-width:390px;padding:22px 20px;text-align:center;">
     <div style="width:62px;height:62px;border-radius:18px;overflow:hidden;margin:0 auto 12px;box-shadow:0 12px 28px rgba(37,99,235,0.32);">
-      <img src="/app-logo.png" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
     </div>
     <span class="badge b-ind" id="updVerBadge" style="margin-bottom:8px;">NEW UPDATE</span>
     <h3 id="updModalTitle" style="font-size:18px;font-weight:900;margin:4px 0 6px;">TIVO ONE Update အသစ်ထွက်ရှိပါပြီ</h3>
@@ -4523,7 +4642,7 @@
           <div class="auth-in-row">
             <div class="auth-in-pill">
               <span class="ico-lock-slot" style="color:#64748b;"></span>
-              <input id="rgPass" type="password" placeholder="Password (ဥပမာ - Nay@12345)" autocomplete="new-password" oninput="updateRegPassHints(this.value)" onkeydown="if(event.key==='Enter')document.getElementById('rgPassConfirm').focus()">
+              <input id="rgPass" type="password" placeholder="စကားဝှက် (အနည်းဆုံး ၈ လုံး)" autocomplete="new-password" oninput="updateRegPassHints(this.value)" onkeydown="if(event.key==='Enter')document.getElementById('rgPassConfirm').focus()">
               <button type="button" class="auth-eye-btn" onclick="togglePassVis('rgPass')" title="Show/Hide Password"><span class="ico-eye-slot"></span></button>
             </div>
           </div>
@@ -4574,7 +4693,7 @@
   <div class="ob-card">
     <div class="ob-head">
       <div class="ob-brand-mini">
-        <img src="/app-logo.png" alt="TIVO ONE" class="ob-logo">
+        <img src="/app-logo.png?v=37" alt="TIVO ONE" class="ob-logo">
         <div>
           <div class="ob-brand-name">TIVO ONE</div>
           <div class="ob-brand-sub" id="obEmailLabel">Account Setup</div>
@@ -4599,7 +4718,7 @@
       <!-- Optional Profile Photo Picker -->
       <div class="ob-av-row">
         <label class="ob-av-pick" for="obAvatarIn" title="ပရိုဖိုင်ပုံ ရွေးရန်">
-          <img id="obAvatarImg" src="/app-logo.png" alt="Profile" style="display:none;">
+          <img id="obAvatarImg" src="/app-logo.png?v=37" alt="Profile" style="display:none;">
           <span id="obAvatarIni">U</span>
           <span class="ob-av-cam">+</span>
         </label>
@@ -4612,7 +4731,7 @@
 
       <div class="ob-field">
         <label class="ob-lbl" for="obFullName">အမည်အပြည့်အစုံ (Full Name)</label>
-        <input class="ob-input" id="obFullName" type="text" placeholder="ဥပမာ - Kyaw Zin Htet" maxlength="80" autocomplete="name">
+        <input class="ob-input" id="obFullName" type="text" placeholder="အမည်အပြည့်အစုံ ရိုက်ထည့်ပါ" maxlength="80" autocomplete="name">
       </div>
 
       <div class="ob-field">
@@ -4637,8 +4756,8 @@
         <div class="ob-field">
           <label class="ob-lbl" for="obPass">အကောင့် Password (နောက်တစ်ခါ Gmail + Password ဝင်ရန်)</label>
           <div class="ob-pass-wrap">
-            <input class="ob-input" id="obPass" type="password" placeholder="ဥပမာ - Nay@12345" autocomplete="new-password" oninput="obUpdatePassHints(this.value)">
-            <button type="button" class="ob-eye-btn" onclick="obToggleEye('obPass')" title="Show/Hide">ပြ</button>
+            <input class="ob-input" id="obPass" type="password" placeholder="စကားဝှက်အသစ် ရိုက်ထည့်ပါ" autocomplete="new-password" oninput="obUpdatePassHints(this.value)">
+            <button type="button" class="ob-eye-btn" onclick="obToggleEye('obPass', this)" title="Show/Hide Password" aria-label="Show Password"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <div class="ob-pass-pills">
             <span class="ob-pp" id="obPrLen">8+ လုံး</span>
@@ -4651,13 +4770,14 @@
           <label class="ob-lbl" for="obPassConfirm">Password ပြန်ရိုက်အတည်ပြုပါ</label>
           <div class="ob-pass-wrap">
             <input class="ob-input" id="obPassConfirm" type="password" placeholder="Password တူညီအောင် ပြန်ရိုက်ပါ" autocomplete="new-password">
-            <button type="button" class="ob-eye-btn" onclick="obToggleEye('obPassConfirm')" title="Show/Hide">ပြ</button>
+            <button type="button" class="ob-eye-btn" onclick="obToggleEye('obPassConfirm', this)" title="Show/Hide Password" aria-label="Show Password"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
         </div>
       </div>
 
       <div class="ob-btn-row">
-        <button type="button" class="ob-btn-primary" id="obNext1Btn" onclick="obGoStep(2)">ရှေ့ဆက်မည် (Step 2)</button>
+        <button type="button" class="ob-btn-skip" onclick="obSkipStep1()">ကျော်မည်</button>
+        <button type="button" class="ob-btn-primary" id="obNext1Btn" onclick="obGoStep(2)">ရှေ့ဆက်မည်</button>
       </div>
     </div>
 
@@ -4721,12 +4841,14 @@
 
       <div class="ob-btn-row">
         <button type="button" class="ob-btn-ghost" onclick="obGoStep(2)">နောက်သို့</button>
+        <button type="button" class="ob-btn-skip" onclick="obSkipAll()">ကျော်မည်</button>
         <button type="button" class="ob-btn-primary" id="obFinishBtn" onclick="obSubmitComplete()">အတည်ပြုမည်</button>
       </div>
     </div>
 
-    <div class="ob-foot">
-      <button type="button" class="ob-link-btn" onclick="obSwitchAccount()">အခြားအကောင့်ဖြင့် ဝင်ရန် (Sign Out)</button>
+    <div class="ob-foot" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="ob-link-btn" onclick="obSwitchAccount()">အခြားအကောင့်ဖြင့် ဝင်ရန်</button>
+      <button type="button" class="ob-link-btn" onclick="obSkipAll()" style="color:#2563eb;">အားလုံးကျော်ပြီး သုံးမည်</button>
     </div>
   </div>
 </div>
@@ -5699,7 +5821,7 @@
           <div class="sec-title"><span id="lblSupCardTitle">အကူအညီနှင့် တာဝန်ရှိသူ (Help &amp; Support)</span><span class="badge b-ok" id="supStatusPill">ONLINE</span></div>
           <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
             <div id="setBotAvatar" style="width:50px;height:50px;border-radius:50%;overflow:hidden;flex-shrink:0;">
-              <img src="/bot-logo.png" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <img src="/bot-logo.png?v=37" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">
             </div>
             <div style="flex:1;min-width:0;">
               <div style="font-weight:900;font-size:14px;" id="lblSupBotName">TIVO Support Bot &amp; Live Officer</div>
@@ -5732,8 +5854,8 @@
         <!-- DEDICATED SUB-SCREEN B: OFFICIAL ABOUT TIVO ONE (CLEAN APP STORE GRADE) -->
         <div class="card" id="sec-about">
           <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 6px 16px;border-bottom:1px solid var(--border);margin-bottom:14px;">
-            <div id="aboutOrbSlot" style="width:76px;height:76px;border-radius:20px;overflow:hidden;box-shadow:0 12px 28px rgba(37,99,235,0.28);margin-bottom:10px;">
-              <img src="/app-logo.png" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <div id="aboutOrbSlot" style="width:76px;height:76px;border-radius:50%;overflow:hidden;box-shadow:0 12px 28px rgba(37,99,235,0.28);margin-bottom:10px;">
+              <img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
             </div>
             <div style="font-size:19px;font-weight:900;letter-spacing:-0.4px;">TIVO ONE</div>
             <div class="muted" style="font-size:12px;margin-top:2px;" id="lblAboutTagline">Official All-in-One AI, World Atlas, NASA &amp; Global Platform</div>
@@ -5741,7 +5863,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">36.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">37.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -10826,7 +10948,7 @@ sendTivoAI = async function() {
     if (wrap && (!sess || !sess.messages || !sess.messages.length)) {
       wrap.innerHTML = `
         <div class="ai-hero-welcome">
-          <div class="ai-hero-emblem" style="background:transparent;box-shadow:none;"><img src="/app-logo.png" alt="TIVO ONE" style="width:68px;height:68px;object-fit:contain;display:block;background:transparent;"></div>
+          <div class="ai-hero-emblem" style="background:transparent;box-shadow:none;"><img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:68px;height:68px;object-fit:contain;display:block;background:transparent;"></div>
           <div class="ai-hero-title">ဘာကူညီပေးရမလဲ?</div>
           <div class="ai-hero-sub">ပုံ၊ ဗီဒီယို၊ အသံ၊ ဖိုင်နှင့် မေးခွန်းအားလုံးကို တိကျမြန်ဆန်စွာ ဖြေကြားဖန်တီးပေးပါမည်။</div>
           <div class="ai-hero-caps">
@@ -16297,13 +16419,13 @@ sendTivoAI = async function() {
 (function initTivoV20Complete() {
   // ---------------- 1. OFFICIAL BRAND LOGOS (/app-logo.png & /bot-logo.png) ----------------
   window.lumenOrbSVG = function(size = 32) {
-    return `<img src="/app-logo.png" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:24%;object-fit:cover;display:block;flex-shrink:0;">`;
+    return `<img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;">`;
   };
   window.angularBrandSVG = function(size = 42) {
-    return `<img src="/app-logo.png" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:24%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 4px 14px rgba(37,99,235,0.34);">`;
+    return `<img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 4px 14px rgba(37,99,235,0.34);">`;
   };
   window.cuteBotSVG = function(size = 36) {
-    return `<img src="/bot-logo.png" alt="TIVO Support Bot" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 3px 10px rgba(37,99,235,0.3);">`;
+    return `<img src="/bot-logo.png?v=37" alt="TIVO Support Bot" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 3px 10px rgba(37,99,235,0.3);">`;
   };
 
   function paintOfficialV20Logos() {
@@ -16316,9 +16438,9 @@ sendTivoAI = async function() {
       if (el) el.innerHTML = window.angularBrandSVG(sz);
     });
     const ab = document.getElementById('aboutOrbSlot');
-    if (ab) ab.innerHTML = `<img src="/app-logo.png" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+    if (ab) ab.innerHTML = `<img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">`;
     const bot1 = document.getElementById('setBotAvatar');
-    if (bot1) bot1.innerHTML = `<img src="/bot-logo.png" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+    if (bot1) bot1.innerHTML = `<img src="/bot-logo.png?v=37" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">`;
     const bot2 = document.getElementById('supHdrBot');
     if (bot2) bot2.innerHTML = window.cuteBotSVG(34);
   }
@@ -17098,7 +17220,7 @@ sendTivoAI = async function() {
     if (!wrap) return;
     wrap.innerHTML = (th.messages || []).map(m => {
       const isMe = m.sender === 'user';
-      const av = !isMe ? `<div class="sup-bot-av"><img src="/bot-logo.png" alt="Bot"></div>` : '';
+      const av = !isMe ? `<div class="sup-bot-av"><img src="/bot-logo.png?v=37" alt="Bot"></div>` : '';
       let body = '';
       if (m.mediaType === 'image' && m.mediaData) body += `<div class="media-box"><img class="chat-img" src="${m.mediaData}" onclick="openImageLightbox(this.src)"></div>`;
       if (m.text) body += renderFormattedAI(m.text, true);
@@ -18960,7 +19082,7 @@ sendTivoAI = async function() {
           const prevTxt = last ? (last.text || (last.mediaType === 'image' ? '[Photo]' : '[Voice Note]')) : v23CanonThread.message;
           box.innerHTML = `
             <div class="sup-ticket-card" onclick="openSupportDrawer();switchSupportToLiveOfficer();" style="cursor:pointer;display:flex;align-items:center;gap:10px;">
-              <div class="sup-bot-av" style="width:40px;height:40px;"><img src="/admin-logo.png" alt="Officer"></div>
+              <div class="sup-bot-av" style="width:40px;height:40px;"><img src="/admin-logo.png?v=37" alt="Officer"></div>
               <div style="flex:1;min-width:0;">
                 <div class="row-between">
                   <strong style="font-size:13px;">TIVO Official Officer</strong>
@@ -20270,7 +20392,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '36.0.0';
+  const APP_CLIENT_VERSION = '37.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -20314,8 +20436,8 @@ sendTivoAI = async function() {
     const msg = String((err && err.message) || '');
     if (code === 'auth/password-does-not-meet-requirements' || /password.*requirements/i.test(msg)) {
       return curLangCode === 'my'
-        ? 'Password တွင် အနည်းဆုံး ၈ လုံး၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ၁ လုံးစီ ထည့်ပါ (ဥပမာ - Nay@12345)'
-        : 'Password must be 8+ characters with an uppercase letter (A-Z), number (0-9), and symbol (@#$!), e.g. Nay@12345';
+        ? 'Password တွင် အနည်းဆုံး ၈ လုံး၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ၁ လုံးစီ ထည့်ပါ'
+        : 'Password must be 8+ characters with an uppercase letter (A-Z), number (0-9), and symbol (@#$!)';
     }
     if (code === 'auth/email-already-in-use') {
       return curLangCode === 'my' ? 'ဤ Gmail ဖြင့် အကောင့်ဖွင့်ပြီးသားဖြစ်နေပါသည်။ "အကောင့်ဝင်ရန်" မှ ဝင်ပါ။' : 'This email is already registered. Please sign in instead.';
@@ -20429,8 +20551,8 @@ sendTivoAI = async function() {
       window.updateRegPassHints(pass);
       return toast(
         curLangCode === 'my'
-          ? 'Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ထည့်ပါ (ဥပမာ - Nay@12345)'
-          : 'Password needs 8+ chars, uppercase (A-Z), number (0-9) & symbol (@#$!), e.g. Nay@12345',
+          ? 'Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ထည့်ပါ'
+          : 'Password needs 8+ chars, uppercase (A-Z), number (0-9) & symbol (@#$!)',
         'warn'
       );
     }
@@ -21420,7 +21542,7 @@ sendTivoAI = async function() {
     if (code === 'auth/too-many-requests') return 'ကြိုးစားမှုများလွန်းသဖြင့် ခေတ္တစောင့်ပြီးမှ ပြန်ဝင်ပါ။';
     if (code === 'auth/network-request-failed') return 'အင်တာနက်ချိတ်ဆက်မှု စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။';
     if (code === 'auth/password-does-not-meet-requirements' || /password.*requirements/i.test(msg)) {
-      return 'Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ၁ လုံးစီ ထည့်ပါ (ဥပမာ - Nay@12345)။';
+      return 'Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ၁ လုံးစီ ထည့်ပါ။';
     }
     if (code === 'auth/popup-blocked') return 'Browser Popup ပိတ်ထားသဖြင့် Redirect ဖြင့် ဆက်လက်ဝင်ရောက်နေပါသည်...';
     return msg || 'အကောင့်ဝင်ရောက်မှု မအောင်မြင်ပါ — ထပ်မံကြိုးစားပါ။';
@@ -21480,7 +21602,7 @@ sendTivoAI = async function() {
     }
     if (pass.length < 8 || !/[A-Z]/.test(pass) || !/[0-9]/.test(pass) || !/[^A-Za-z0-9]/.test(pass)) {
       if (typeof window.updateRegPassHints === 'function') window.updateRegPassHints(pass);
-      return window.showAuthAlert('Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ထည့်ပါ (ဥပမာ - Nay@12345)။', 'err');
+      return window.showAuthAlert('Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ထည့်ပါ။', 'err');
     }
     window.showAuthAlert('အကောင့်အသစ် ဖန်တီးနေပါသည်...', 'info');
     try {
@@ -22561,7 +22683,7 @@ sendTivoAI = async function() {
         const p2 = document.getElementById('obPassConfirm')?.value || '';
         if (p1.length < 8 || !/[A-Z]/.test(p1) || !/[0-9]/.test(p1) || !/[^A-Za-z0-9]/.test(p1)) {
           window.obUpdatePassHints(p1);
-          return setObErr33('Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ထည့်ပါ (ဥပမာ - Nay@12345)။');
+          return setObErr33('Password တွင် ၈ လုံးအထက်၊ အကြီးစာလုံး (A-Z)၊ ဂဏန်း (0-9) နှင့် သင်္ကေတ (@#$!) ထည့်ပါ။');
         }
         if (p1 !== p2) {
           return setObErr33('Password နှစ်ခု မတူညီပါ — တူညီအောင် ပြန်ရိုက်အတည်ပြုပါ။');
@@ -23653,6 +23775,270 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV36, 200));
   else setTimeout(bootV36, 200);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v37.0 — EYE ICON TOGGLE, FULL SKIP ONBOARDING,
+// LIVE PHONE OS SETTINGS SYNC (LANGUAGE/VOICE/THEME) & INSTANT ADMIN NOTIFICATIONS
+// ============================================================================
+(function initTivoV37Master() {
+  const SVG_EYE_OPEN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const SVG_EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+  // 1. Clean SVG Eye Icon Toggle (No "ပြ" text!)
+  window.obToggleEye = function(id, btnEl) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const willShow = (el.type === 'password');
+    el.type = willShow ? 'text' : 'password';
+    if (btnEl) btnEl.innerHTML = willShow ? SVG_EYE_OFF : SVG_EYE_OPEN;
+  };
+
+  // 2. Skip Step 1 & Skip Entire Onboarding Cleanly (Marks Completed Once Permanently!)
+  window.obSkipStep1 = function() {
+    if (typeof window.obGoStep === 'function') window.obGoStep(2);
+  };
+
+  window.obSkipAll = async function() {
+    const me = getMe();
+    document.getElementById('tivoOnboardingGate')?.classList.remove('show');
+    if (!me || !me.id) return;
+
+    // Save any optional info the user happened to fill before skipping
+    const nm = (document.getElementById('obFullName')?.value || '').trim();
+    const ph = (document.getElementById('obPhone')?.value || '').trim();
+    const ad = (document.getElementById('obAddress')?.value || '').trim();
+    if (nm.length >= 2) me.name = nm;
+    if (ph) me.phone = ph;
+    if (ad) me.address = ad;
+
+    me.prefs = Object.assign({}, me.prefs || {}, {
+      onboardingV33Done: true,
+      onboardingV31Done: true,
+      skippedSetupAt: new Date().toISOString()
+    });
+    try {
+      localStorage.setItem(`TIVO_ONBOARD_V33_DONE_${me.id}`, '1');
+      localStorage.setItem(`TIVO_ONBOARD_V31_DONE_${me.id}`, '1');
+    } catch (_) {}
+    saveState(st);
+
+    // Sync permanent completion flag to PostgreSQL so onboarding NEVER repeats after logout!
+    try {
+      const fb = await getTivoFirebaseAuth().catch(() => null);
+      const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+      if (fb && fb.auth && fb.auth.currentUser && apiBase) {
+        const idToken = await fb.auth.currentUser.getIdToken();
+        await fetch(apiBase + '/api/auth/profile', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+          body: JSON.stringify({
+            displayName: me.name || '',
+            phone: me.phone || '',
+            address: me.address || '',
+            prefs: me.prefs
+          })
+        });
+      }
+    } catch (_) {}
+
+    if (typeof renderAllScreens === 'function') renderAllScreens();
+    toast('TIVO ONE သို့ ဝင်ရောက်ပြီးပါပြီ', 'ok');
+  };
+
+  // 3. Real-Time Phone OS Settings Sync (Language + AI Voice + Theme + Region)
+  function mapOsLangToAppCode(rawLang) {
+    const clean = String(rawLang || navigator.language || 'my').toLowerCase().replace('_', '-');
+    const short = clean.split('-')[0];
+    const supported = (typeof LANGS_30 !== 'undefined' ? LANGS_30 : []).map(x => x.code || x[0]);
+    if (supported.includes(clean)) return clean;
+    if (supported.includes(short)) return short;
+    return 'my';
+  }
+
+  let _lastAppliedOsLang = '';
+  let _lastAppliedOsDark = null;
+
+  window.applyLivePhoneSystemSync = function(infoObj) {
+    let info = infoObj;
+    if (typeof info === 'string') {
+      try { info = JSON.parse(info); } catch (_) { info = null; }
+    }
+    if (!info || typeof info !== 'object') {
+      try {
+        if (window.TivoAndroidNative && typeof window.TivoAndroidNative.getDeviceSystemInfo === 'function') {
+          info = JSON.parse(window.TivoAndroidNative.getDeviceSystemInfo() || '{}');
+        }
+      } catch (_) {}
+    }
+    if (!info || !info.language) {
+      const navLang = (navigator.language || 'my-MM');
+      info = {
+        language: navLang.split('-')[0],
+        localeTag: navLang,
+        country: (navLang.split('-')[1] || '').toUpperCase(),
+        timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''),
+        darkMode: Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      };
+    }
+
+    // A. Auto-sync App UI Language & AI Voice Language when user is on Phone Auto mode
+    const langPref = localStorage.getItem('TIVO_LANG_PREF_V36') || 'auto';
+    if (langPref === 'auto') {
+      const targetCode = mapOsLangToAppCode(info.localeTag || info.language);
+      if (targetCode && targetCode !== curLangCode && targetCode !== _lastAppliedOsLang) {
+        _lastAppliedOsLang = targetCode;
+        if (typeof window.setAppLanguage === 'function') {
+          // Apply language without overriding 'auto' preference
+          localStorage.setItem('TIVO_LANG_PREF_V36', 'auto');
+          curLangCode = targetCode;
+          localStorage.setItem('TIVO_LANG_V10', targetCode);
+          if (typeof applyLanguageUI === 'function') applyLanguageUI();
+          const sel = document.getElementById('lang30Sel');
+          if (sel) {
+            sel.value = 'auto';
+            if (typeof window.syncCustomSelect === 'function') window.syncCustomSelect(sel);
+          }
+        }
+      }
+      // Sync AI Voice language mode with phone language when on default mixed/auto
+      const voicePref = localStorage.getItem('TIVO_ORB_LANG_MODE_V31') || 'mixed';
+      if (voicePref === 'mixed') {
+        const aiLm = document.getElementById('setAiVoiceLangMode');
+        if (aiLm) aiLm.value = 'mixed';
+      }
+    }
+
+    // B. Auto-sync Theme when user selected Auto (Follow Phone Theme)
+    const themePref = localStorage.getItem('TIVO_THEME_V10') || 'auto';
+    if (themePref === 'auto' && typeof info.darkMode === 'boolean' && info.darkMode !== _lastAppliedOsDark) {
+      _lastAppliedOsDark = info.darkMode;
+      document.body.classList.toggle('dark-mode', info.darkMode);
+      document.body.classList.remove('blue-mode');
+    }
+
+    // C. Update live Phone Sync status readout in Settings
+    const bar = document.getElementById('deviceSyncStatusBar');
+    if (bar) {
+      const regionStr = info.displayCountry || info.country || info.timezone || 'System';
+      const langStr = String(info.localeTag || info.language || 'auto').toUpperCase();
+      bar.textContent = `ဖုန်းစနစ်ချိတ်ဆက်မှု: ${langStr} • ${regionStr}${info.timezone ? ' (' + info.timezone + ')' : ''}`;
+    }
+    const badge = document.getElementById('curLangBadge');
+    if (badge) {
+      badge.textContent = (langPref === 'auto') ? `AUTO (${String(curLangCode || 'my').toUpperCase()})` : String(curLangCode || 'my').toUpperCase();
+    }
+  };
+
+  window.onTivoDeviceSystemChanged = function(jsonStr) {
+    window.applyLivePhoneSystemSync(jsonStr);
+  };
+
+  // Listen to web/browser OS changes too
+  window.addEventListener('languagechange', () => window.applyLivePhoneSystemSync());
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      window.applyLivePhoneSystemSync();
+      pollMyAdminNotificationsV37();
+    }
+  });
+  try {
+    const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq && mq.addEventListener) mq.addEventListener('change', () => window.applyLivePhoneSystemSync());
+  } catch (_) {}
+
+  // 4. Instant Authenticated Admin Notification Poller (/api/notifications/my) + Native BgSync Credentials
+  let _bgCredsSynced = false;
+  async function syncBgCredentialsToAndroid() {
+    const me = getMe();
+    if (!me || !me.id) return;
+    try {
+      const fb = await getTivoFirebaseAuth().catch(() => null);
+      const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+      if (!fb || !fb.auth || !fb.auth.currentUser || !apiBase) return;
+      const idToken = await fb.auth.currentUser.getIdToken();
+      const r = await fetch(apiBase + '/api/auth/me', { headers: { Authorization: `Bearer ${idToken}` } });
+      if (!r.ok) return;
+      const d = await r.json().catch(() => null);
+      const sig = d && d.user && d.user.notifPollSig;
+      if (sig) {
+        _bgCredsSynced = true;
+        if (window.TivoAndroidNative && typeof window.TivoAndroidNative.setBgSyncCredentials === 'function') {
+          window.TivoAndroidNative.setBgSyncCredentials(d.user.id || me.id, sig);
+        }
+      }
+    } catch (_) {}
+  }
+
+  async function pollMyAdminNotificationsV37() {
+    const me = getMe();
+    if (!me || !me.id) return;
+    if (me.notifs && me.notifs.master === false) return;
+    if (localStorage.getItem('TIVO_UNIFIED_NOTIF_V36') === 'off') return;
+    if (!_bgCredsSynced) syncBgCredentialsToAndroid();
+
+    try {
+      const fb = await getTivoFirebaseAuth().catch(() => null);
+      const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
+      if (!fb || !fb.auth || !fb.auth.currentUser || !apiBase) return;
+      const idToken = await fb.auth.currentUser.getIdToken();
+      const r = await fetch(apiBase + '/api/notifications/my', { headers: { Authorization: `Bearer ${idToken}` } });
+      if (!r.ok) return;
+      const d = await r.json().catch(() => null);
+      const list = Array.isArray(d && d.notifications) ? d.notifications : [];
+      if (!list.length) return;
+
+      const lastSeenKey = `TIVO_MY_ADMIN_NOTIF_ID_V37_${me.id}`;
+      const prevId = Number(localStorage.getItem(lastSeenKey) || '0');
+      const latest = list[0];
+      const latestId = Number(latest.id || 0);
+      if (!latestId) return;
+
+      if (prevId === 0) {
+        // If Admin sent this notification within the last 10 minutes, show it immediately!
+        const createdMs = latest.created_at ? new Date(latest.created_at).getTime() : 0;
+        localStorage.setItem(lastSeenKey, String(latestId));
+        if (createdMs && (Date.now() - createdMs) < 600000) {
+          await window.sendRealStatusBarNotification(
+            latest.title || 'TIVO ONE Official Notice',
+            latest.body || '',
+            `tivo-admin-${latestId}`,
+            'ai',
+            'TIVO ONE • Admin'
+          );
+        }
+      } else if (latestId > prevId) {
+        localStorage.setItem(lastSeenKey, String(latestId));
+        await window.sendRealStatusBarNotification(
+          latest.title || 'TIVO ONE Official Notice',
+          latest.body || '',
+          `tivo-admin-${latestId}`,
+          'ai',
+          'TIVO ONE • Admin'
+        );
+      }
+    } catch (_) {}
+  }
+
+  // 5. Boot v37
+  function bootV37() {
+    window.applyLivePhoneSystemSync();
+    syncBgCredentialsToAndroid();
+    setTimeout(pollMyAdminNotificationsV37, 2500);
+    setInterval(pollMyAdminNotificationsV37, 20000);
+
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 37.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 37.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 37.0 • Check Updates & Official Info';
+    const upLbl = document.getElementById('aboutUpdateStatusLbl');
+    if (upLbl) upLbl.textContent = 'Up to date — v37.0.0';
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV37, 180));
+  else setTimeout(bootV37, 180);
 })();
 
 </script>

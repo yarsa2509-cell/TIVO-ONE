@@ -365,12 +365,12 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 }));
 
 app.get("/api/ping", (_req, res) => {
-  res.json({ ok: true, service: "TIVO ONE API", version: "36.0 PRO", alive: true, time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "37.0 PRO", alive: true, time: now() });
 });
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "36.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "37.0 PRO", database: "connected", time: now() });
 }));
 
 
@@ -425,6 +425,11 @@ app.post("/api/auth/apk-bridge-exchange", asyncRoute(async (req, res) => {
   res.json({ ok: true, customToken, email: row.email, displayName: row.display_name });
 }));
 
+function makeNotifPollSig(uid) {
+  const secret = process.env.ADMIN_JWT_SECRET || process.env.OTP_SECRET || "tivo-one-notif-poll-v37";
+  return crypto.createHmac("sha256", secret).update(String(uid || "")).digest("hex").slice(0, 32);
+}
+
 app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
   const u = await ensureUser(req.identity);
   res.json({
@@ -432,7 +437,8 @@ app.get("/api/auth/me", requireFirebase, asyncRoute(async (req, res) => {
       id: u.id, email: u.email, displayName: u.display_name, phone: u.phone || "",
       birthday: u.birthday || "", address: u.address || "", avatarUrl: u.avatar_url || "",
       note: u.note || "", notePrivacy: u.note_privacy || "public",
-      prefs: u.prefs || {}, credits: u.credits, status: u.status
+      prefs: u.prefs || {}, credits: u.credits, status: u.status,
+      notifPollSig: makeNotifPollSig(u.id)
     }
   });
 }));
@@ -969,7 +975,7 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
-  latestAppVersion: "36.0.0",
+  latestAppVersion: "37.0.0",
   updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
   apkDownloadUrl: "https://github.com/yarsa2509-cell/TIVO-ONE/releases/latest",
   forceUpdate: false,
@@ -2422,7 +2428,7 @@ app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
-    latestAppVersion: String(c.latestAppVersion || "36.0.0").trim().slice(0, 24),
+    latestAppVersion: String(c.latestAppVersion || "37.0.0").trim().slice(0, 24),
     updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
     apkDownloadUrl: safeApk,
     forceUpdate: Boolean(c.forceUpdate),
@@ -2521,18 +2527,45 @@ app.get("/api/news/world", asyncRoute(async (req, res) => {
 
 let _publicFeedCache = { ts: 0, news: [], nasa: [], world: [] };
 
-app.get("/api/notifications/public-feed", asyncRoute(async (_req, res) => {
+app.get("/api/notifications/public-feed", asyncRoute(async (req, res) => {
   await ensureBroadcastTable();
-  const [bcRes, ctrlRow] = await Promise.all([
-    q(
-      `SELECT id, title, body, created_at
-       FROM admin_broadcasts
-       WHERE target_user_id = ''
-       ORDER BY id DESC LIMIT 5`
-    ),
+  const qUid = String((req.query && req.query.uid) || "").trim();
+  const qSig = String((req.query && req.query.sig) || "").trim();
+  const validUid = (qUid && qSig && qSig === makeNotifPollSig(qUid)) ? qUid : "";
+
+  const [bcRes, supRes, ctrlRow] = await Promise.all([
+    validUid
+      ? q(
+          `SELECT id, target_user_id, title, body, created_at
+           FROM admin_broadcasts
+           WHERE target_user_id = '' OR target_user_id = $1
+           ORDER BY id DESC LIMIT 6`,
+          [validUid]
+        )
+      : q(
+          `SELECT id, target_user_id, title, body, created_at
+           FROM admin_broadcasts
+           WHERE target_user_id = ''
+           ORDER BY id DESC LIMIT 6`
+        ),
+    validUid
+      ? q(
+          `SELECT id, subject, admin_reply, replied_at
+           FROM support_tickets
+           WHERE user_id = $1 AND COALESCE(admin_reply, '') <> ''
+           ORDER BY replied_at DESC NULLS LAST LIMIT 3`,
+          [validUid]
+        ).catch(() => ({ rows: [] }))
+      : Promise.resolve({ rows: [] }),
     q("SELECT value FROM app_settings WHERE key='platform_controls' LIMIT 1").catch(() => ({ rows: [] }))
   ]);
   const broadcasts = bcRes.rows || [];
+  const supportReplies = (supRes.rows || []).map(r => ({
+    id: `SUP-${r.id}-${r.replied_at ? new Date(r.replied_at).getTime() : 0}`,
+    title: "TIVO Support တာဝန်ရှိသူ",
+    body: String(r.admin_reply || "").trim().slice(0, 220),
+    repliedAt: r.replied_at || now()
+  }));
   const ctrlVal = Object.assign({}, DEFAULT_PLATFORM_CONTROLS, (ctrlRow.rows[0] && ctrlRow.rows[0].value) || {});
 
   if (!(_publicFeedCache.news.length && (Date.now() - _publicFeedCache.ts) < 300000)) {
@@ -2634,8 +2667,9 @@ app.get("/api/notifications/public-feed", asyncRoute(async (_req, res) => {
 
   res.json({
     ok: true,
-    version: "36.0 PRO",
+    version: "37.0 PRO",
     broadcasts,
+    supportReplies,
     news: _publicFeedCache.news,
     nasa: _publicFeedCache.nasa,
     world: _publicFeedCache.world,

@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F5F4F0">
 <title>VORTEX CORE — TIVO ONE Admin Console</title>
-<link rel="icon" type="image/png" href="/admin-logo.png">
-<link rel="apple-touch-icon" href="/admin-logo.png">
+<link rel="icon" type="image/png" href="/admin-logo.png?v=37">
+<link rel="apple-touch-icon" href="/admin-logo.png?v=37">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230E172A%22/%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%2309090B%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23132554%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%2215%25%22%20y1%3D%2210%25%22%20x2%3D%2285%25%22%20y2%3D%2290%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFFFFF%22/%3E%3Cstop%20offset%3D%2260%25%22%20stop-color%3D%22%23DBEAFE%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%233B82F6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2216%22%20fill%3D%22url%28%23b%29%22%20stroke%3D%22%233B82F6%22%20stroke-opacity%3D%220.45%22%20stroke-width%3D%221.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2220.5%22%20fill%3D%22none%22%20stroke%3D%22%233B82F6%22%20stroke-width%3D%222.4%22%20stroke-dasharray%3D%2244%2010%2026%2010%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M32%2013%20C33.8%2023.6%2040.4%2030.2%2051%2032%20C40.4%2033.8%2033.8%2040.4%2032%2051%20C30.2%2040.4%2023.6%2033.8%2013%2032%20C23.6%2030.2%2030.2%2023.6%2032%2013%20Z%22%20fill%3D%22url%28%23s%29%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%223.4%22%20fill%3D%22%2309090B%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.4%22/%3E%3C/svg%3E">
 <style>
   /* ============================================================================
@@ -1134,7 +1134,7 @@
         <div class="grid-2" style="margin-bottom:8px;">
           <div class="field" style="margin:0;">
             <label class="label">Latest App Version (e.g. 25.0.0)</label>
-            <input class="input mono" id="pcLatestVer" placeholder="25.0.0" value="36.0.0">
+            <input class="input mono" id="pcLatestVer" placeholder="25.0.0" value="37.0.0">
           </div>
           <div class="row-between" style="padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
             <div><strong style="font-size:12.5px;">Force Update Prompt</strong><div class="muted" style="font-size:10.5px;">Require users on older builds to update</div></div>
@@ -1303,7 +1303,7 @@ function ic(name, sz = 16) {
   return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SVG_IC[name] || ''}</svg>`;
 }
 function brandMarkSVG(size = 34) {
-  return `<img src="/admin-logo.png" alt="VORTEX CORE" style="width:${size}px;height:${size}px;border-radius:22%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 4px 14px rgba(37,99,235,0.35);">`;
+  return `<img src="/admin-logo.png?v=37" alt="VORTEX CORE" style="width:${size}px;height:${size}px;border-radius:22%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 4px 14px rgba(37,99,235,0.35);">`;
 }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function fmtDate(iso) { if (!iso) return '--'; const d = new Date(iso); return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }); }
@@ -2749,7 +2749,7 @@ function renderAdminMsgrRoom(tid) {
       }
       const isAdm = m.sender === 'admin';
       const av = isAdm
-        ? `<div class="msgr-mini-av"><img src="/admin-logo.png" alt="Officer"></div>`
+        ? `<div class="msgr-mini-av"><img src="/admin-logo.png?v=37" alt="Officer"></div>`
         : admUserAvatarHtml(t, 'msgr-mini-av');
       let inner = '';
       if (m.mediaType === 'image' && m.mediaData) {
@@ -3181,7 +3181,7 @@ function renderAdminMsgrUserRoom(uid) {
       }
       const isAdm = m.sender === 'admin';
       const av = isAdm
-        ? `<div class="msgr-mini-av"><img src="/admin-logo.png" alt="Officer"></div>`
+        ? `<div class="msgr-mini-av"><img src="/admin-logo.png?v=37" alt="Officer"></div>`
         : admUserAvatarHtml({ display_name: c.name, email: c.email, avatar_url: c.avatar_url }, 'msgr-mini-av');
       let inner = '';
       if (m.mediaType === 'image' && m.mediaData) {
@@ -3429,7 +3429,7 @@ renderSystemView = function() {
   _origRenderSys25();
   const pc = LIVE.platformControls || {};
   const setV = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
-  setV('pcLatestVer', pc.latestAppVersion || '36.0.0');
+  setV('pcLatestVer', pc.latestAppVersion || '37.0.0');
   setV('pcApkUrl', pc.apkDownloadUrl || '');
   setV('pcUpdateNotes', pc.updateNotes || '');
   document.getElementById('pcSwForceUpd')?.classList.toggle('on', Boolean(pc.forceUpdate));
@@ -3441,7 +3441,7 @@ savePlatformControls = async function() {
     announcementLevel: document.getElementById('pcAnnLevel')?.value || 'info',
     announcementText: (document.getElementById('pcAnnText')?.value || '').trim(),
     maintenanceMessage: (document.getElementById('pcMaintMsg')?.value || '').trim(),
-    latestAppVersion: (document.getElementById('pcLatestVer')?.value || '36.0.0').trim(),
+    latestAppVersion: (document.getElementById('pcLatestVer')?.value || '37.0.0').trim(),
     apkDownloadUrl: (document.getElementById('pcApkUrl')?.value || '').trim(),
     updateNotes: (document.getElementById('pcUpdateNotes')?.value || '').trim(),
     forceUpdate: document.getElementById('pcSwForceUpd')?.classList.contains('on') || false,
