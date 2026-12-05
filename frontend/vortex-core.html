@@ -1134,7 +1134,7 @@
         <div class="grid-2" style="margin-bottom:8px;">
           <div class="field" style="margin:0;">
             <label class="label">Latest App Version (e.g. 25.0.0)</label>
-            <input class="input mono" id="pcLatestVer" placeholder="25.0.0" value="33.0.0">
+            <input class="input mono" id="pcLatestVer" placeholder="25.0.0" value="34.0.0">
           </div>
           <div class="row-between" style="padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
             <div><strong style="font-size:12.5px;">Force Update Prompt</strong><div class="muted" style="font-size:10.5px;">Require users on older builds to update</div></div>
@@ -3429,7 +3429,7 @@ renderSystemView = function() {
   _origRenderSys25();
   const pc = LIVE.platformControls || {};
   const setV = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
-  setV('pcLatestVer', pc.latestAppVersion || '33.0.0');
+  setV('pcLatestVer', pc.latestAppVersion || '34.0.0');
   setV('pcApkUrl', pc.apkDownloadUrl || '');
   setV('pcUpdateNotes', pc.updateNotes || '');
   document.getElementById('pcSwForceUpd')?.classList.toggle('on', Boolean(pc.forceUpdate));
@@ -3441,7 +3441,7 @@ savePlatformControls = async function() {
     announcementLevel: document.getElementById('pcAnnLevel')?.value || 'info',
     announcementText: (document.getElementById('pcAnnText')?.value || '').trim(),
     maintenanceMessage: (document.getElementById('pcMaintMsg')?.value || '').trim(),
-    latestAppVersion: (document.getElementById('pcLatestVer')?.value || '33.0.0').trim(),
+    latestAppVersion: (document.getElementById('pcLatestVer')?.value || '34.0.0').trim(),
     apkDownloadUrl: (document.getElementById('pcApkUrl')?.value || '').trim(),
     updateNotes: (document.getElementById('pcUpdateNotes')?.value || '').trim(),
     forceUpdate: document.getElementById('pcSwForceUpd')?.classList.contains('on') || false,

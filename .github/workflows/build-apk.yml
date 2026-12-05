@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'App Version Name (e.g. 33.0.0)'
+        description: 'App Version Name (e.g. 34.0.0)'
         required: true
-        default: '33.0.0'
+        default: '34.0.0'
       version_code:
         description: 'Android Version Code (integer)'
         required: true
-        default: '33'
+        default: '34'
   push:
     branches:
       - main
@@ -56,8 +56,8 @@ jobs:
 
       - name: Configure Permissions, Native Notifications, Version & Real Black Logo
         env:
-          VER_NAME: ${{ github.event.inputs.version_name || '33.0.0' }}
-          VER_CODE: ${{ github.event.inputs.version_code || '33' }}
+          VER_NAME: ${{ github.event.inputs.version_name || '34.0.0' }}
+          VER_CODE: ${{ github.event.inputs.version_code || '34' }}
         run: node scripts/configure-android.mjs
 
       - name: Build Official Debug & Release APK
@@ -68,7 +68,7 @@ jobs:
 
       - name: Package & Name Final APK Files
         env:
-          VER_NAME: ${{ github.event.inputs.version_name || '33.0.0' }}
+          VER_NAME: ${{ github.event.inputs.version_name || '34.0.0' }}
         run: |
           mkdir -p dist-apk
           cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/TIVO-ONE-v${VER_NAME}-installable.apk"
