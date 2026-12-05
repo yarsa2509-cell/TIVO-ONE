@@ -44,8 +44,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Myanmar:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/png" href="/app-logo.png?v=37">
-<link rel="apple-touch-icon" href="/app-logo.png?v=37">
+<link rel="icon" type="image/png" href="/app-logo.png?v=38">
+<link rel="apple-touch-icon" href="/app-logo.png?v=38">
 
 <style>
   /* === EXACT LUMEN PURE WHITE & JET BLACK DESIGN SYSTEM (REFERENCE IMAGE 2) === */
@@ -4496,6 +4496,180 @@
     gap: 8px !important;
   }
 
+
+  /* ============================================================================
+     TIVO ONE v38.0 — ZERO-OVERLAP 3D GLOBE TOOLBAR, OFFICIAL SHARE SHEET
+     & FULL MOBILE PHONE UI REFINEMENT
+     ============================================================================ */
+
+  /* 1. World Atlas Non-Overlapping Dedicated 3D Globe Control Bar */
+  .globe-toolbar-v38 {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+    padding: 5px 6px !important;
+    border-radius: 13px !important;
+    background: #0b1120 !important;
+    border: 1px solid rgba(59, 130, 246, 0.25) !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+  .globe-toolbar-v38::-webkit-scrollbar { display: none !important; }
+  .gtb-group {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex-shrink: 0 !important;
+  }
+  .globe-toolbar-v38 .globe-hud-btn {
+    position: static !important;
+    padding: 5px 9px !important;
+    min-height: 29px !important;
+    border-radius: 9px !important;
+    font-size: 10.8px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #e2e8f0 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .globe-toolbar-v38 .globe-hud-btn.active {
+    background: #2563eb !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
+  }
+  .globe-toolbar-v38 .globe-hud-btn.gtb-sq {
+    width: 29px !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+  }
+
+  /* Compact World Header GPS Pill so title NEVER gets crushed on mobile */
+  #scr-world #btnWorldMyGps {
+    padding: 6px 10px !important;
+    min-height: 32px !important;
+    font-size: 11px !important;
+    border-radius: 10px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Crisp World Daily Stats Grid (Zero Ugly Truncation!) */
+  .world-daily-strip {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    margin-top: 9px !important;
+  }
+  .wd-tile {
+    padding: 9px 10px !important;
+    border-radius: 12px !important;
+    min-width: 0 !important;
+  }
+  .wd-lbl {
+    font-size: 10.5px !important;
+    line-height: 1.3 !important;
+    margin-bottom: 3px !important;
+  }
+  .wd-val {
+    font-size: 11.8px !important;
+    font-weight: 850 !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  /* 2. Official App Share Sheet Modal with Real Logos */
+  #tivoShareAppModal {
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 12px !important;
+  }
+  @media (min-width: 600px) {
+    #tivoShareAppModal { align-items: center !important; }
+  }
+  .share-sheet-v38 {
+    max-width: 410px !important;
+    width: 100% !important;
+    padding: 18px 16px calc(18px + var(--safe-b)) !important;
+    border-radius: 22px !important;
+  }
+  .share-apps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 8px;
+    margin: 6px 0 14px;
+  }
+  .share-app-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 2px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: transform 0.14s ease, background 0.14s ease;
+  }
+  .share-app-tile:active {
+    transform: scale(0.93);
+    background: var(--surface-2);
+  }
+  .share-brand-ico {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+  }
+  .share-app-lbl {
+    font-size: 10.8px;
+    font-weight: 750;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .share-link-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 5px 5px 11px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .share-link-in {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  /* 3. Clean Single Card Header inside Settings Sub-Screens (No Redundant Double Titles!) */
+  #scr-settings.sub-open #sec-lang .sec-title,
+  #scr-settings.sub-open #sec-news .sec-title,
+  #scr-settings.sub-open #sec-apps .sec-title {
+    margin-bottom: 10px !important;
+  }
+
 </style>
 </head>
 <body>
@@ -4508,7 +4682,7 @@
 <div class="modal-bg" id="appUpdateModal" style="z-index:9996;" onclick="if(event.target===this && !window._tivoForceUpd)closeModal('appUpdateModal')">
   <div class="modal-card" style="max-width:390px;padding:22px 20px;text-align:center;">
     <div style="width:62px;height:62px;border-radius:18px;overflow:hidden;margin:0 auto 12px;box-shadow:0 12px 28px rgba(37,99,235,0.32);">
-      <img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
     </div>
     <span class="badge b-ind" id="updVerBadge" style="margin-bottom:8px;">NEW UPDATE</span>
     <h3 id="updModalTitle" style="font-size:18px;font-weight:900;margin:4px 0 6px;">TIVO ONE Update အသစ်ထွက်ရှိပါပြီ</h3>
@@ -4693,7 +4867,7 @@
   <div class="ob-card">
     <div class="ob-head">
       <div class="ob-brand-mini">
-        <img src="/app-logo.png?v=37" alt="TIVO ONE" class="ob-logo">
+        <img src="/app-logo.png?v=38" alt="TIVO ONE" class="ob-logo">
         <div>
           <div class="ob-brand-name">TIVO ONE</div>
           <div class="ob-brand-sub" id="obEmailLabel">Account Setup</div>
@@ -4718,7 +4892,7 @@
       <!-- Optional Profile Photo Picker -->
       <div class="ob-av-row">
         <label class="ob-av-pick" for="obAvatarIn" title="ပရိုဖိုင်ပုံ ရွေးရန်">
-          <img id="obAvatarImg" src="/app-logo.png?v=37" alt="Profile" style="display:none;">
+          <img id="obAvatarImg" src="/app-logo.png?v=38" alt="Profile" style="display:none;">
           <span id="obAvatarIni">U</span>
           <span class="ob-av-cam">+</span>
         </label>
@@ -5048,22 +5222,25 @@
               </div>
               <span class="badge b-ind" id="worldCountBadge">250</span>
             </div>
+            <!-- Non-Overlapping Dedicated 3D Globe Control Toolbar (Zero Collision on Every Phone!) -->
+            <div class="globe-toolbar-v38">
+              <div class="gtb-group">
+                <button type="button" class="globe-hud-btn active" id="btnGlobeMode3D" onclick="setWorldGlobeMode('3d')">3D ကမ္ဘာ</button>
+                <button type="button" class="globe-hud-btn" id="btnGlobeModeSat" onclick="setWorldGlobeMode('sat')">ဂြိုဟ်တု</button>
+              </div>
+              <div class="gtb-group" id="globe3dCtrls">
+                <button type="button" class="globe-hud-btn active" id="btnGlobeSpin" onclick="toggleGlobeSpin()">လှည့်</button>
+                <button type="button" class="globe-hud-btn gtb-sq" onclick="zoomGlobe3D(0.18)" title="Zoom In">+</button>
+                <button type="button" class="globe-hud-btn gtb-sq" onclick="zoomGlobe3D(-0.18)" title="Zoom Out">-</button>
+                <button type="button" class="globe-hud-btn" onclick="resetGlobe3D()">ပြန်စ</button>
+                <button type="button" class="globe-hud-btn" id="btnGlobeExpand" onclick="toggleGlobeFullscreen()">အပြည့်</button>
+              </div>
+            </div>
             <div class="globe-stage-3d" id="worldGlobeStage">
               <canvas id="worldGlobeWebGL"></canvas>
               <canvas id="worldGlobe3D"></canvas>
               <iframe id="worldLiveSatFrame" title="Live Satellite Earth" style="display:none;position:absolute;inset:0;width:100%;height:100%;border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-              <div class="globe-hud-left">
-                <button class="globe-hud-btn active" id="btnGlobeMode3D" onclick="setWorldGlobeMode('3d')">3D Earth</button>
-                <button class="globe-hud-btn" id="btnGlobeModeSat" onclick="setWorldGlobeMode('sat')">Satellite</button>
-              </div>
-              <div class="globe-hud-bar" id="globe3dCtrls">
-                <button class="globe-hud-btn active" id="btnGlobeSpin" onclick="toggleGlobeSpin()">Spin</button>
-                <button class="globe-hud-btn" onclick="zoomGlobe3D(0.18)">+</button>
-                <button class="globe-hud-btn" onclick="zoomGlobe3D(-0.18)">-</button>
-                <button class="globe-hud-btn" onclick="resetGlobe3D()">Reset</button>
-                <button class="globe-hud-btn" id="btnGlobeExpand" onclick="toggleGlobeFullscreen()">Expand</button>
-              </div>
-              <div class="globe-pin-label" id="globePinLabel">Drag to spin 360° • Tap any glowing pin</div>
+              <div class="globe-pin-label" id="globePinLabel">ကမ္ဘာလုံးကို လှည့်၍ နိုင်ငံတိုင်းကို နှိပ်ကြည့်ပါ</div>
             </div>
             <iframe id="worldOverviewMap" style="display:none;"></iframe>
             <!-- Real-Time Daily Global Data Strip (Live Population, UTC/Local Clock, Real USGS 24h Quakes, Live FX) -->
@@ -5721,7 +5898,7 @@
             <div class="switch" id="swNewsImg" onclick="togglePref('news','showPhotos')"></div>
           </div>
           <div class="muted" style="font-size:11px;margin-top:8px;padding:9px 11px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);line-height:1.45;">
-            သတင်းအသစ် နိုတီများကို <strong>စနစ်၊ ဘာသာစကားနှင့် နိုတီ</strong> ရှိ ပင်မနိုတီခလုတ် ၁ ခုတည်းဖြင့် ကမ္ဘာ၊ NASA၊ AI နှင့် Admin နိုတီများအားလုံးနှင့်အတူ တစ်ပါတည်း ထိန်းချုပ်ထားပါသည်။
+            သတင်းအသစ် နိုတီများကို <strong>စနစ်နှင့် နိုတီ</strong> ရှိ ပင်မနိုတီခလုတ် ၁ ခုတည်းဖြင့် ကမ္ဘာ၊ NASA၊ AI နှင့် တရားဝင်အသိပေးချက်များအားလုံးနှင့်အတူ တစ်ပါတည်း ထိန်းချုပ်ထားပါသည်။
           </div>
         </div>
 
@@ -5747,14 +5924,13 @@
               <div style="padding-right:10px;">
                 <div style="font-weight:850;font-size:13.5px;">ပင်မ အသိပေးချက်များ (All Notifications)</div>
                 <div class="muted" style="font-size:11.2px;line-height:1.45;margin-top:2px;">
-                  ဤခလုတ် ၁ ခုတည်းဖွင့်ထားရုံဖြင့် <strong>ကမ္ဘာ၊ NASA၊ သတင်း၊ AI၊ Admin နိုတီနှင့် အပ်ဒိတ်မြှင့်စာ</strong> အားလုံး ဖုန်းအပြင်ဘားပေါ်တွင် အလိုအလျောက် ဝင်ရောက်ပါမည်။
+                  ဤခလုတ် ၁ ခုတည်းဖွင့်ထားရုံဖြင့် <strong>ကမ္ဘာ၊ NASA၊ သတင်း၊ AI၊ တရားဝင်အသိပေးစာနှင့် အပ်ဒိတ်မြှင့်စာ</strong> အားလုံး ဖုန်းအပြင်ဘားပေါ်တွင် အလိုအလျောက် ဝင်ရောက်ပါမည်။
                 </div>
               </div>
               <div class="switch on" id="swNM" onclick="toggleUnifiedMasterNotifications()"></div>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid var(--border);flex-wrap:wrap;">
-              <span class="muted" id="notifOsSyncInfo" style="font-size:10.8px;">နိုတီအသံနှင့် တုန်ခါမှုသည် သင့်ဖုန်းစနစ်အတိုင်း အလိုအလျောက် လိုက်နာပါမည်</span>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="openPhoneSystemNotifSettings()" style="min-height:28px !important;padding:4px 10px !important;font-size:11px !important;">ဖုန်းနိုတီအသံ ပြင်ရန်</button>
+            <div style="margin-top:8px;padding-top:7px;border-top:1px solid var(--border);">
+              <span class="muted" id="notifOsSyncInfo" style="font-size:10.8px;line-height:1.4;display:block;">နိုတီအသံနှင့် တုန်ခါမှုသည် သင့်ဖုန်းစနစ်အတိုင်း အလိုအလျောက် လိုက်နာပါမည်</span>
             </div>
           </div>
 
@@ -5855,7 +6031,7 @@
         <div class="card" id="sec-about">
           <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 6px 16px;border-bottom:1px solid var(--border);margin-bottom:14px;">
             <div id="aboutOrbSlot" style="width:76px;height:76px;border-radius:50%;overflow:hidden;box-shadow:0 12px 28px rgba(37,99,235,0.28);margin-bottom:10px;">
-              <img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
             </div>
             <div style="font-size:19px;font-weight:900;letter-spacing:-0.4px;">TIVO ONE</div>
             <div class="muted" style="font-size:12px;margin-top:2px;" id="lblAboutTagline">Official All-in-One AI, World Atlas, NASA &amp; Global Platform</div>
@@ -5863,7 +6039,7 @@
           </div>
 
           <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">37.0.0 (Official Release)</strong></div>
+            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">38.0.0 (Official Release)</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
             <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
             <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
@@ -6282,6 +6458,88 @@
       <button class="msg-act-btn" onclick="aiUmCopy()"><span id="aiUmIcCopy"></span><span>ကူးယူရန် (Copy)</span></button>
       <button class="msg-act-btn" onclick="aiUmEdit()"><span id="aiUmIcEdit"></span><span>စာတို တည်းဖြတ်ရန် (Edit)</span></button>
       <button class="msg-act-btn" onclick="aiUmShare()"><span id="aiUmIcShare"></span><span>Prompt မျှဝေမည် (Share)</span></button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==================== OFFICIAL APP SHARE SHEET MODAL WITH REAL BRAND LOGOS (v38.0) ==================== -->
+<div class="modal-bg" id="tivoShareAppModal" style="z-index:9996;" onclick="if(event.target===this)closeModal('tivoShareAppModal')">
+  <div class="modal-card share-sheet-v38">
+    <div class="row-between" style="margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+        <img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+        <div style="min-width:0;">
+          <div style="font-size:14.5px;font-weight:900;line-height:1.2;">TIVO ONE မျှဝေမည်</div>
+          <div class="muted" style="font-size:11px;margin-top:1px;">တရားဝင် App &amp; APK ဒေါင်းလုဒ်လင့်ခ်</div>
+        </div>
+      </div>
+      <button type="button" class="ico-btn" onclick="closeModal('tivoShareAppModal')" aria-label="Close" style="width:32px;height:32px;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="share-apps-grid">
+      <button type="button" class="share-app-tile" onclick="shareTivoToPlatform('facebook')">
+        <span class="share-brand-ico" style="background:#1877F2;">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="#FFFFFF"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+        </span>
+        <span class="share-app-lbl">Facebook</span>
+      </button>
+
+      <button type="button" class="share-app-tile" onclick="shareTivoToPlatform('messenger')">
+        <span class="share-brand-ico" style="background:linear-gradient(135deg,#00B2FF 0%,#006AFF 55%,#A033FF 100%);">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="#FFFFFF"><path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.91 1.45 5.51 3.72 7.21V22l3.4-1.87c.91.25 1.88.39 2.88.39 5.52 0 10-4.14 10-9.25S17.52 2 12 2zm1.04 12.45-2.55-2.72-4.98 2.72 5.47-5.81 2.61 2.72 4.92-2.72-5.47 5.81z"/></svg>
+        </span>
+        <span class="share-app-lbl">Messenger</span>
+      </button>
+
+      <button type="button" class="share-app-tile" onclick="shareTivoToPlatform('telegram')">
+        <span class="share-brand-ico" style="background:#26A5E4;">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="#FFFFFF"><path d="M20.665 3.717 2.935 10.554c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/></svg>
+        </span>
+        <span class="share-app-lbl">Telegram</span>
+      </button>
+
+      <button type="button" class="share-app-tile" onclick="shareTivoToPlatform('viber')">
+        <span class="share-brand-ico" style="background:#7360F2;">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="#FFFFFF"><path d="M11.8 2C6.4 2 2.5 5.4 2.5 10.5c0 2.5 1.1 4.7 2.9 6.2v3.3l3.1-1.7c1 .3 2.1.4 3.3.4 5.4 0 9.7-3.4 9.7-8.2C21.5 5.4 17.2 2 11.8 2zm4.8 11.7c-.2.6-1.1 1.1-1.6 1.2-.4.1-.9.1-1.5-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1.1-1.4-1.1-2.7 0-1.3.7-1.9.9-2.2.2-.2.5-.3.7-.3h.5c.2 0 .4-.1.6.4.2.5.7 1.8.8 1.9.1.1.1.3 0 .5-.1.2-.2.3-.3.5-.1.1-.3.3-.4.4-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.6-.1.2.1 1.5.7 1.8.9.3.1.4.2.5.3.1.2.1.8-.1 1.4z"/></svg>
+        </span>
+        <span class="share-app-lbl">Viber</span>
+      </button>
+
+      <button type="button" class="share-app-tile" onclick="shareTivoToPlatform('whatsapp')">
+        <span class="share-brand-ico" style="background:#25D366;">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="#FFFFFF"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm5.82 14.08c-.24.68-1.42 1.3-1.96 1.38-.5.08-1.14.11-1.84-.12-.43-.14-.98-.32-1.68-.63-2.96-1.28-4.89-4.27-5.04-4.47-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.78-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.93-1.16.2-.3.39-.25.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.71-.17 1.39z"/></svg>
+        </span>
+        <span class="share-app-lbl">WhatsApp</span>
+      </button>
+
+      <button type="button" class="share-app-tile" onclick="shareTivoToPlatform('line')">
+        <span class="share-brand-ico" style="background:#06C755;">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="#FFFFFF"><path d="M12 3C6.48 3 2 6.64 2 11.13c0 4.02 3.56 7.39 8.37 8.03.33.07.77.22.88.5.1.26.07.66.03.92l-.14.85c-.04.26-.2 1.02.89.56 1.09-.46 5.9-3.47 8.05-5.94C21.52 14.48 22 12.88 22 11.13 22 6.64 17.52 3 12 3zm-4.4 9.7H5.7a.5.5 0 0 1-.5-.5V8.9a.5.5 0 0 1 1 0v2.8h1.4a.5.5 0 0 1 0 1zm1.8 0a.5.5 0 0 1-.5-.5V8.9a.5.5 0 0 1 1 0v3.3a.5.5 0 0 1-.5.5zm4.8 0a.5.5 0 0 1-.4-.2l-1.9-2.5v2.2a.5.5 0 0 1-1 0V8.9a.5.5 0 0 1 .9-.3l1.9 2.5V8.9a.5.5 0 0 1 1 0v3.3a.5.5 0 0 1-.5.5zm3.7-2.8a.5.5 0 0 1 0 1h-1.4v.8h1.4a.5.5 0 0 1 0 1H16a.5.5 0 0 1-.5-.5V8.9a.5.5 0 0 1 .5-.5h1.9a.5.5 0 0 1 0 1h-1.4v.5h1.4z"/></svg>
+        </span>
+        <span class="share-app-lbl">LINE</span>
+      </button>
+
+      <button type="button" class="share-app-tile" onclick="shareTivoToPlatform('x')">
+        <span class="share-brand-ico" style="background:#0F172A;">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="#FFFFFF"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </span>
+        <span class="share-app-lbl">X</span>
+      </button>
+
+      <button type="button" class="share-app-tile" onclick="shareTivoToPlatform('native')">
+        <span class="share-brand-ico" style="background:#2563EB;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </span>
+        <span class="share-app-lbl">အခြား App</span>
+      </button>
+    </div>
+
+    <div class="share-link-bar">
+      <input type="text" class="share-link-in mono" id="tivoShareUrlInput" value="https://tivo-one.web.app/download" readonly>
+      <button type="button" class="btn btn-indigo btn-sm" onclick="shareTivoToPlatform('copy')" style="flex-shrink:0;min-height:34px !important;padding:6px 12px !important;">Copy</button>
     </div>
   </div>
 </div>
@@ -9726,7 +9984,7 @@ function submitPlanPurchase() {
   document.getElementById('payReceiptThumb').style.display = 'none';
   refreshPlanIndicators();
   setPlanModalTab('hist');
-  showHeadsUp('Payment Pending Review', `Order ${order.id} ကို Admin မှ စစ်ဆေးရန် ပေးပို့ထားပါသည်။`, 'support');
+  showHeadsUp('Payment Pending Review', `Order ${order.id} ကို တာဝန်ရှိသူထံ စစ်ဆေးရန် ပေးပို့ထားပါသည်။`, 'support');
   toast('Payment order တင်ပြီးပါပြီ။ အတည်ပြုမပြီးမချင်း Plan မဖွင့်ပါ။');
 }
 
@@ -10948,7 +11206,7 @@ sendTivoAI = async function() {
     if (wrap && (!sess || !sess.messages || !sess.messages.length)) {
       wrap.innerHTML = `
         <div class="ai-hero-welcome">
-          <div class="ai-hero-emblem" style="background:transparent;box-shadow:none;"><img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:68px;height:68px;object-fit:contain;display:block;background:transparent;"></div>
+          <div class="ai-hero-emblem" style="background:transparent;box-shadow:none;"><img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:68px;height:68px;object-fit:contain;display:block;background:transparent;"></div>
           <div class="ai-hero-title">ဘာကူညီပေးရမလဲ?</div>
           <div class="ai-hero-sub">ပုံ၊ ဗီဒီယို၊ အသံ၊ ဖိုင်နှင့် မေးခွန်းအားလုံးကို တိကျမြန်ဆန်စွာ ဖြေကြားဖန်တီးပေးပါမည်။</div>
           <div class="ai-hero-caps">
@@ -11928,7 +12186,7 @@ sendTivoAI = async function() {
     'sec-plan': 'GO & PLUS Membership',
     'sec-news': 'သတင်း စတင်',
     'sec-apps': 'Mini Apps စတင်',
-    'sec-lang': 'ဘာသာစကား ၃၀ နှင့် Display',
+    'sec-lang': 'စနစ်၊ ဘာသာစကားနှင့် နိုတီ',
     'sec-help': 'Support & About'
   };
 
@@ -16281,7 +16539,7 @@ sendTivoAI = async function() {
 
     refreshPlanIndicators();
     setPlanModalTab('hist');
-    toast(`Order ${order.id} တင်ပြီးပါပြီ — Admin မှ စစ်ဆေးအတည်ပြုပေးပါမည်`, 'ok');
+    toast(`Order ${order.id} တင်ပြီးပါပြီ — တာဝန်ရှိသူမှ စစ်ဆေးအတည်ပြုပေးပါမည်`, 'ok');
   };
 
   const _origOpenPlan19 = window.openPlanModal;
@@ -16419,10 +16677,10 @@ sendTivoAI = async function() {
 (function initTivoV20Complete() {
   // ---------------- 1. OFFICIAL BRAND LOGOS (/app-logo.png & /bot-logo.png) ----------------
   window.lumenOrbSVG = function(size = 32) {
-    return `<img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;">`;
+    return `<img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;">`;
   };
   window.angularBrandSVG = function(size = 42) {
-    return `<img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 4px 14px rgba(37,99,235,0.34);">`;
+    return `<img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 4px 14px rgba(37,99,235,0.34);">`;
   };
   window.cuteBotSVG = function(size = 36) {
     return `<img src="/bot-logo.png?v=37" alt="TIVO Support Bot" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 3px 10px rgba(37,99,235,0.3);">`;
@@ -16438,7 +16696,7 @@ sendTivoAI = async function() {
       if (el) el.innerHTML = window.angularBrandSVG(sz);
     });
     const ab = document.getElementById('aboutOrbSlot');
-    if (ab) ab.innerHTML = `<img src="/app-logo.png?v=37" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+    if (ab) ab.innerHTML = `<img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">`;
     const bot1 = document.getElementById('setBotAvatar');
     if (bot1) bot1.innerHTML = `<img src="/bot-logo.png?v=37" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">`;
     const bot2 = document.getElementById('supHdrBot');
@@ -18086,7 +18344,7 @@ sendTivoAI = async function() {
       appsAllTitle: 'တရားဝင် App များ', appsRecTitle: 'မကြာသေးမီ သုံးထားသော', appsClear: 'ရှင်းမည်', appsLoadMore: 'နောက်ထပ် App များကြည့်မည်',
       nasaApodTit: 'နေ့စဉ် အာကာသဓာတ်ပုံ (APOD)', nasaLoadDate: 'ရက်စွဲဖွင့်', nasaToday: 'ယနေ့', nasaRand: 'ကျပန်း ၆ ပုံ',
       setProfTit: 'ပရိုဖိုင်အချက်အလက်', setAiTit: 'TIVO AI စတင်', setNewsTit: 'ကမ္ဘာ့သတင်း စတင်', setAppsTit: 'Mini Apps စတင်',
-      setLangTit: 'ဘာသာစကား ၃၀ နှင့် Display', setSecTit: 'လုံခြုံရေးနှင့် App PIN Lock',
+      setLangTit: 'စနစ်၊ ဘာသာစကားနှင့် နိုတီ', setSecTit: 'လုံခြုံရေးနှင့် App PIN Lock',
       supBotPill: 'AI Support Bot', supOffPill: 'တာဝန်ရှိသူ (Live Officer)',
       visaCountry: 'နိုင်ငံရွေးချယ်ပါ (Billing Country)', visaHolder: 'ကတ်ပိုင်ရှင်အမည်', visaNum: 'Visa ကတ်နံပါတ် (၁၆ လုံး)',
       visaExp: 'သက်တမ်း (MM/YY)', visaRef: 'ငွေပေးချေမှု Ref (ရှိလျှင်)', visaRcpt: 'ပြေစာဓာတ်ပုံ (ရှိလျှင်)',
@@ -20392,7 +20650,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '37.0.0';
+  const APP_CLIENT_VERSION = '38.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -22327,7 +22585,7 @@ sendTivoAI = async function() {
 
     // Fetch latest real breaking headline from /api/notifications/public-feed to drop an authentic live card!
     let liveTitle = 'TIVO ONE — ကမ္ဘာ့သတင်းနှင့် နိုတီစနစ်';
-    let liveBody = 'သတင်းအသစ်တက်တိုင်းနှင့် Admin အကြောင်းကြားစာတိုင်း ဖုန်းအပြင်ဘားပေါ်တွင် အစစ်အမှန် ပေါ်လာပါမည်။';
+    let liveBody = 'သတင်းအသစ်တက်တိုင်းနှင့် တရားဝင်အကြောင်းကြားစာတိုင်း ဖုန်းအပြင်ဘားပေါ်တွင် အစစ်အမှန် ပေါ်လာပါမည်။';
     let liveSub = 'TIVO ONE • Breaking News';
     try {
       const apiBase = (window.TIVO_API_BASE || 'https://tivo-one.onrender.com').replace(/\/$/, '');
@@ -22377,7 +22635,7 @@ sendTivoAI = async function() {
             topB.body || '',
             `tivo-bc-${topB.id}`,
             'ai',
-            'TIVO ONE • Official Admin Notice'
+            ''
           );
         }
       }
@@ -23411,7 +23669,7 @@ sendTivoAI = async function() {
 
     toast(
       nextOn
-        ? 'ပင်မနိုတီ ဖွင့်ပြီးပါပြီ (ကမ္ဘာ၊ NASA၊ သတင်း၊ AI၊ Admin နှင့် Update အားလုံး ဖုန်းစနစ်အသံဖြင့် ဝင်မည်)'
+        ? 'ပင်မနိုတီ ဖွင့်ပြီးပါပြီ (ကမ္ဘာ၊ NASA၊ သတင်း၊ AI၊ တရားဝင်အသိပေးစာနှင့် Update အားလုံး ဖုန်းစနစ်အသံဖြင့် ဝင်မည်)'
         : 'အသိပေးချက်များအားလုံး ပိတ်ထားပါပြီ',
       'ok'
     );
@@ -23458,7 +23716,7 @@ sendTivoAI = async function() {
         if (!prev) localStorage.setItem('TIVO_U36_BC_ID', String(top.id));
         else if (Number(top.id) > prev) {
           localStorage.setItem('TIVO_U36_BC_ID', String(top.id));
-          await window.sendRealStatusBarNotification(top.title || 'TIVO ONE Official Notice', top.body || '', `tivo-bc-${top.id}`, 'ai', 'Admin Official Notice');
+          await window.sendRealStatusBarNotification(top.title || 'TIVO ONE Official Notice', top.body || '', `tivo-bc-${top.id}`, 'ai', '');
         }
       }
 
@@ -24006,7 +24264,7 @@ sendTivoAI = async function() {
             latest.body || '',
             `tivo-admin-${latestId}`,
             'ai',
-            'TIVO ONE • Admin'
+            ''
           );
         }
       } else if (latestId > prevId) {
@@ -24016,7 +24274,7 @@ sendTivoAI = async function() {
           latest.body || '',
           `tivo-admin-${latestId}`,
           'ai',
-          'TIVO ONE • Admin'
+          ''
         );
       }
     } catch (_) {}
@@ -24039,6 +24297,97 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV37, 180));
   else setTimeout(bootV37, 180);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v38.0 — OFFICIAL APP SHARE SHEET (REAL BRAND LOGOS) + CLEAN SUB-HEADERS
+// ============================================================================
+(function initTivoV38Master() {
+  const SHARE_URL = 'https://tivo-one.web.app/download';
+  const SHARE_TEXT = 'TIVO ONE — မြန်မာ + ဘာသာစကား ၃၀ AI၊ 3D ကမ္ဘာ့မြေပုံ၊ NASA၊ ကမ္ဘာ့သတင်းနှင့် 1M+ Apps (Web & Free Android APK)';
+
+  window.shareTivoOfficialApp = function() {
+    const inp = document.getElementById('tivoShareUrlInput');
+    if (inp) inp.value = SHARE_URL;
+    if (typeof openModal === 'function') openModal('tivoShareAppModal');
+    else document.getElementById('tivoShareAppModal')?.classList.add('open');
+  };
+
+  window.shareTivoToPlatform = function(platform) {
+    const encUrl = encodeURIComponent(SHARE_URL);
+    const encText = encodeURIComponent(SHARE_TEXT);
+    const encFull = encodeURIComponent(SHARE_TEXT + '\n' + SHARE_URL);
+
+    if (platform === 'copy') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SHARE_URL).then(() => {
+          toast('TIVO ONE လင့်ခ် ကူးပြီးပါပြီ', 'ok');
+          if (typeof closeModal === 'function') closeModal('tivoShareAppModal');
+        }).catch(() => toast(SHARE_URL, 'ok'));
+      } else {
+        const inp = document.getElementById('tivoShareUrlInput');
+        if (inp) { inp.select(); try { document.execCommand('copy'); } catch (_) {} }
+        toast('TIVO ONE လင့်ခ် ကူးပြီးပါပြီ', 'ok');
+      }
+      return;
+    }
+
+    if (platform === 'native') {
+      if (navigator.share) {
+        navigator.share({ title: 'TIVO ONE Official App', text: SHARE_TEXT, url: SHARE_URL })
+          .then(() => { if (typeof closeModal === 'function') closeModal('tivoShareAppModal'); })
+          .catch(() => {});
+      } else {
+        window.shareTivoToPlatform('copy');
+      }
+      return;
+    }
+
+    const targets = {
+      facebook:  `https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`,
+      messenger: `fb-messenger://share/?link=${encUrl}`,
+      telegram:  `https://t.me/share/url?url=${encUrl}&text=${encText}`,
+      viber:     `viber://forward?text=${encFull}`,
+      whatsapp:  `https://wa.me/?text=${encFull}`,
+      line:      `https://social-plugins.line.me/lineit/share?url=${encUrl}&text=${encText}`,
+      x:         `https://twitter.com/intent/tweet?url=${encUrl}&text=${encText}`
+    };
+    const dest = targets[platform];
+    if (!dest) return;
+    if (typeof closeModal === 'function') closeModal('tivoShareAppModal');
+    try {
+      if (platform === 'messenger' || platform === 'viber') {
+        window.location.href = dest;
+      } else {
+        window.open(dest, '_blank', 'noopener,noreferrer');
+      }
+    } catch (_) {
+      window.location.href = dest;
+    }
+  };
+
+  function bootV38() {
+    // Clean header title inside sec-lang card so it never repeats outdated label
+    const langCardTitle = document.querySelector('#sec-lang .sec-title span:first-child');
+    if (langCardTitle) langCardTitle.textContent = 'အသိပေးချက်နှင့် ဖုန်းစနစ်';
+
+    // Ensure crisp v38 cache-busted logo
+    document.querySelectorAll('img[src*="/app-logo.png"]').forEach(im => {
+      if (!im.src.includes('v=38')) im.src = '/app-logo.png?v=38';
+    });
+
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 38.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 38.0 • Update စစ်ဆေးရန်နှင့် တရားဝင်အချက်အလက်' : 'Version 38.0 • Check Updates & Official Info';
+    const upLbl = document.getElementById('aboutUpdateStatusLbl');
+    if (upLbl) upLbl.textContent = 'Up to date — v38.0.0';
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV38, 190));
+  else setTimeout(bootV38, 190);
 })();
 
 </script>

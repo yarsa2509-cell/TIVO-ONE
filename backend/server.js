@@ -83,6 +83,7 @@ async function initDb() {
   await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ DEFAULT NOW()`);
   await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS ban_reason TEXT DEFAULT ''`);
   await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS ban_until TIMESTAMPTZ`);
+  await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_hidden BOOLEAN DEFAULT FALSE`);
 
   await q(`CREATE TABLE IF NOT EXISTS credit_ledger (
     id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), delta INTEGER NOT NULL,
@@ -365,12 +366,12 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 }));
 
 app.get("/api/ping", (_req, res) => {
-  res.json({ ok: true, service: "TIVO ONE API", version: "37.0 PRO", alive: true, time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "38.0 PRO", alive: true, time: now() });
 });
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "37.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "38.0 PRO", database: "connected", time: now() });
 }));
 
 
@@ -975,7 +976,7 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
-  latestAppVersion: "37.0.0",
+  latestAppVersion: "38.0.0",
   updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
   apkDownloadUrl: "https://github.com/yarsa2509-cell/TIVO-ONE/releases/latest",
   forceUpdate: false,
@@ -1942,7 +1943,8 @@ app.get("/api/admin/users", requireAdmin, asyncRoute(async (_req, res) => {
   await q("UPDATE users SET status='active', ban_reason='', ban_until=NULL WHERE status<>'active' AND ban_until IS NOT NULL AND ban_until <= NOW()").catch(() => {});
   const r = await q(
     `SELECT id,email,display_name,phone,birthday,address,prefs,status,credits,active_plan,avatar_url,ban_reason,ban_until,last_seen_at,created_at
-     FROM users ORDER BY COALESCE(last_seen_at, created_at) DESC LIMIT 500`
+     FROM users WHERE COALESCE(admin_hidden, FALSE) = FALSE
+     ORDER BY COALESCE(last_seen_at, created_at) DESC LIMIT 500`
   );
   res.json({ users: r.rows });
 }));
@@ -2295,25 +2297,20 @@ app.patch("/api/admin/users/:id/status", requireAdmin, asyncRoute(async (req, re
 
 app.delete("/api/admin/users/:id", requireAdmin, asyncRoute(async (req, res) => {
   const uid = req.params.id;
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    const chk = await client.query("SELECT id,email FROM users WHERE id=$1", [uid]);
-    if (!chk.rowCount) { await client.query("ROLLBACK"); return res.status(404).json({ error: "User not found" }); }
-    await client.query("DELETE FROM support_tickets WHERE user_id=$1", [uid]);
-    await client.query("DELETE FROM payment_orders WHERE user_id=$1", [uid]);
-    await client.query("DELETE FROM credit_ledger WHERE user_id=$1", [uid]);
-    await client.query("DELETE FROM user_devices WHERE user_id=$1", [uid]);
-    await client.query("DELETE FROM user_ai_memories WHERE user_id=$1", [uid]);
-    await client.query("DELETE FROM user_ai_sessions WHERE user_id=$1", [uid]);
-    await client.query("DELETE FROM users WHERE id=$1", [uid]);
-    await client.query("COMMIT");
-    logSecurityEvent(req.admin.sub, "USER_DELETED", `Cleaned user ${uid} (${chk.rows[0].email})`, req, "warn");
-    res.json({ deleted: true, id: uid });
-  } catch (e) {
-    await client.query("ROLLBACK");
-    throw e;
-  } finally { client.release(); }
+  const chk = await q("SELECT id,email FROM users WHERE id=$1", [uid]);
+  if (!chk.rowCount) return res.status(404).json({ error: "User not found" });
+  // Non-destructive tidy-up: hides user from Admin list ONLY.
+  // User's real account, Firebase Auth, plan, credits, AI memories & chat sessions remain 100% active!
+  await q("UPDATE users SET admin_hidden=TRUE WHERE id=$1", [uid]);
+  logSecurityEvent(req.admin.sub, "USER_LIST_CLEANED", `Removed ${uid} (${chk.rows[0].email}) from Admin view (user account stays active)`, req, "info");
+  res.json({ deleted: true, archived: true, userStillActive: true, id: uid });
+}));
+
+app.post("/api/admin/users/:id/restore", requireAdmin, asyncRoute(async (req, res) => {
+  const uid = req.params.id;
+  const r = await q("UPDATE users SET admin_hidden=FALSE WHERE id=$1 RETURNING id,email", [uid]);
+  if (!r.rowCount) return res.status(404).json({ error: "User not found" });
+  res.json({ restored: true, id: uid });
 }));
 
 app.delete("/api/admin/support/:id", requireAdmin, asyncRoute(async (req, res) => {
@@ -2428,7 +2425,7 @@ app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
-    latestAppVersion: String(c.latestAppVersion || "37.0.0").trim().slice(0, 24),
+    latestAppVersion: String(c.latestAppVersion || "38.0.0").trim().slice(0, 24),
     updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
     apkDownloadUrl: safeApk,
     forceUpdate: Boolean(c.forceUpdate),
@@ -2667,7 +2664,7 @@ app.get("/api/notifications/public-feed", asyncRoute(async (req, res) => {
 
   res.json({
     ok: true,
-    version: "37.0 PRO",
+    version: "38.0 PRO",
     broadcasts,
     supportReplies,
     news: _publicFeedCache.news,

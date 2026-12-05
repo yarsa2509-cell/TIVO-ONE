@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'App Version Name (e.g. 37.0.0)'
+        description: 'App Version Name (e.g. 38.0.0)'
         required: true
-        default: '37.0.0'
+        default: '38.0.0'
       version_code:
         description: 'Android Version Code (integer)'
         required: true
-        default: '37'
+        default: '38'
   push:
     branches:
       - main
@@ -73,8 +73,8 @@ jobs:
 
       - name: Configure Permissions, Native Notifications, FCM, Version & Real Black Logo
         env:
-          VER_NAME: ${{ github.event.inputs.version_name || '37.0.0' }}
-          VER_CODE: ${{ github.event.inputs.version_code || '37' }}
+          VER_NAME: ${{ github.event.inputs.version_name || '38.0.0' }}
+          VER_CODE: ${{ github.event.inputs.version_code || '38' }}
         run: node scripts/configure-android.mjs
 
       - name: Build Official Debug & Release APK
@@ -85,7 +85,7 @@ jobs:
 
       - name: Sign Release APK (If Keystore Secrets Configured) & Package Final APKs
         env:
-          VER_NAME: ${{ github.event.inputs.version_name || '37.0.0' }}
+          VER_NAME: ${{ github.event.inputs.version_name || '38.0.0' }}
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -118,7 +118,7 @@ jobs:
       - name: Publish Public GitHub Release for Direct User APK Download
         env:
           GH_TOKEN: ${{ github.token }}
-          VER_NAME: ${{ github.event.inputs.version_name || '37.0.0' }}
+          VER_NAME: ${{ github.event.inputs.version_name || '38.0.0' }}
         run: |
           TAG="v${VER_NAME}"
           if gh release view "$TAG" >/dev/null 2>&1; then
