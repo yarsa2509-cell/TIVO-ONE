@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const VER_NAME = process.env.VER_NAME || '38.0.0';
-const VER_CODE = parseInt(process.env.VER_CODE || '38', 10) || 38;
+const VER_NAME = process.env.VER_NAME || '39.0.0';
+const VER_CODE = parseInt(process.env.VER_CODE || '39', 10) || 39;
 
-// 1. AndroidManifest.xml: permissions + tivoone://auth deep link + configChanges locale/uiMode
+// 1. AndroidManifest.xml: permissions + tivoone://auth deep link
 const manifestPath = 'android/app/src/main/AndroidManifest.xml';
 let manifest = fs.readFileSync(manifestPath, 'utf8');
 const perms = [
@@ -53,7 +53,7 @@ if (!gradle.includes('androidx.work:work-runtime')) {
 }
 fs.writeFileSync(gradlePath, gradle);
 
-// 3. Monochrome Vector Status Bar Icon + Real Circular PNG Notification Large Icon (drawable-nodpi)
+// 3. Monochrome Vector Status Bar Icon + REAL Full-Color Circular PNG for Left Notification Avatar
 const notifIconDir = 'android/app/src/main/res/drawable';
 const nodpiDir = 'android/app/src/main/res/drawable-nodpi';
 fs.mkdirSync(notifIconDir, { recursive: true });
@@ -75,7 +75,7 @@ fs.writeFileSync(path.join(notifIconDir, 'ic_tivo_notif.xml'), notifIconXml);
 const notifLargeSrc = fs.existsSync('frontend/tivo-notif-large.png') ? 'frontend/tivo-notif-large.png' : 'frontend/app-logo.png';
 fs.copyFileSync(notifLargeSrc, path.join(nodpiDir, 'tivo_notif_large.png'));
 
-// 4. Unified 24/7 Background Sync Worker (Admin + Support + News + NASA + World + App Updates + Real Circular Logo!)
+// 4. Unified 24/7 Background Sync Worker (REAL LEFT COLORED CIRCULAR LOGO + STRICT ZERO-DUPLICATE DEDUP!)
 const javaDir = 'android/app/src/main/java/com/tivoone/app';
 fs.mkdirSync(javaDir, { recursive: true });
 
@@ -87,6 +87,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
@@ -94,6 +96,8 @@ import android.net.Uri;
 import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
+import androidx.core.app.Person;
+import androidx.core.graphics.drawable.IconCompat;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 import java.io.BufferedReader;
@@ -105,8 +109,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class TivoBackgroundSyncWorker extends Worker {
-    public static final String CHANNEL_UNIFIED = "tivo_one_all_alerts_v5";
-    public static final String CHANNEL_NEWS = "tivo_one_news_v5";
+    public static final String CHANNEL_UNIFIED = "tivo_one_all_alerts_v6";
+    public static final String CHANNEL_NEWS = "tivo_one_news_v6";
     public static final String PREFS = "tivo_bg_notif_prefs";
     public static final String KEY_MASTER_ENABLED = "master_notif_enabled";
     public static final String KEY_UID = "bg_uid";
@@ -142,7 +146,7 @@ public class TivoBackgroundSyncWorker extends Worker {
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(12000);
             conn.setReadTimeout(12000);
-            conn.setRequestProperty("User-Agent", "TIVO-ONE-Android/38.0");
+            conn.setRequestProperty("User-Agent", "TIVO-ONE-Android/39.0");
             if (conn.getResponseCode() != 200) {
                 conn.disconnect();
                 return Result.success();
@@ -156,7 +160,7 @@ public class TivoBackgroundSyncWorker extends Worker {
 
             JSONObject json = new JSONObject(sb.toString());
 
-            // 1. Official Admin Broadcasts (Global + Targeted to this User!)
+            // 1. Official Notices
             JSONArray broadcasts = json.optJSONArray("broadcasts");
             if (broadcasts != null && broadcasts.length() > 0) {
                 int lastId = sp.getInt("last_broadcast_id", 0);
@@ -164,11 +168,11 @@ public class TivoBackgroundSyncWorker extends Worker {
                 int topId = top.optInt("id", 0);
                 if (topId > lastId) {
                     sp.edit().putInt("last_broadcast_id", topId).apply();
-                    postSystemNotification(ctx, top.optString("title", "TIVO ONE Official Notice"), top.optString("body", ""), CHANNEL_UNIFIED, "", "ai");
+                    postSystemNotification(ctx, top.optString("title", "TIVO ONE"), top.optString("body", ""), CHANNEL_UNIFIED, "", "ai");
                 }
             }
 
-            // 2. Admin Support Officer Replies
+            // 2. Support Officer Replies
             JSONArray supArr = json.optJSONArray("supportReplies");
             if (supArr != null && supArr.length() > 0) {
                 String lastSup = sp.getString("last_support_id", "");
@@ -177,12 +181,12 @@ public class TivoBackgroundSyncWorker extends Worker {
                 if (!curSup.isEmpty() && !curSup.equals(lastSup)) {
                     sp.edit().putString("last_support_id", curSup).apply();
                     if (!lastSup.isEmpty()) {
-                        postSystemNotification(ctx, top.optString("title", "TIVO Support တာဝန်ရှိသူ"), top.optString("body", ""), CHANNEL_UNIFIED, "Support Reply", "settings");
+                        postSystemNotification(ctx, top.optString("title", "TIVO Support"), top.optString("body", ""), CHANNEL_UNIFIED, "", "settings");
                     }
                 }
             }
 
-            // 3. Breaking Global / Myanmar / Social News
+            // 3. Breaking News
             JSONArray newsArr = json.optJSONArray("news");
             if (newsArr != null && newsArr.length() > 0) {
                 String lastSig = sp.getString("last_news_id", "");
@@ -192,7 +196,7 @@ public class TivoBackgroundSyncWorker extends Worker {
                     sp.edit().putString("last_news_id", curId).apply();
                 } else if (!curId.isEmpty() && !curId.equals(lastSig)) {
                     sp.edit().putString("last_news_id", curId).apply();
-                    postSystemNotification(ctx, first.optString("title", "Breaking News"), first.optString("body", ""), CHANNEL_NEWS, first.optString("source", "World News"), "news");
+                    postSystemNotification(ctx, first.optString("title", "World News"), first.optString("body", ""), CHANNEL_NEWS, "", "news");
                 }
             }
 
@@ -206,11 +210,11 @@ public class TivoBackgroundSyncWorker extends Worker {
                     sp.edit().putString("last_nasa_id", curId).apply();
                 } else if (!curId.isEmpty() && !curId.equals(lastNasa)) {
                     sp.edit().putString("last_nasa_id", curId).apply();
-                    postSystemNotification(ctx, first.optString("title", "NASA Space Alert"), first.optString("body", "NASA Official Space Update"), CHANNEL_UNIFIED, "NASA Space Hub", "nasa");
+                    postSystemNotification(ctx, first.optString("title", "NASA Space"), first.optString("body", ""), CHANNEL_UNIFIED, "", "nasa");
                 }
             }
 
-            // 5. Live World Atlas Global Events
+            // 5. Live World Atlas Events
             JSONArray worldArr = json.optJSONArray("world");
             if (worldArr != null && worldArr.length() > 0) {
                 String lastWorld = sp.getString("last_world_id", "");
@@ -220,11 +224,11 @@ public class TivoBackgroundSyncWorker extends Worker {
                     sp.edit().putString("last_world_id", curId).apply();
                 } else if (!curId.isEmpty() && !curId.equals(lastWorld)) {
                     sp.edit().putString("last_world_id", curId).apply();
-                    postSystemNotification(ctx, first.optString("title", "World Atlas Update"), first.optString("body", "Global Earth Event"), CHANNEL_UNIFIED, "World Atlas", "world");
+                    postSystemNotification(ctx, first.optString("title", "World Atlas"), first.optString("body", ""), CHANNEL_UNIFIED, "", "world");
                 }
             }
 
-            // 6. App Update Alerts
+            // 6. App Updates
             JSONObject upd = json.optJSONObject("update");
             if (upd != null) {
                 String latestVer = upd.optString("latestAppVersion", "");
@@ -233,7 +237,7 @@ public class TivoBackgroundSyncWorker extends Worker {
                     sp.edit().putString("last_seen_update_ver", latestVer).apply();
                 } else if (!latestVer.isEmpty() && !latestVer.equals(seenVer)) {
                     sp.edit().putString("last_seen_update_ver", latestVer).apply();
-                    postSystemNotification(ctx, "TIVO ONE v" + latestVer + " Update", upd.optString("updateNotes", "New official version available."), CHANNEL_UNIFIED, "App Update", "settings");
+                    postSystemNotification(ctx, "TIVO ONE v" + latestVer, upd.optString("updateNotes", "Official update available."), CHANNEL_UNIFIED, "", "settings");
                 }
             }
         } catch (Exception ignored) {}
@@ -271,47 +275,76 @@ public class TivoBackgroundSyncWorker extends Worker {
         }
     }
 
-    public static boolean postSystemNotification(Context ctx, String title, String body, String channelId, String subText, String targetTab) {
+    public static synchronized boolean postSystemNotification(Context ctx, String title, String body, String channelId, String subText, String targetTab) {
         if (!isMasterEnabled(ctx)) return false;
         try {
             ensureChannels(ctx);
             NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return false;
+
+            String safeTitle = (title != null && !title.trim().isEmpty()) ? title.trim() : "TIVO ONE";
+            String safeBody = (body != null) ? body.trim() : "";
+
+            // STRICT CONTENT DEDUPLICATION (15-minute window): prevents duplicate notifications from ANY caller!
+            String dedupKey = (safeTitle + "|" + safeBody).toLowerCase();
+            int notifId = 10000 + Math.abs(dedupKey.hashCode() % 500000);
+            SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            String tsPrefKey = "dedup_ts_" + notifId;
+            long prevTs = sp.getLong(tsPrefKey, 0L);
+            long nowMs = System.currentTimeMillis();
+            if (prevTs > 0L && (nowMs - prevTs) < 900000L) {
+                return false;
+            }
+            sp.edit().putLong(tsPrefKey, nowMs).apply();
+
             Intent intent = new Intent(ctx, MainActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             if (targetTab != null && !targetTab.isEmpty()) {
                 intent.putExtra("tivo_open_tab", targetTab);
             }
             int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
-            PendingIntent pi = PendingIntent.getActivity(ctx, (int) (System.currentTimeMillis() & 0xffff), intent, flags);
+            PendingIntent pi = PendingIntent.getActivity(ctx, notifId & 0xffff, intent, flags);
 
-            // Crisp monochrome vector icon in top status bar (NEVER a white square!)
             int smallIconId = ctx.getResources().getIdentifier("ic_tivo_notif", "drawable", ctx.getPackageName());
             if (smallIconId == 0) smallIconId = ctx.getApplicationInfo().icon;
 
-            // Clean single-icon native Android notification style (matches Messenger/TikTok/System cards without duplicate right-side logo)
-
-            String safeTitle = (title != null && !title.isEmpty()) ? title : "TIVO ONE";
-            String safeBody = (body != null) ? body : "";
+            // Load REAL FULL-COLOR CIRCULAR TIVO ONE LOGO for MessagingStyle left avatar (just like Telegram/Messenger!)
+            Bitmap realLogoBmp = null;
+            try {
+                int pngId = ctx.getResources().getIdentifier("tivo_notif_large", "drawable", ctx.getPackageName());
+                if (pngId != 0) realLogoBmp = BitmapFactory.decodeResource(ctx.getResources(), pngId);
+            } catch (Exception ignored) {}
 
             NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, channelId)
                     .setSmallIcon(smallIconId)
                     .setColor(Color.rgb(37, 99, 235))
                     .setContentTitle(safeTitle)
                     .setContentText(safeBody)
-                    .setStyle(new NotificationCompat.BigTextStyle().bigText(safeBody).setBigContentTitle(safeTitle))
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                     .setDefaults(NotificationCompat.DEFAULT_ALL)
                     .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
                     .setShowWhen(true)
-                    .setWhen(System.currentTimeMillis())
+                    .setWhen(nowMs)
+                    .setOnlyAlertOnce(true)
                     .setAutoCancel(true)
                     .setContentIntent(pi);
 
-            if (subText != null && !subText.isEmpty()) b.setSubText(subText);
-            nm.notify((int) (System.currentTimeMillis() & 0x7fffffff), b.build());
+            if (realLogoBmp != null) {
+                Person sender = new Person.Builder()
+                        .setName(safeTitle)
+                        .setIcon(IconCompat.createWithBitmap(realLogoBmp))
+                        .build();
+                NotificationCompat.MessagingStyle style = new NotificationCompat.MessagingStyle(sender)
+                        .addMessage(safeBody.isEmpty() ? safeTitle : safeBody, nowMs, sender);
+                b.setStyle(style);
+            } else {
+                b.setStyle(new NotificationCompat.BigTextStyle().bigText(safeBody).setBigContentTitle(safeTitle));
+            }
+
+            // Deterministic notifId ensures Android NEVER displays 2 cards for the same message!
+            nm.notify(notifId, b.build());
             return true;
         } catch (Exception e) {
             return false;
@@ -321,7 +354,7 @@ public class TivoBackgroundSyncWorker extends Worker {
 `;
 fs.writeFileSync(path.join(javaDir, 'TivoBackgroundSyncWorker.java'), workerJava);
 
-// 5. MainActivity.java (Live onConfigurationChanged + onResume Phone OS Sync + BgSyncCredentials)
+// 5. MainActivity.java
 const mainActPath = path.join(javaDir, 'MainActivity.java');
 const mainActJava = `package com.tivoone.app;
 
@@ -360,7 +393,7 @@ import java.util.concurrent.TimeUnit;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
-    private static final int REQ_PERMS = 3701;
+    private static final int REQ_PERMS = 3901;
 
     private String pendingAuthCode = "";
     private String pendingAuthNonce = "";
@@ -659,17 +692,14 @@ public class MainActivity extends BridgeActivity {
             String ch = "news".equalsIgnoreCase(channelKey)
                     ? TivoBackgroundSyncWorker.CHANNEL_NEWS
                     : TivoBackgroundSyncWorker.CHANNEL_UNIFIED;
-            String safeSub = (subText != null && !subText.isEmpty())
-                    ? subText
-                    : ("news".equalsIgnoreCase(channelKey) ? "Breaking News" : "");
-            return TivoBackgroundSyncWorker.postSystemNotification(ctx, title, body, ch, safeSub, targetTab);
+            return TivoBackgroundSyncWorker.postSystemNotification(ctx, title, body, ch, "", targetTab);
         }
     }
 }
 `;
 fs.writeFileSync(mainActPath, mainActJava);
 
-// 6. Install EXACT REAL CIRCULAR/BLACK TIVO ONE LOGO across ALL Android launcher densities
+// 6. Install EXACT REAL TIVO ONE LOGO across ALL Android launcher densities
 const legacySrc = fs.existsSync('frontend/app-logo-android.png') ? 'frontend/app-logo-android.png' : 'frontend/app-logo.png';
 const fgSrc = fs.existsSync('frontend/app-logo-adaptive-fg.png') ? 'frontend/app-logo-adaptive-fg.png' : legacySrc;
 
@@ -743,8 +773,7 @@ public class TivoFirebaseMessagingService extends FirebaseMessagingService {
         String ch = "news".equalsIgnoreCase(type)
                 ? TivoBackgroundSyncWorker.CHANNEL_NEWS
                 : TivoBackgroundSyncWorker.CHANNEL_UNIFIED;
-        String sub = "news".equalsIgnoreCase(type) ? "Breaking News" : "";
-        TivoBackgroundSyncWorker.postSystemNotification(getApplicationContext(), title, body, ch, sub, "news".equalsIgnoreCase(type) ? "news" : "ai");
+        TivoBackgroundSyncWorker.postSystemNotification(getApplicationContext(), title, body, ch, "", "news".equalsIgnoreCase(type) ? "news" : "ai");
     }
 }
 `;
@@ -766,4 +795,4 @@ public class TivoFirebaseMessagingService extends FirebaseMessagingService {
   }
 }
 
-console.log(`Configured Official TIVO ONE Android v${VER_NAME} (${VER_CODE}) with Circular Notif Large Icon PNG, Live OS Sync & Targeted Admin Notifications.`);
+console.log(`Configured Official TIVO ONE Android v${VER_NAME} (${VER_CODE}) with MessagingStyle REAL Circular Left Logo & Strict Zero-Duplicate Deduplication.`);

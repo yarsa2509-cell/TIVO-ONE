@@ -366,12 +366,12 @@ app.post("/api/auth/register/complete", asyncRoute(async (req, res) => {
 }));
 
 app.get("/api/ping", (_req, res) => {
-  res.json({ ok: true, service: "TIVO ONE API", version: "38.0 PRO", alive: true, time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "39.0 PRO", alive: true, time: now() });
 });
 
 app.get("/api/health", asyncRoute(async (_req, res) => {
   await q("SELECT 1");
-  res.json({ ok: true, service: "TIVO ONE API", version: "38.0 PRO", database: "connected", time: now() });
+  res.json({ ok: true, service: "TIVO ONE API", version: "39.0 PRO", database: "connected", time: now() });
 }));
 
 
@@ -976,7 +976,7 @@ const DEFAULT_PLATFORM_CONTROLS = {
   maintenanceMessage: "TIVO ONE is undergoing brief maintenance. Please check back shortly.",
   announcementText: "",
   announcementLevel: "info",
-  latestAppVersion: "38.0.0",
+  latestAppVersion: "39.0.0",
   updateNotes: "Admin Messenger Inbox, Real OS News Notifications, In-App Update & Official APK Support.",
   apkDownloadUrl: "https://github.com/yarsa2509-cell/TIVO-ONE/releases/latest",
   forceUpdate: false,
@@ -2425,7 +2425,7 @@ app.put("/api/admin/platform-controls", requireAdmin, asyncRoute(async (req, res
     maintenanceMessage: String(c.maintenanceMessage || DEFAULT_PLATFORM_CONTROLS.maintenanceMessage).trim().slice(0, 400),
     announcementText: String(c.announcementText || "").trim().slice(0, 400),
     announcementLevel: ["info", "success", "warn", "danger"].includes(c.announcementLevel) ? c.announcementLevel : "info",
-    latestAppVersion: String(c.latestAppVersion || "38.0.0").trim().slice(0, 24),
+    latestAppVersion: String(c.latestAppVersion || "39.0.0").trim().slice(0, 24),
     updateNotes: String(c.updateNotes || "").trim().slice(0, 600),
     apkDownloadUrl: safeApk,
     forceUpdate: Boolean(c.forceUpdate),
@@ -2664,7 +2664,7 @@ app.get("/api/notifications/public-feed", asyncRoute(async (req, res) => {
 
   res.json({
     ok: true,
-    version: "38.0 PRO",
+    version: "39.0 PRO",
     broadcasts,
     supportReplies,
     news: _publicFeedCache.news,

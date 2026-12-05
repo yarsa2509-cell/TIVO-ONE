@@ -44,8 +44,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Myanmar:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/png" href="/app-logo.png?v=38">
-<link rel="apple-touch-icon" href="/app-logo.png?v=38">
+<link rel="icon" type="image/png" href="/app-logo.png?v=39">
+<link rel="apple-touch-icon" href="/app-logo.png?v=39">
 
 <style>
   /* === EXACT LUMEN PURE WHITE & JET BLACK DESIGN SYSTEM (REFERENCE IMAGE 2) === */
@@ -4670,6 +4670,159 @@
     margin-bottom: 10px !important;
   }
 
+
+  /* ============================================================================
+     TIVO ONE v39.0 — ZERO IN-APP NOTIFICATION POPUPS, NON-OVERLAPPING 1-LINE TOAST
+     & CRISP SINGLE-LINE MOBILE BUTTONS / ROWS
+     ============================================================================ */
+
+  /* 1. Never show duplicate in-app notification banner — OS status bar ONLY! */
+  #headsUpBanner, .heads-up {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* 2. Non-Overlapping Slim Single-Line Toast (Sits cleanly above Bottom Nav; NEVER overlaps top rows!) */
+  .toast {
+    top: auto !important;
+    bottom: calc(64px + var(--safe-b)) !important;
+    left: 50% !important;
+    transform: translateX(-50%) translateY(8px) !important;
+    width: auto !important;
+    max-width: min(350px, 92vw) !important;
+    padding: 7px 14px !important;
+    border-radius: 999px !important;
+    background: rgba(15, 23, 42, 0.94) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-left: 1px solid rgba(148, 163, 184, 0.24) !important;
+    font-size: 11.4px !important;
+    font-weight: 750 !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: center !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26) !important;
+  }
+  .toast.show {
+    opacity: 1 !important;
+    transform: translateX(-50%) translateY(0) !important;
+  }
+  .toast.ok {
+    background: #065f46 !important;
+    color: #ecfdf5 !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+  }
+  .toast.err {
+    background: #991b1b !important;
+    color: #fef2f2 !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+  }
+  .toast.warn {
+    background: #92400e !important;
+    color: #fffbeb !important;
+    border-color: rgba(251, 191, 36, 0.45) !important;
+  }
+  /* Only move toast to very top when Auth or Onboarding screen is open (so keyboard never hides it) */
+  .toast.toast-top-mode {
+    top: calc(10px + var(--safe-t)) !important;
+    bottom: auto !important;
+  }
+
+  /* 3. Strict Single-Line Rows & Crisp Single-Line Buttons in #sec-about & Across Mobile */
+  .about-info-list {
+    overflow: hidden !important;
+  }
+  .about-info-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    padding: 10px 13px !important;
+    border-bottom: 1px solid var(--border) !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+  }
+  .about-info-row:last-child {
+    border-bottom: none !important;
+  }
+  .about-info-row > span:first-child {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .about-info-row > strong,
+  .about-info-row > .badge {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: right !important;
+    min-width: 0 !important;
+  }
+
+  .about-btn-pair {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-top: 12px !important;
+  }
+  .about-btn-pair .btn,
+  .about-share-btn {
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 8px 10px !important;
+    font-size: 12.2px !important;
+    font-weight: 800 !important;
+    border-radius: 12px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1.2 !important;
+  }
+  .about-share-btn {
+    margin-top: 8px !important;
+  }
+
+  /* Global Mobile Single-Line Button Protection (Zero Awkward Myanmar Syllable Splitting!) */
+  @media (max-width: 520px) {
+    .btn, .btn-sm, .theme-pill-btn {
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      line-height: 1.2 !important;
+    }
+    .row-between {
+      flex-wrap: nowrap !important;
+      gap: 8px !important;
+    }
+    .sec-title {
+      flex-wrap: nowrap !important;
+      gap: 8px !important;
+    }
+    .sec-title > span:first-child {
+      min-width: 0 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+    .set-row-title {
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    .set-row-sub {
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -4682,7 +4835,7 @@
 <div class="modal-bg" id="appUpdateModal" style="z-index:9996;" onclick="if(event.target===this && !window._tivoForceUpd)closeModal('appUpdateModal')">
   <div class="modal-card" style="max-width:390px;padding:22px 20px;text-align:center;">
     <div style="width:62px;height:62px;border-radius:18px;overflow:hidden;margin:0 auto 12px;box-shadow:0 12px 28px rgba(37,99,235,0.32);">
-      <img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
     </div>
     <span class="badge b-ind" id="updVerBadge" style="margin-bottom:8px;">NEW UPDATE</span>
     <h3 id="updModalTitle" style="font-size:18px;font-weight:900;margin:4px 0 6px;">TIVO ONE Update အသစ်ထွက်ရှိပါပြီ</h3>
@@ -4867,7 +5020,7 @@
   <div class="ob-card">
     <div class="ob-head">
       <div class="ob-brand-mini">
-        <img src="/app-logo.png?v=38" alt="TIVO ONE" class="ob-logo">
+        <img src="/app-logo.png?v=39" alt="TIVO ONE" class="ob-logo">
         <div>
           <div class="ob-brand-name">TIVO ONE</div>
           <div class="ob-brand-sub" id="obEmailLabel">Account Setup</div>
@@ -4892,7 +5045,7 @@
       <!-- Optional Profile Photo Picker -->
       <div class="ob-av-row">
         <label class="ob-av-pick" for="obAvatarIn" title="ပရိုဖိုင်ပုံ ရွေးရန်">
-          <img id="obAvatarImg" src="/app-logo.png?v=38" alt="Profile" style="display:none;">
+          <img id="obAvatarImg" src="/app-logo.png?v=39" alt="Profile" style="display:none;">
           <span id="obAvatarIni">U</span>
           <span class="ob-av-cam">+</span>
         </label>
@@ -5997,7 +6150,7 @@
           <div class="sec-title"><span id="lblSupCardTitle">အကူအညီနှင့် တာဝန်ရှိသူ (Help &amp; Support)</span><span class="badge b-ok" id="supStatusPill">ONLINE</span></div>
           <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
             <div id="setBotAvatar" style="width:50px;height:50px;border-radius:50%;overflow:hidden;flex-shrink:0;">
-              <img src="/bot-logo.png?v=37" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <img src="/bot-logo.png?v=39" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">
             </div>
             <div style="flex:1;min-width:0;">
               <div style="font-weight:900;font-size:14px;" id="lblSupBotName">TIVO Support Bot &amp; Live Officer</div>
@@ -6029,30 +6182,41 @@
 
         <!-- DEDICATED SUB-SCREEN B: OFFICIAL ABOUT TIVO ONE (CLEAN APP STORE GRADE) -->
         <div class="card" id="sec-about">
-          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 6px 16px;border-bottom:1px solid var(--border);margin-bottom:14px;">
-            <div id="aboutOrbSlot" style="width:76px;height:76px;border-radius:50%;overflow:hidden;box-shadow:0 12px 28px rgba(37,99,235,0.28);margin-bottom:10px;">
-              <img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px 14px;border-bottom:1px solid var(--border);margin-bottom:12px;">
+            <div id="aboutOrbSlot" style="width:68px;height:68px;border-radius:50%;overflow:hidden;box-shadow:0 10px 26px rgba(37,99,235,0.28);margin-bottom:9px;">
+              <img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;">
             </div>
-            <div style="font-size:19px;font-weight:900;letter-spacing:-0.4px;">TIVO ONE</div>
-            <div class="muted" style="font-size:12px;margin-top:2px;" id="lblAboutTagline">Official All-in-One AI, World Atlas, NASA &amp; Global Platform</div>
-            <span class="badge b-ind" style="margin-top:8px;">Version 20.0.0</span>
+            <div style="display:inline-flex;align-items:center;gap:6px;">
+              <span style="font-size:18px;font-weight:900;letter-spacing:-0.3px;">TIVO ONE</span>
+              <span class="official-ver-tick" title="Official Verified Platform">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="#2563EB"><path d="M12 2l2.39 1.9 3.05-.26 1.24 2.8 2.8 1.24-.26 3.05L23 12l-1.78 2.27.26 3.05-2.8 1.24-1.24 2.8-3.05-.26L12 22l-2.39-1.9-3.05.26-1.24-2.8-2.8-1.24.26-3.05L1 12l1.78-2.27-.26-3.05 2.8-1.24 1.24-2.8 3.05.26L12 2zm-1.1 13.7 5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg>
+              </span>
+            </div>
+            <div class="muted" style="font-size:11.5px;margin-top:2px;line-height:1.4;" id="lblAboutTagline">Official Verified AI, 3D World Atlas &amp; NASA Platform</div>
+            <div style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:nowrap;">
+              <span class="badge b-ind">Version 39.0.0</span>
+              <span class="badge b-ok">Official Verified</span>
+            </div>
           </div>
 
-          <div class="set-group-card" style="margin-bottom:12px;box-shadow:none;">
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbVer">App Version</span><strong class="mono">38.0.0 (Official Release)</strong></div>
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbLang">Supported Languages</span><strong>30 Global Languages</strong></div>
-            <div class="row-between" style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;"><span class="muted" id="lblAbPlat">Platforms</span><strong>Mobile, Tablet &amp; Desktop Web App</strong></div>
-            <div class="row-between" style="padding:11px 14px;font-size:12.5px;"><span class="muted" id="lblAbSec">Privacy &amp; Security</span><span class="badge b-ok">Encrypted Per-User Isolation</span></div>
+          <div class="set-group-card about-info-list" style="margin-bottom:12px;box-shadow:none;">
+            <div class="about-info-row"><span class="muted" id="lblAbVer">အပ်ဗားရှင်း</span><strong class="mono">v39.0.0 (Official)</strong></div>
+            <div class="about-info-row"><span class="muted" id="lblAbLang">ဘာသာစကား</span><strong>30 Global Languages</strong></div>
+            <div class="about-info-row"><span class="muted" id="lblAbPlat">စက်အမျိုးအစား</span><strong>Phone • Tablet • PC</strong></div>
+            <div class="about-info-row"><span class="muted" id="lblAbSec">လုံခြုံရေးစနစ်</span><span class="badge b-ok">Per-User Encrypted</span></div>
+            <div class="about-info-row"><span class="muted">တရားဝင်လိပ်စာ</span><strong class="mono" style="color:var(--accent);">tivo-one.web.app</strong></div>
           </div>
 
-          <div style="padding:12px 14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;line-height:1.62;color:var(--text);" id="lblAboutOfficialDesc">
-            TIVO ONE သည် အဆင့်မြင့် Multimodal AI၊ 3D ကမ္ဘာလုံးနှင့် နိုင်ငံအားလုံးအချက်အလက် (World Atlas)၊ NASA အာကာသတိုက်ရိုက်ဒေတာ၊ ကမ္ဘာ့သတင်းများနှင့် တရားဝင် Mini Apps ၁ သန်းကျော်ကို တစ်နေရာတည်းတွင် လုံခြုံစွာ အသုံးပြုနိုင်ရန် တည်ဆောက်ထားသော တရားဝင်ပလက်ဖောင်းဖြစ်ပါသည်။ အသုံးပြုသူတစ်ဦးချင်းစီ၏ စကားပြောမှတ်တမ်းနှင့် AI မှတ်ဉာဏ်များကို သီးသန့်ခွဲခြားကာကွယ်ထားပါသည်။
+          <div style="padding:11px 13px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);font-size:11.8px;line-height:1.58;color:var(--text);" id="lblAboutOfficialDesc">
+            TIVO ONE သည် အဆင့်မြင့် Multimodal AI၊ 3D ကမ္ဘာလုံးနှင့် နိုင်ငံအားလုံးအချက်အလက် (World Atlas)၊ NASA အာကာသတိုက်ရိုက်ဒေတာ၊ ကမ္ဘာ့သတင်းများနှင့် တရားဝင် Mini Apps များကို တစ်နေရာတည်းတွင် လုံခြုံစွာ အသုံးပြုနိုင်ရန် တည်ဆောက်ထားသော တရားဝင်ပလက်ဖောင်းဖြစ်ပါသည်။
           </div>
-          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-indigo" style="flex:1;" id="btnCheckUpdateAbout" onclick="checkForAppUpdates(true)">Update စစ်ဆေးမည် (Check Update)</button>
-            <button type="button" class="btn btn-black" style="flex:1;display:none;" id="btnDownloadApkAbout" onclick="downloadOfficialApk()">Official APK ဒေါင်းလုဒ်</button>
+
+          <div class="about-btn-pair">
+            <button type="button" class="btn btn-indigo" id="btnCheckUpdateAbout" onclick="checkForAppUpdates(true)">Update စစ်မည်</button>
+            <button type="button" class="btn btn-black" id="btnDownloadApkAbout" onclick="downloadOfficialApk()">APK ဒေါင်းမည်</button>
           </div>
-          <div class="muted mono" id="aboutUpdateStatusLbl" style="font-size:11px;text-align:center;margin-top:7px;">Up to date — v25.0.0</div>
+          <button type="button" class="btn btn-ghost about-share-btn" id="btnShareTivoAbout" onclick="shareTivoOfficialApp()">TIVO ONE မျှဝေမည် (Share Official App)</button>
+          <div class="muted mono" id="aboutUpdateStatusLbl" style="font-size:10.8px;text-align:center;margin-top:7px;">Up to date — v39.0.0</div>
           <div style="display:none;"><div id="aboutLiveServices"></div><div id="setDevMeta"></div><span id="aboutSyncStat"></span></div>
         </div>
 
@@ -6468,7 +6632,7 @@
   <div class="modal-card share-sheet-v38">
     <div class="row-between" style="margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-        <img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+        <img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;">
         <div style="min-width:0;">
           <div style="font-size:14.5px;font-weight:900;line-height:1.2;">TIVO ONE မျှဝေမည်</div>
           <div class="muted" style="font-size:11px;margin-top:1px;">တရားဝင် App &amp; APK ဒေါင်းလုဒ်လင့်ခ်</div>
@@ -11206,7 +11370,7 @@ sendTivoAI = async function() {
     if (wrap && (!sess || !sess.messages || !sess.messages.length)) {
       wrap.innerHTML = `
         <div class="ai-hero-welcome">
-          <div class="ai-hero-emblem" style="background:transparent;box-shadow:none;"><img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:68px;height:68px;object-fit:contain;display:block;background:transparent;"></div>
+          <div class="ai-hero-emblem" style="background:transparent;box-shadow:none;"><img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:68px;height:68px;object-fit:contain;display:block;background:transparent;"></div>
           <div class="ai-hero-title">ဘာကူညီပေးရမလဲ?</div>
           <div class="ai-hero-sub">ပုံ၊ ဗီဒီယို၊ အသံ၊ ဖိုင်နှင့် မေးခွန်းအားလုံးကို တိကျမြန်ဆန်စွာ ဖြေကြားဖန်တီးပေးပါမည်။</div>
           <div class="ai-hero-caps">
@@ -16677,13 +16841,13 @@ sendTivoAI = async function() {
 (function initTivoV20Complete() {
   // ---------------- 1. OFFICIAL BRAND LOGOS (/app-logo.png & /bot-logo.png) ----------------
   window.lumenOrbSVG = function(size = 32) {
-    return `<img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;">`;
+    return `<img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;">`;
   };
   window.angularBrandSVG = function(size = 42) {
-    return `<img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 4px 14px rgba(37,99,235,0.34);">`;
+    return `<img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 4px 14px rgba(37,99,235,0.34);">`;
   };
   window.cuteBotSVG = function(size = 36) {
-    return `<img src="/bot-logo.png?v=37" alt="TIVO Support Bot" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 3px 10px rgba(37,99,235,0.3);">`;
+    return `<img src="/bot-logo.png?v=39" alt="TIVO Support Bot" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 3px 10px rgba(37,99,235,0.3);">`;
   };
 
   function paintOfficialV20Logos() {
@@ -16696,9 +16860,9 @@ sendTivoAI = async function() {
       if (el) el.innerHTML = window.angularBrandSVG(sz);
     });
     const ab = document.getElementById('aboutOrbSlot');
-    if (ab) ab.innerHTML = `<img src="/app-logo.png?v=38" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+    if (ab) ab.innerHTML = `<img src="/app-logo.png?v=39" alt="TIVO ONE" style="width:100%;height:100%;object-fit:cover;display:block;">`;
     const bot1 = document.getElementById('setBotAvatar');
-    if (bot1) bot1.innerHTML = `<img src="/bot-logo.png?v=37" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+    if (bot1) bot1.innerHTML = `<img src="/bot-logo.png?v=39" alt="TIVO Support Bot" style="width:100%;height:100%;object-fit:cover;display:block;">`;
     const bot2 = document.getElementById('supHdrBot');
     if (bot2) bot2.innerHTML = window.cuteBotSVG(34);
   }
@@ -17478,7 +17642,7 @@ sendTivoAI = async function() {
     if (!wrap) return;
     wrap.innerHTML = (th.messages || []).map(m => {
       const isMe = m.sender === 'user';
-      const av = !isMe ? `<div class="sup-bot-av"><img src="/bot-logo.png?v=37" alt="Bot"></div>` : '';
+      const av = !isMe ? `<div class="sup-bot-av"><img src="/bot-logo.png?v=39" alt="Bot"></div>` : '';
       let body = '';
       if (m.mediaType === 'image' && m.mediaData) body += `<div class="media-box"><img class="chat-img" src="${m.mediaData}" onclick="openImageLightbox(this.src)"></div>`;
       if (m.text) body += renderFormattedAI(m.text, true);
@@ -19340,7 +19504,7 @@ sendTivoAI = async function() {
           const prevTxt = last ? (last.text || (last.mediaType === 'image' ? '[Photo]' : '[Voice Note]')) : v23CanonThread.message;
           box.innerHTML = `
             <div class="sup-ticket-card" onclick="openSupportDrawer();switchSupportToLiveOfficer();" style="cursor:pointer;display:flex;align-items:center;gap:10px;">
-              <div class="sup-bot-av" style="width:40px;height:40px;"><img src="/admin-logo.png?v=37" alt="Officer"></div>
+              <div class="sup-bot-av" style="width:40px;height:40px;"><img src="/admin-logo.png?v=39" alt="Officer"></div>
               <div style="flex:1;min-width:0;">
                 <div class="row-between">
                   <strong style="font-size:13px;">TIVO Official Officer</strong>
@@ -20469,7 +20633,7 @@ sendTivoAI = async function() {
       const prevSig = localStorage.getItem('TIVO_SEEN_NEWS_V25') || '';
       localStorage.setItem('TIVO_SEEN_NEWS_V25', sig);
       // Only notify if we already saw an older headline before (never spam on first boot!)
-      if (prevSig && prevSig !== sig) {
+      if (false && prevSig && prevSig !== sig) {
         await window.sendRealStatusBarNotification(
           curLangCode === 'my' ? 'TIVO ONE — သတင်းအသစ်' : 'TIVO ONE — Breaking News',
           `${first.title}${first.source ? ' · ' + first.source : ''}`,
@@ -20489,7 +20653,7 @@ sendTivoAI = async function() {
       const thread = (d.tickets || [])[0];
       const msgs = (thread && Array.isArray(thread.messages_json)) ? thread.messages_json : [];
       const admMsgs = msgs.filter(m => m.sender === 'admin');
-      if (lastOfficerAlertedCount >= 0 && admMsgs.length > lastOfficerAlertedCount) {
+      if (false && lastOfficerAlertedCount >= 0 && admMsgs.length > lastOfficerAlertedCount) {
         const latest = admMsgs[admMsgs.length - 1];
         const body = (latest && latest.text) || (latest && latest.mediaType === 'image' ? 'Sent a photo' : 'Sent a voice message');
         await window.sendRealStatusBarNotification(
@@ -20650,7 +20814,7 @@ sendTivoAI = async function() {
 // + SOLID FULL-SCREEN BLOCKED GATE + PASSWORD POLICY PILLS + EXACT BRAND LOGO
 // ============================================================================
 (function initTivoV27Sync() {
-  const APP_CLIENT_VERSION = '38.0.0';
+  const APP_CLIENT_VERSION = '39.0.0';
   let latestUpdateInfo = { latestAppVersion: APP_CLIENT_VERSION, updateNotes: '', apkDownloadUrl: '', forceUpdate: false };
   let lastOfficerAlertedCount = -1;
   let hasExplicitGoogleIntent = false;
@@ -20954,7 +21118,7 @@ sendTivoAI = async function() {
       const sig = String(first.link || first.title).slice(0, 160);
       const prevSig = localStorage.getItem('TIVO_SEEN_NEWS_V25') || '';
       localStorage.setItem('TIVO_SEEN_NEWS_V25', sig);
-      if (prevSig && prevSig !== sig) {
+      if (false && prevSig && prevSig !== sig) {
         await window.sendRealStatusBarNotification(
           curLangCode === 'my' ? 'TIVO ONE — သတင်းအသစ်' : 'TIVO ONE — Breaking News',
           `${first.title}${first.source ? ' · ' + first.source : ''}`,
@@ -20973,7 +21137,7 @@ sendTivoAI = async function() {
       const thread = (d.tickets || [])[0];
       const msgs = (thread && Array.isArray(thread.messages_json)) ? thread.messages_json : [];
       const admMsgs = msgs.filter(m => m.sender === 'admin');
-      if (lastOfficerAlertedCount >= 0 && admMsgs.length > lastOfficerAlertedCount) {
+      if (false && lastOfficerAlertedCount >= 0 && admMsgs.length > lastOfficerAlertedCount) {
         const latest = admMsgs[admMsgs.length - 1];
         const body = (latest && latest.text) || (latest && latest.mediaType === 'image' ? 'Sent a photo' : 'Sent a voice message');
         await window.sendRealStatusBarNotification(
@@ -22675,8 +22839,8 @@ sendTivoAI = async function() {
     const upLbl = document.getElementById('aboutUpdateStatusLbl');
     if (upLbl) upLbl.textContent = 'Up to date — v32.0.0';
 
-    setTimeout(pollPublicLiveFeedV32, 4000);
-    setInterval(pollPublicLiveFeedV32, 75000);
+    /* v39: unified in v36/v39 single-delivery dispatcher */
+    /* v39: unified in v36/v39 single-delivery dispatcher */
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV32, 180));
@@ -23454,7 +23618,7 @@ sendTivoAI = async function() {
 
     // Inject clean "Share / Download APK Page" button inside About card once
     const aboutCard = document.getElementById('sec-about');
-    if (aboutCard && !document.getElementById('btnShareTivoV35')) {
+    if (false && aboutCard && !document.getElementById('btnShareTivoV35')) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'btnShareTivoV35';
@@ -24008,7 +24172,7 @@ sendTivoAI = async function() {
     setTimeout(() => window.refreshRealGpsLocation(false), 1800);
 
     const aboutCard = document.getElementById('sec-about');
-    if (aboutCard && !document.getElementById('btnFreeApkV36')) {
+    if (false && aboutCard && !document.getElementById('btnFreeApkV36')) {
       const dlA = document.createElement('a');
       dlA.id = 'btnFreeApkV36';
       dlA.className = 'btn btn-black btn-sm';
@@ -24375,7 +24539,7 @@ sendTivoAI = async function() {
 
     // Ensure crisp v38 cache-busted logo
     document.querySelectorAll('img[src*="/app-logo.png"]').forEach(im => {
-      if (!im.src.includes('v=38')) im.src = '/app-logo.png?v=38';
+      if (!im.src.includes('v=38')) im.src = '/app-logo.png?v=39';
     });
 
     const vb = document.querySelector('#sec-about .badge.b-ind');
@@ -24388,6 +24552,165 @@ sendTivoAI = async function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV38, 190));
   else setTimeout(bootV38, 190);
+})();
+
+
+
+// ============================================================================
+// TIVO ONE v39.0 — STRICT SINGLE-DELIVERY PHONE-BAR-ONLY NOTIFICATIONS,
+// ZERO IN-APP DUPLICATE POPUPS & SMART NON-OVERLAPPING TOAST
+// ============================================================================
+(function initTivoV39Master() {
+  const DEDUP_STORE_KEY = 'TIVO_NOTIF_DEDUP_V39';
+  const DEDUP_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+  const _memNotifCache = new Map();
+
+  // 1. Completely disable in-app Heads-Up popup so notifications ONLY appear on the Phone Status Bar!
+  window.showHeadsUp = function() {};
+  window.triggerRealOSNotification = function(title, body, tag) {
+    return window.sendRealStatusBarNotification(title, body, tag || 'tivo-alert', 'ai');
+  };
+
+  function isDuplicateNotif(title, body) {
+    const key = `${String(title || '').trim().toLowerCase()}|${String(body || '').trim().toLowerCase()}`;
+    const nowMs = Date.now();
+    const memTs = _memNotifCache.get(key) || 0;
+    if (memTs && (nowMs - memTs) < DEDUP_WINDOW_MS) return true;
+
+    let map = {};
+    try { map = JSON.parse(localStorage.getItem(DEDUP_STORE_KEY) || '{}') || {}; } catch (_) { map = {}; }
+    if (map[key] && (nowMs - Number(map[key])) < DEDUP_WINDOW_MS) {
+      _memNotifCache.set(key, Number(map[key]));
+      return true;
+    }
+
+    // Record key and prune old entries
+    _memNotifCache.set(key, nowMs);
+    map[key] = nowMs;
+    const pruned = {};
+    Object.keys(map).forEach((k) => {
+      if ((nowMs - Number(map[k])) < DEDUP_WINDOW_MS) pruned[k] = map[k];
+    });
+    try { localStorage.setItem(DEDUP_STORE_KEY, JSON.stringify(pruned)); } catch (_) {}
+    return false;
+  }
+
+  // 2. STRICT SINGLE-DELIVERY PHONE STATUS BAR DISPATCHER (NEVER drops inside app, NEVER duplicates!)
+  window.sendRealStatusBarNotification = async function(title, body, tag = 'tivo-alert', tab = 'ai') {
+    const me = (typeof getMe === 'function') ? getMe() : null;
+    if (me && me.notifs && me.notifs.master === false) return false;
+    if (localStorage.getItem('TIVO_UNIFIED_NOTIF_V36') === 'off') return false;
+
+    const safeTitle = String(title || 'TIVO ONE').trim().slice(0, 140);
+    const safeBody = String(body || '').trim().slice(0, 260);
+    if (!safeTitle && !safeBody) return false;
+    if (isDuplicateNotif(safeTitle, safeBody)) return false;
+
+    const isNews = (tab === 'news' || String(tag || '').includes('news'));
+    const channel = isNews ? 'news' : 'general';
+
+    // Priority 1: Native Android APK NotificationManager (uses MessagingStyle with REAL colored circular TIVO ONE logo!)
+    try {
+      if (window.TivoAndroidNative) {
+        if (typeof window.TivoAndroidNative.showNotificationRich === 'function') {
+          return Boolean(window.TivoAndroidNative.showNotificationRich(safeTitle, safeBody, channel, '', tab || 'ai'));
+        }
+        if (typeof window.TivoAndroidNative.showNotification === 'function') {
+          return Boolean(window.TivoAndroidNative.showNotification(safeTitle, safeBody, channel));
+        }
+      }
+    } catch (_) {}
+
+    // Priority 2: Chrome / PWA OS Notification (deterministic content tag prevents duplicates!)
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        let h = 0;
+        const s = safeTitle + '|' + safeBody;
+        for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+        const detTag = 'tivo-once-' + Math.abs(h);
+        const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.ready.catch(() => null) : null;
+        const opts = {
+          body: safeBody,
+          icon: '/app-logo.png?v=39',
+          badge: '/app-logo.png?v=39',
+          tag: detTag,
+          renotify: false,
+          timestamp: Date.now(),
+          data: { url: '/tivo-one.html', tab: tab || 'ai' }
+        };
+        if (reg && typeof reg.showNotification === 'function') {
+          await reg.showNotification(safeTitle, opts);
+          return true;
+        }
+        const n = new Notification(safeTitle, opts);
+        n.onclick = () => { window.focus(); if (tab && typeof switchScreen === 'function') switchScreen(tab); n.close(); };
+        return true;
+      } catch (_) {}
+    }
+    return false;
+  };
+
+  // 3. Single Clean Support Officer Reply Notifier (Replaces duplicate v25 & v27 pollers!)
+  let _lastSeenSupMsgKey = '';
+  const _prevLoadSup39 = window.loadUserSupportTickets;
+  window.loadUserSupportTickets = async function(silent = true) {
+    const res = (typeof _prevLoadSup39 === 'function') ? await _prevLoadSup39(silent) : undefined;
+    try {
+      const msgs = Array.isArray(window._v23SupMsgs) ? window._v23SupMsgs : [];
+      const officerMsgs = msgs.filter(m => m && (m.sender === 'admin' || m.sender === 'officer' || m.role === 'admin'));
+      if (officerMsgs.length) {
+        const latest = officerMsgs[officerMsgs.length - 1];
+        const txt = String(latest.text || latest.body || '').trim();
+        const sig = String(latest.id || latest.time || txt);
+        if (!_lastSeenSupMsgKey) {
+          _lastSeenSupMsgKey = sig;
+        } else if (sig !== _lastSeenSupMsgKey && txt) {
+          _lastSeenSupMsgKey = sig;
+          const drawerOpen = document.getElementById('supportDrawer')?.classList.contains('open');
+          if (!drawerOpen) {
+            await window.sendRealStatusBarNotification('TIVO Support တာဝန်ရှိသူ', txt, 'tivo-sup-' + sig, 'settings');
+          }
+        }
+      }
+    } catch (_) {}
+    return res;
+  };
+
+  // 4. Smart Non-Overlapping Toast (Bottom above Nav inside App; Top only during Auth/Onboarding!)
+  const _origToast39 = window.toast;
+  window.toast = function(msg, type = '') {
+    if (typeof _origToast39 === 'function') _origToast39(msg, type);
+    const el = document.getElementById('toast');
+    if (!el) return;
+    const authOpen = document.getElementById('authGate')?.classList.contains('show');
+    const obOpen = document.getElementById('tivoOnboardingGate')?.classList.contains('show');
+    el.classList.toggle('toast-top-mode', Boolean(authOpen || obOpen));
+  };
+
+  // 5. Boot v39
+  function bootV39() {
+    // Ensure Official APK button is ALWAYS visible & clean single-line
+    const apkBtn = document.getElementById('btnDownloadApkAbout');
+    if (apkBtn) apkBtn.style.display = 'inline-flex';
+    const updBtn = document.getElementById('btnCheckUpdateAbout');
+    if (updBtn) updBtn.textContent = 'Update စစ်မည်';
+    if (apkBtn) apkBtn.textContent = 'APK ဒေါင်းမည်';
+
+    const vb = document.querySelector('#sec-about .badge.b-ind');
+    if (vb) vb.textContent = 'Version 39.0.0';
+    const subAb = document.getElementById('setSubTxtAbout');
+    if (subAb) subAb.textContent = (curLangCode === 'my') ? 'ဗားရှင်း 39.0 • တရားဝင်အတည်ပြုချက်နှင့် Update' : 'Version 39.0 • Official Verification & Updates';
+    const upLbl = document.getElementById('aboutUpdateStatusLbl');
+    if (upLbl) upLbl.textContent = 'Up to date — v39.0.0';
+
+    // Ensure v39 cache-busted circular logos everywhere
+    document.querySelectorAll('img[src*="/app-logo.png"]').forEach(im => {
+      if (!im.src.includes('v=39')) im.src = '/app-logo.png?v=39';
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV39, 170));
+  else setTimeout(bootV39, 170);
 })();
 
 </script>
